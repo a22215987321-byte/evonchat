@@ -84,7 +84,7 @@ export default function AudioRoom({ uid, onPlayAudioQueue }) {
 
   return (
     <div style={{ flex: 1, minHeight: 0, overflowY: "auto" }}>
-      <div style={{ padding: 16 }}>
+      <div style={{ padding: "16px 16px calc(24px + env(safe-area-inset-bottom, 0px))" }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
           <div style={{ fontSize: 14, fontWeight: 700, color: "var(--text)" }}>音頻收藏</div>
           <PlaybackModeMenu value={playbackMode} onChange={setPlaybackMode} />

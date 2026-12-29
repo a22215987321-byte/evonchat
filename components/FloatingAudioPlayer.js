@@ -1,5 +1,6 @@
 import { forwardRef, useImperativeHandle, useState, useRef, useEffect } from "react";
 import useAudioPlayback, { usePlaybackMode } from "../lib/useAudioPlayback";
+import useIsMobile from "../lib/useIsMobile";
 
 const EDGE_MARGIN = 16;
 const WIN_WIDTH = 340;
@@ -19,6 +20,7 @@ function formatTime(sec) {
 const FloatingAudioPlayer = forwardRef(function FloatingAudioPlayer({ tracks = [], onClose }, ref) {
   const player = useAudioPlayback(tracks);
   const { audioRef, currentTrack, playing, current, duration, togglePlay, select, stop } = player;
+  const isMobile = useIsMobile();
   const currentIndex = tracks.findIndex(track => track.id === player.currentId);
   const [mode, setMode] = usePlaybackMode();
   const repeatOne = mode === "repeatOne";
@@ -62,6 +64,7 @@ const FloatingAudioPlayer = forwardRef(function FloatingAudioPlayer({ tracks = [
   const close = () => { player.stop(); onClose?.(); };
 
   const onHeaderPointerDown = (e) => {
+    if (isMobile && !minimized) return;
     if (e.pointerType === "mouse" && e.button !== 0) return;
     const el = winRef.current;
     if (!el) return;
@@ -94,14 +97,27 @@ const FloatingAudioPlayer = forwardRef(function FloatingAudioPlayer({ tracks = [
     <>
     <audio ref={audioRef} preload="metadata" playsInline style={{ display: "none" }} />
     {tracks.length > 0 && <div ref={winRef} data-floating-audio style={{
-      position: "fixed", left, width,
+      position: "fixed",
+      ...(isMobile && !minimized
+        ? { left: 12, right: 12, width: "auto", maxWidth: "none" }
+        : { left, width, maxWidth: `calc(100vw - ${EDGE_MARGIN * 2}px)` }),
       ...(minimized
-        ? { top: "auto", bottom: EDGE_MARGIN, height: MINI_HEIGHT }
+        ? {
+            top: "auto",
+            bottom: isMobile
+              ? "calc(var(--mobile-tabbar-h, 56px) + env(safe-area-inset-bottom, 0px) + 10px)"
+              : `calc(${EDGE_MARGIN}px + env(safe-area-inset-bottom, 0px))`,
+            height: MINI_HEIGHT,
+          }
+        : isMobile
+        ? {
+            top: "calc(12px + env(safe-area-inset-top, 0px))",
+            bottom: "calc(var(--mobile-tabbar-h, 56px) + env(safe-area-inset-bottom, 0px) + 12px)",
+          }
         : {
-            top: "calc(var(--shell-margin, 0px) + env(safe-area-inset-top))",
-            height: "calc(var(--viewport-h, 100vh) - var(--shell-margin, 0px) * 2 - env(safe-area-inset-top) - env(safe-area-inset-bottom))",
+            top: "calc(var(--shell-margin, 0px) + env(safe-area-inset-top, 0px))",
+            bottom: "calc(var(--shell-margin, 0px) + env(safe-area-inset-bottom, 0px))",
           }),
-      maxWidth: `calc(100vw - ${EDGE_MARGIN * 2}px)`,
       zIndex: 2500, display: "flex", flexDirection: "column",
       background: "var(--panel)", border: "1px solid var(--border)", borderRadius: "var(--radius-lg, 18px)",
       boxShadow: "0 16px 48px rgba(0,0,0,0.4)", overflow: "hidden",
@@ -196,7 +212,7 @@ const FloatingAudioPlayer = forwardRef(function FloatingAudioPlayer({ tracks = [
             <input type="range" min={0} max={1} step={0.01} value={volume}
               aria-label="音量"
               onChange={e => setVolume(Number(e.target.value))}
-              style={{ width: 70, accentColor: "var(--accent)", flexShrink: 0 }} />
+              style={{ width: isMobile ? 56 : 70, accentColor: "var(--accent)", flexShrink: 0 }} />
           </div>
         </div>
       )}
