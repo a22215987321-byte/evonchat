@@ -1,9 +1,11 @@
 import { useEffect, useRef } from "react";
+import useConversationViewport from "../lib/useConversationViewport";
 import styles from "./ChatThreadSurface.module.css";
 
 // UI-only overlay geometry. Message data and sending remain with ChatRoom.
-export default function ChatThreadSurface({ children, centered, mobile, conversationKey, details = false }) {
+export default function ChatThreadSurface({ children, centered, mobile, conversationKey, details = false, appearance = "coastal-teal", selfNotes = false }) {
   const rootRef = useRef(null);
+  useConversationViewport(rootRef, mobile && appearance === "coastal-teal" && !details, conversationKey);
   useEffect(() => {
     const root = rootRef.current;
     const mobileHeader = mobile ? root.closest(".cr-shell")?.querySelector(".cr-mobile-topbar") : null;
@@ -28,5 +30,5 @@ export default function ChatThreadSurface({ children, centered, mobile, conversa
     window.addEventListener("resize", measure);
     return () => { observer?.disconnect(); mutationObserver?.disconnect(); window.removeEventListener("resize", measure); if (mobileHeader) mobileHeader.style.marginBottom = ""; };
   }, [conversationKey, mobile, details]);
-  return <section ref={rootRef} className={`${styles.root}${centered ? ` ${styles.centered}` : ""}${details ? ` ${styles.details}` : ""}`} data-chat-surface="true">{children}</section>;
+  return <section ref={rootRef} className={`${styles.root}${appearance === "coastal-teal" ? ` ${styles.coastal}` : ""}${centered ? ` ${styles.centered}` : ""}${details ? ` ${styles.details}` : ""}`} data-chat-surface="true" data-chat-appearance={appearance} data-self-notes-conversation={selfNotes ? 'true' : undefined}>{children}</section>;
 }

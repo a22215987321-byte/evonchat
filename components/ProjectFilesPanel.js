@@ -2,9 +2,11 @@ import { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import dynamic from "next/dynamic";
 import { marked } from "marked";
 import DocStyles from "./DocStyles";
+import FavoritesLibrary from "./FavoritesLibrary";
 import {
-  DEFAULT_PROJECT_ID, PROJECT_CAPACITY_BYTES, FILE_MAX_BYTES, byteLen,
+  DEFAULT_PROJECT_ID, PROJECT_CAPACITY_BYTES, FILE_MAX_BYTES, byteLen, filesInLibrary,
 } from "../lib/projectFilesShared";
+import { projectFilesRepository } from "../lib/projectFilesRepository";
 import DOMPurify from "dompurify";
 
 // 所見即所得編輯器體積不小（ProseMirror），而且只有真的切到「編輯」才需要，
@@ -13,11 +15,7 @@ const RichTextEditor = dynamic(() => import("./RichTextEditor"), {
   ssr: false,
   loading: () => <div className="pf-blank" style={{ padding: 24 }}>載入編輯器…</div>,
 });
-import {
-  collection, doc, addDoc, updateDoc, deleteDoc,
-  onSnapshot, query, where, serverTimestamp,
-} from "firebase/firestore";
-import { db } from "../lib/firebase";
+import { serverTimestamp } from "firebase/firestore";
 import useIsMobile from "../lib/useIsMobile";
 import { toast } from "../lib/toast";
 import {
@@ -192,9 +190,11 @@ function FileRow({
   );
 }
 
-export default function ProjectFilesPanel({ user, projectId = DEFAULT_PROJECT_ID, onClose }) {
+export default function ProjectFilesPanel({ user, projectId = DEFAULT_PROJECT_ID, onClose, library = "projects", repository = projectFilesRepository }) {
   const isMobile = useIsMobile();
+  const favorites = library === "favorites";
   const [files, setFiles] = useState([]);
+  const [allFiles, setAllFiles] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedId, setSelectedId] = useState(null);
   const [mode, setMode] = useState("read");
@@ -225,26 +225,24 @@ export default function ProjectFilesPanel({ user, projectId = DEFAULT_PROJECT_ID
   const pickerRef = useRef(null);
   const timerRef = useRef(null);
   const pendingRef = useRef(null);
+  const savePromiseRef = useRef(null);
 
   useEffect(() => {
     if (!user?.uid) { setLoading(false); return; }
     // 兩個 equality filter 不用建複合索引（Firestore 會合併單欄位索引），
     // 但只要再加 orderBy 就需要——所以排序放在 client 端做，功能不會卡在
     // 「索引還在建」的狀態。
-    const qy = query(
-      collection(db, "projectFiles"),
-      where("uid", "==", user.uid),
-      where("projectId", "==", projectId),
-    );
-    return onSnapshot(qy, (snap) => {
-      const rows = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    setLoading(true);
+    return repository.subscribe({ uid: user.uid, projectId }, (allRows) => {
+      setAllFiles(allRows.filter(row => row.kind !== "folder"));
+      const rows = filesInLibrary(allRows, library);
       // 資料夾跟檔案存在同一個 collection，這裡拆開。排序統一走 sortRows
       // （手動 order 優先，其餘照建立時間新到舊）。
       setFolderDocs(sortRows(rows.filter((r) => r.kind === "folder")));
       setFiles(sortRows(rows.filter((r) => r.kind !== "folder")));
       setLoading(false);
     }, () => { setLoading(false); toast("檔案載入失敗"); });
-  }, [user?.uid, projectId]);
+  }, [user?.uid, projectId, library, repository]);
 
   const selected = useMemo(() => files.find((f) => f.id === selectedId) || null, [files, selectedId]);
   const wide = !!selected;
@@ -265,19 +263,28 @@ export default function ProjectFilesPanel({ user, projectId = DEFAULT_PROJECT_ID
   // debounce 還沒到期的那一版就這樣沒了。
   const flushSave = useCallback(async () => {
     if (timerRef.current) { clearTimeout(timerRef.current); timerRef.current = null; }
-    const p = pendingRef.current;
-    pendingRef.current = null;
-    if (!p) return;
-    try {
-      await updateDoc(doc(db, "projectFiles", p.id), {
-        content: p.text, size: byteLen(p.text),
-        // 一存檔就標記成 HTML——舊的 Markdown 檔被編輯過一次之後就完成升級。
-        format: "html",
-        updatedAt: serverTimestamp(),
-      });
-      setSaveState("saved");
-    } catch { setSaveState("idle"); toast("儲存失敗"); }
-  }, []);
+    if (savePromiseRef.current && !(await savePromiseRef.current)) return false;
+    if (!pendingRef.current) return true;
+    const saving = (async () => {
+      while (pendingRef.current) {
+        const pending = pendingRef.current;
+        pendingRef.current = null;
+        try {
+          await repository.update(pending.id, {
+            content: pending.text, size: byteLen(pending.text), format: "html", updatedAt: serverTimestamp(),
+          });
+        } catch {
+          // Preserve the most recent draft and keep its reader open for retry.
+          if (!pendingRef.current) pendingRef.current = pending;
+          setSaveState("error"); toast("儲存失敗"); return false;
+        }
+      }
+      setSaveState("saved"); return true;
+    })();
+    savePromiseRef.current = saving;
+    try { return await saving; }
+    finally { if (savePromiseRef.current === saving) savePromiseRef.current = null; }
+  }, [repository]);
 
   useEffect(() => () => { if (timerRef.current) clearTimeout(timerRef.current); }, []);
 
@@ -291,7 +298,7 @@ export default function ProjectFilesPanel({ user, projectId = DEFAULT_PROJECT_ID
   }
 
   async function openFile(f) {
-    await flushSave();
+    if (!(await flushSave())) return;
     setSelectedId(f.id);
     // 舊的 Markdown 檔在這裡轉成 HTML；已經是 HTML 的原樣帶入。
     setDraft(toHtml(f));
@@ -300,7 +307,7 @@ export default function ProjectFilesPanel({ user, projectId = DEFAULT_PROJECT_ID
   }
 
   async function handleClose() {
-    await flushSave();
+    if (!(await flushSave())) return;
     onClose?.();
   }
 
@@ -339,7 +346,7 @@ export default function ProjectFilesPanel({ user, projectId = DEFAULT_PROJECT_ID
     return { folders: entries, root };
   }, [filtered, folderDocs, q]);
 
-  const usedBytes = files.reduce((n, f) => n + (f.size || 0), 0);
+  const usedBytes = allFiles.reduce((n, f) => n + (f.size || 0), 0);
   const pct = Math.min(100, (usedBytes / PROJECT_CAPACITY_BYTES) * 100);
   const pctLabel = pct > 0 && pct < 1 ? "<1" : String(Math.round(pct));
 
@@ -352,8 +359,8 @@ export default function ProjectFilesPanel({ user, projectId = DEFAULT_PROJECT_ID
     if (folderDocs.length >= MAX_FOLDERS) { toast("資料夾最多 " + MAX_FOLDERS + " 個"); return; }
     if (folderDocs.some((d) => d.name === name)) { toast("已經有同名資料夾"); return; }
     try {
-      await addDoc(collection(db, "projectFiles"), {
-        uid: user.uid, projectId, kind: "folder", name,
+      await repository.create({
+        uid: user.uid, projectId, library, kind: "folder", name,
         // size:0 是必要的——Firestore 規則會檢查 size 是 int，資料夾也要有
         size: 0,
         createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
@@ -371,8 +378,8 @@ export default function ProjectFilesPanel({ user, projectId = DEFAULT_PROJECT_ID
     try {
       // 先把檔案搬出來再刪資料夾，順序反過來的話中途失敗會留下孤兒檔案
       await Promise.all(inside.map((f) =>
-        updateDoc(doc(db, "projectFiles", f.id), { folder: "", updatedAt: serverTimestamp() })));
-      await deleteDoc(doc(db, "projectFiles", folder.id));
+        repository.update(f.id, { folder: "", updatedAt: serverTimestamp() })));
+      await repository.remove(folder.id);
     } catch { toast("刪除資料夾失敗"); }
   }
 
@@ -384,17 +391,17 @@ export default function ProjectFilesPanel({ user, projectId = DEFAULT_PROJECT_ID
     try {
       if (item.kind === "folder") {
         if (folderDocs.some((d) => d.name === next && d.id !== item.id)) { toast("已經有同名資料夾"); return; }
-        await updateDoc(doc(db, "projectFiles", item.id), { name: next, updatedAt: serverTimestamp() });
+        await repository.update(item.id, { name: next, updatedAt: serverTimestamp() });
         // 資料夾改名之後，裡面每個檔案的 folder 欄位要跟著改，否則它們會變孤兒
         await Promise.all(files.filter((f) => f.folder === item.name).map((f) =>
-          updateDoc(doc(db, "projectFiles", f.id), { folder: next, updatedAt: serverTimestamp() })));
+          repository.update(f.id, { folder: next, updatedAt: serverTimestamp() })));
         setExpanded((prev) => {
           const nx = new Set(prev);
           if (nx.delete(item.name)) nx.add(next);
           return nx;
         });
       } else {
-        await updateDoc(doc(db, "projectFiles", item.id), { name: next.replace(/\//g, ""), updatedAt: serverTimestamp() });
+        await repository.update(item.id, { name: next.replace(/\//g, ""), updatedAt: serverTimestamp() });
       }
     } catch { toast("重新命名失敗"); }
   }
@@ -403,7 +410,7 @@ export default function ProjectFilesPanel({ user, projectId = DEFAULT_PROJECT_ID
   async function moveToFolder(file, folderName) {
     if ((file.folder || "") === folderName) return;
     try {
-      await updateDoc(doc(db, "projectFiles", file.id), {
+      await repository.update(file.id, {
         folder: folderName, updatedAt: serverTimestamp(),
       });
       if (folderName) setExpanded((prev) => new Set(prev).add(folderName));
@@ -415,7 +422,7 @@ export default function ProjectFilesPanel({ user, projectId = DEFAULT_PROJECT_ID
   async function persistOrder(list) {
     try {
       await Promise.all(list.map((f, i) =>
-        updateDoc(doc(db, "projectFiles", f.id), { order: i, updatedAt: serverTimestamp() })));
+        repository.update(f.id, { order: i, updatedAt: serverTimestamp() })));
     } catch { toast("排序儲存失敗"); }
   }
 
@@ -461,11 +468,12 @@ export default function ProjectFilesPanel({ user, projectId = DEFAULT_PROJECT_ID
     const { folder, name } = splitPath(rawPath);
     if (!name) { toast("請輸入檔名"); return null; }
     const size = byteLen(content);
-    if (usedBytes + size > PROJECT_CAPACITY_BYTES) { toast("已達專案容量上限"); return null; }
+    if (size > FILE_MAX_BYTES) { toast("單檔上限 512 KB"); return null; }
+    if (usedBytes + size > PROJECT_CAPACITY_BYTES) { toast("已達共用容量上限"); return null; }
     try {
-      const ref = await addDoc(collection(db, "projectFiles"), {
+      const ref = await repository.create({
         // 面板裡新建的檔案一律是 HTML 格式（編輯器產出的就是 HTML）。
-        uid: user.uid, projectId, name, folder, content, size, format: "html",
+        uid: user.uid, projectId, library, name, folder, content, size, format: "html",
         createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
       });
       if (folder) setExpanded((prev) => new Set(prev).add(folder));
@@ -490,14 +498,14 @@ export default function ProjectFilesPanel({ user, projectId = DEFAULT_PROJECT_ID
     for (const file of picked) {
       if (!TEXT_EXT.test(file.name)) { toast(file.name + "：只支援文字檔"); continue; }
       if (file.size > FILE_MAX_BYTES) { toast(file.name + "：單檔上限 512KB"); continue; }
-      if (running + file.size > PROJECT_CAPACITY_BYTES) { toast("已達專案容量上限"); break; }
+      if (running + file.size > PROJECT_CAPACITY_BYTES) { toast("已達共用容量上限"); break; }
       const content = await file.text();
       const size = byteLen(content);
       try {
-        await addDoc(collection(db, "projectFiles"), {
+        await repository.create({
           // 上傳進來的是 .md/.txt/.json 這類純文字，刻意不標 format——
           // 打開時 toHtml 會用 marked 轉換，第一次編輯存檔才升級成 html。
-          uid: user.uid, projectId, name: file.name, folder: "", content, size,
+          uid: user.uid, projectId, library, name: file.name, folder: "", content, size,
           createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
         });
         running += size;
@@ -512,15 +520,31 @@ export default function ProjectFilesPanel({ user, projectId = DEFAULT_PROJECT_ID
       pendingRef.current = null;
     }
     try {
-      await deleteDoc(doc(db, "projectFiles", f.id));
+      await repository.remove(f.id);
       if (selectedId === f.id) setSelectedId(null);
     } catch { toast("刪除失敗"); }
   }
 
   const isEmpty = !loading && filtered.length === 0 && !creating;
 
+  if (favorites) return <FavoritesLibrary files={files} folders={folderDocs} loading={loading}
+    selected={selected} mode={mode} saveState={saveState} html={cleanHtml(draft)} usedPercent={pctLabel}
+    renderSharedFile={file => cleanHtml(toHtml(file))}
+    editor={<RichTextEditor value={draft} onChange={onDraftChange} onBlur={flushSave} />}
+    onOpen={openFile} onClose={handleClose}
+    onCloseReader={async () => { if (await flushSave()) setSelectedId(null); }}
+    onRead={async () => { if (await flushSave()) setMode("read"); }} onEdit={() => setMode("edit")}
+    onCreateDocument={async raw => {
+      const path = /\.[a-z0-9]+$/i.test(raw) ? raw : raw + ".md";
+      const id = await createDoc(path, "");
+      if (id) { setSelectedId(id); setDraft(""); setMode("edit"); }
+    }}
+    onCreateFolder={createFolder} onRename={commitRename}
+    onRemove={item => item.kind === "folder" ? removeFolder(item) : removeFile(item)}
+    onMove={moveToFolder} onOrder={persistOrder} onPick={onPick} />;
+
   return (
-    <div className={"pf-overlay" + (maximized && !isMobile ? " pf-max" : "")}
+    <div className={"pf-overlay" + (maximized && !isMobile ? " pf-max" : "")} role="dialog" aria-modal="true" aria-label={favorites ? "收藏" : "專案檔案"} data-file-library={library}
       onMouseDown={(e) => { if (e.target === e.currentTarget) handleClose(); }}>
       {/* 面板外面再包一層 position:relative 的殼。理由是 .pf-panel 有
           overflow:hidden，貼在它外緣的展開鈕放在裡面會被裁掉；而 .pf-overlay
@@ -539,7 +563,7 @@ export default function ProjectFilesPanel({ user, projectId = DEFAULT_PROJECT_ID
               borderRight: wide ? "1px solid var(--border-soft)" : "none",
               display: collapsed ? "none" : undefined,
             }}>
-            <div className="pf-title">Files</div>
+            <div className="pf-title">{favorites ? "收藏" : "Files"}</div>
             <div className="pf-spacer" />
             {canCollapse && (
               <button className="pf-iconbtn" title="收合檔案清單"
@@ -589,7 +613,7 @@ export default function ProjectFilesPanel({ user, projectId = DEFAULT_PROJECT_ID
               </div>
               <div className="pf-spacer" />
               {saveState !== "idle" && (
-                <span className="pf-savestate">{saveState === "saving" ? "儲存中…" : "已儲存"}</span>
+                <span className="pf-savestate">{saveState === "saving" ? "儲存中…" : saveState === "error" ? "未儲存" : "已儲存"}</span>
               )}
               <div className="pf-seg">
                 <button className={mode === "read" ? "on" : ""}
@@ -753,7 +777,7 @@ export default function ProjectFilesPanel({ user, projectId = DEFAULT_PROJECT_ID
               {loading && <div className="pf-empty">載入中…</div>}
               {isEmpty && (
                 <div className="pf-empty">
-                  {q.trim() ? "找不到符合的檔案" : "還沒有文件——按右上角 Add 新增，或「上傳」帶入文字檔"}
+                  {q.trim() ? "找不到符合的檔案" : favorites ? "還沒有收藏，點擊 AI 回答下方的收藏圖示即可加入。" : "還沒有文件——按右上角 Add 新增，或「上傳」帶入文字檔"}
                 </div>
               )}
             </div>
@@ -761,7 +785,7 @@ export default function ProjectFilesPanel({ user, projectId = DEFAULT_PROJECT_ID
             <div className="pf-footer">
               <div className="pf-bar"><div className="pf-bar-fill" style={{ width: pct + "%" }} /></div>
               <div className="pf-cap">
-                {files.length} 個檔案 · 已使用專案容量 {pctLabel}%
+                {files.length} 個檔案 · 已使用共用容量 {pctLabel}%
                 <Info size={13} strokeWidth={1.7} />
               </div>
             </div>
@@ -894,7 +918,8 @@ export default function ProjectFilesPanel({ user, projectId = DEFAULT_PROJECT_ID
         .pf-tb-right { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px;
           padding: 0 16px 0 22px; }
         .pf-spacer { flex: 1; min-width: 8px; }
-        .pf-title { font-size: 30px; font-weight: 700; letter-spacing: -0.01em; color: var(--text); }
+        .pf-title { font-size: 30px; font-weight: 700; letter-spacing: -0.01em; color: var(--text);
+          white-space: nowrap; flex-shrink: 0; }
         .pf-tb-file { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
         .pf-tb-name { font-weight: 700; font-size: 15px; color: var(--text);
           overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -1022,7 +1047,17 @@ export default function ProjectFilesPanel({ user, projectId = DEFAULT_PROJECT_ID
         .pf-list::-webkit-scrollbar-thumb, .pf-right::-webkit-scrollbar-thumb {
           background: rgba(120,120,130,0.42); border-radius: 999px; }
 
-        @media (max-width: 720px) {
+        @media (min-width: 768px) and (max-width: 1100px) {
+          .pf-tb-left { gap: 2px; padding: 0 8px; }
+          .pf-tb-left .pf-title { font-size: 22px; }
+          .pf-tb-left .pf-spacer { min-width: 4px; }
+          .pf-tb-left .pf-iconbtn { padding: 4px; }
+          .pf-tb-left .pf-textbtn { padding: 7px 4px; }
+          .pf-tb-right { gap: 6px; padding: 0 10px; }
+        }
+
+        @media (max-width: 767px) {
+          .pf-overlay { padding: 0; }
           /* 手機版滿版，而且一次只顯示一欄——螢幕寬度放不下 37% 列表 + 預覽。
              沒選檔案時顯示列表，選了就整個換成預覽（靠 .pf-m-preview 切換），
              回列表用標題列左邊那顆返回鍵。 */

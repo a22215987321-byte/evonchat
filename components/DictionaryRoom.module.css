@@ -1,0 +1,19 @@
+.root { min-width: 0; }
+.titleRow { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 12px; }
+.languages { display: flex; gap: 4px; background: var(--panel); border-radius: 10px; padding: 3px; max-width: 100%; }
+.languages button { min-height: 40px; }
+.results { flex: 1; min-height: 0; min-width: 0; overflow-y: auto; overflow-x: hidden; padding: 16px; overflow-wrap: anywhere; }
+.sense { margin-top: 10px; min-width: 0; }
+.sense p { margin: 4px 0; font-size: 14px; line-height: 1.7; }
+.sense small { font-size: 12px; color: var(--text-muted); }
+.pos { color: var(--accent); font-size: 12px; font-weight: 600; }
+.mapping { color: var(--accent); font-size: 16px; font-weight: 650; margin: 12px 0; }
+.notice { padding: 16px; font-size: 14px; }
+.source { display: block; margin: 0 0 16px; text-align: center; color: var(--text-muted); font-size: 11px; }
+.notice button { background: var(--panel); border: 1px solid var(--border); border-radius: 9px; color: var(--accent); padding: 10px; cursor: pointer; }
+@media (max-width: 600px) {
+  .root input { font-size: 16px !important; }
+  .results { padding: 12px; }
+  .languages { width: 100%; }
+  .languages button { flex: 1; padding-inline: 6px !important; }
+}

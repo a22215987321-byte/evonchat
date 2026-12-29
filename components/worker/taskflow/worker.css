@@ -1,0 +1,311 @@
+@import "tailwindcss" source(none);
+@source "**/*.{ts,tsx}";
+
+/*
+ * Design tokens. Everything visual in the app derives from these values;
+ * components must use the generated utilities (bg-surface, text-fg-muted,
+ * border-line, rounded-md, shadow-sm, text-sm ...) instead of raw colors.
+ */
+@theme {
+  --font-sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Surfaces */
+  --color-bg: #f6f7f9;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f3f4f6;
+  --color-surface-hover: #f0f1f4;
+  --color-surface-active: #e9ebf0;
+  --color-sidebar: #fafafb;
+  --color-overlay: rgba(17, 24, 39, 0.4);
+
+  /* Lines */
+  --color-line: #e5e7eb;
+  --color-line-strong: #d3d7de;
+  --color-line-subtle: #f0f1f3;
+
+  /* Text */
+  --color-fg: #111827;
+  --color-fg-secondary: #374151;
+  --color-fg-muted: #6b7280;
+  --color-fg-faint: #9ca3af;
+  --color-fg-inverse: #ffffff;
+
+  /* Brand */
+  --color-primary: #4361ee;
+  --color-primary-hover: #3a54d6;
+  --color-primary-active: #3049c0;
+  --color-primary-soft: #eef1fd;
+  --color-primary-soft-hover: #e1e6fb;
+  --color-primary-fg: #ffffff;
+
+  /* Semantic */
+  --color-success: #16a34a;
+  --color-success-soft: #ecfdf3;
+  --color-warning: #d97706;
+  --color-warning-soft: #fffbeb;
+  --color-danger: #dc2626;
+  --color-danger-hover: #b91c1c;
+  --color-danger-soft: #fef2f2;
+  --color-info: #0284c7;
+  --color-info-soft: #f0f9ff;
+
+  /* Radii */
+  --radius-xs: 3px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+
+  /* Shadows (kept subtle on purpose) */
+  --shadow-xs: 0 1px 2px rgba(16, 24, 40, 0.05);
+  --shadow-sm: 0 1px 3px rgba(16, 24, 40, 0.08), 0 1px 2px rgba(16, 24, 40, 0.04);
+  --shadow-md: 0 4px 12px rgba(16, 24, 40, 0.1), 0 1px 3px rgba(16, 24, 40, 0.06);
+  --shadow-lg: 0 12px 32px rgba(16, 24, 40, 0.14), 0 2px 6px rgba(16, 24, 40, 0.06);
+  --shadow-panel: -8px 0 24px rgba(16, 24, 40, 0.08);
+
+  /* Type scale (13px base like Linear / Asana) */
+  --text-2xs: 10px;
+  --text-2xs--line-height: 14px;
+  --text-xs: 11px;
+  --text-xs--line-height: 16px;
+  --text-sm: 12px;
+  --text-sm--line-height: 16px;
+  --text-base: 13px;
+  --text-base--line-height: 20px;
+  --text-md: 14px;
+  --text-md--line-height: 20px;
+  --text-lg: 16px;
+  --text-lg--line-height: 24px;
+  --text-xl: 20px;
+  --text-xl--line-height: 28px;
+  --text-2xl: 24px;
+  --text-2xl--line-height: 32px;
+
+  /* Layout */
+  --spacing-sidebar: 240px;
+  --spacing-sidebar-collapsed: 56px;
+  --spacing-topbar: 48px;
+  --spacing-panel: 520px;
+  --spacing-row: 36px;
+  --spacing-control-sm: 28px;
+  --spacing-control-md: 32px;
+
+  /* Motion */
+  --ease-out-soft: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --animate-fade-in: fade-in 120ms ease-out;
+  --animate-scale-in: scale-in 120ms var(--ease-out-soft);
+  --animate-slide-in-right: slide-in-right 180ms var(--ease-out-soft);
+  --animate-toast-in: worker-toast-in 180ms var(--ease-out-soft);
+
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes scale-in {
+    from { opacity: 0; transform: scale(0.98) translateY(-2px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  @keyframes slide-in-right {
+    from { transform: translateX(16px); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+  }
+  @keyframes worker-toast-in {
+    from { transform: translateY(8px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    background: var(--color-bg);
+  }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--color-bg);
+    color: var(--color-fg);
+    font-family: var(--font-sans);
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+  * {
+    border-color: var(--color-line);
+  }
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+    color: inherit;
+  }
+  button {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+  ::placeholder {
+    color: var(--color-fg-faint);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 1px;
+  }
+  /* Thin, unobtrusive scrollbars */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #d3d7de transparent;
+  }
+  *::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  *::-webkit-scrollbar-thumb {
+    background: #d3d7de;
+    border-radius: 8px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
+  *::-webkit-scrollbar-thumb:hover {
+    background: #b9bfc9;
+    background-clip: content-box;
+    border: 2px solid transparent;
+  }
+}
+
+@utility focus-ring {
+  outline: none;
+  &:focus-visible {
+    box-shadow: 0 0 0 2px var(--color-surface), 0 0 0 4px var(--color-primary);
+  }
+}
+
+@utility input-ring {
+  &:focus {
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.18);
+  }
+}
+
+@utility truncate-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Drag & drop affordances shared by list, board and My Tasks */
+@utility drag-over {
+  box-shadow: inset 0 0 0 2px var(--color-primary);
+  background: var(--color-primary-soft);
+}
+
+@utility drop-indicator {
+  position: relative;
+  &::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -1px;
+    height: 2px;
+    background: var(--color-primary);
+    border-radius: 2px;
+  }
+}
+
+/* This stylesheet is loaded only by /worker's isolated document. */
+html, body { width: 100%; height: 100%; overflow: hidden; }
+body { min-height: 100dvh; overscroll-behavior: none; }
+.worker-shell { width: 100%; min-width: 0; isolation: isolate; }
+.worker-main { overscroll-behavior: contain; padding-bottom: env(safe-area-inset-bottom, 0px); }
+.worker-popover { max-width: calc(100vw - 16px); min-width: min(176px, calc(100vw - 16px)); overscroll-behavior: contain; }
+.worker-dialog { max-height: calc(88dvh - 4rem); }
+.worker-dialog > div:first-child { flex-shrink: 0; }
+.worker-toaster { right: max(16px, env(safe-area-inset-right, 0px)); bottom: max(16px, env(safe-area-inset-bottom, 0px)); }
+.worker-toaster p { overflow-wrap: anywhere; }
+.worker-task-panel { padding-bottom: env(safe-area-inset-bottom, 0px); }
+.worker-drawer > aside { padding-bottom: env(safe-area-inset-bottom, 0px); padding-top: env(safe-area-inset-top, 0px); }
+.worker-native-date input { width: 168px; min-height: 44px; font-size: 16px; }
+
+@media (max-width: 639px) {
+  :root { --spacing-topbar: 56px; }
+  button:not([role="checkbox"]):not([role="switch"]), [role="button"] { min-height: 44px; min-width: 44px; }
+  input:not([type="checkbox"]):not([type="radio"]), select, textarea { font-size: 16px !important; }
+  input:not([type="checkbox"]):not([type="radio"]), select { min-height: 44px; }
+  button[role="checkbox"], button[role="switch"] { position: relative; }
+  button[role="checkbox"]::before, button[role="switch"]::before { content: ""; position: absolute; width: 44px; height: 44px; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+  .worker-topbar { min-height: 56px; gap: 4px; padding-inline: max(8px, env(safe-area-inset-left, 0px)); }
+  .worker-create-button { width: 44px; padding-inline: 0; }
+  .worker-create-button > span:last-child, .worker-account-button > svg { display: none; }
+  .worker-topbar > a { width: 44px; height: 44px; }
+  .worker-topbar > button { margin-inline: 0; height: 44px; }
+  .worker-topbar > button > svg { width: 18px; height: 18px; }
+  .worker-page-heading, .worker-project-heading { flex-wrap: wrap; gap: 8px; padding-inline: 12px; }
+  .worker-page-heading > div:last-child { max-width: 100%; flex-wrap: wrap; }
+  .worker-project-heading > div:nth-child(2) { flex-basis: calc(100% - 40px); }
+  .worker-project-heading > div:nth-child(2) > div:last-child { flex-wrap: wrap; gap: 6px; }
+  .worker-project-heading > div:last-child { width: 100%; justify-content: flex-end; }
+  .worker-page-header > div:last-child, .worker-main [class~="px-6"] { padding-inline: 12px; }
+  .worker-page-body { padding-inline: 12px; }
+  .worker-toolbar { flex-wrap: wrap; gap: 8px; padding: 8px 12px; }
+  .worker-toolbar > div:first-child { flex-basis: 100%; }
+  .worker-toolbar > div:last-child { max-width: 100%; flex-wrap: wrap; }
+  .worker-toolbar input { width: 100%; }
+  .worker-toolbar [role="radiogroup"] { flex-wrap: wrap; }
+  nav[aria-label="主要導覽"] a, nav[aria-label="Main"] a, nav[aria-label="檢視方式"] a, nav[aria-label="Views"] a { min-height: 44px; }
+  .worker-drawer nav a { min-height: 44px; }
+  .worker-dialog-overlay { padding: max(8px, env(safe-area-inset-top, 0px)) max(8px, env(safe-area-inset-right, 0px)) max(8px, env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px)); }
+  .worker-dialog { margin-top: 0; max-height: calc(100dvh - max(8px, env(safe-area-inset-top, 0px)) - max(8px, env(safe-area-inset-bottom, 0px))); border-radius: 10px; }
+  .worker-dialog > div { padding-inline: 12px; }
+  .worker-dialog-footer { gap: 6px; }
+  .worker-dialog-footer button { flex: 1 1 auto; white-space: normal; }
+  .worker-dialog form [class~="h-8"], .worker-dialog form [class~="h-9"] { height: auto; min-height: 44px; }
+  .worker-task-panel { max-width: 100%; padding-top: env(safe-area-inset-top, 0px); }
+  .worker-task-panel [class~="h-8"] { height: auto; min-height: 44px; }
+  .worker-field-row { flex-direction: column; align-items: stretch; gap: 2px; padding-block: 4px; }
+  .worker-field-row > span:first-child { width: auto; }
+  .worker-field-row > div { flex-wrap: wrap; }
+  .worker-date-range { flex-wrap: wrap; }
+  .worker-task-panel [class~="opacity-0"], .worker-main [class~="opacity-0"] { opacity: 1; }
+  .worker-project-list section > div:first-child, .worker-my-tasks-table [data-group] > div:first-child { height: auto; min-height: 44px; }
+  .worker-project-list article > div:first-child { min-height: 44px; align-items: center; gap: 14px; padding-left: 8px; }
+  .worker-project-list article button[role="checkbox"] { margin-right: 2px; }
+  .worker-my-tasks-table { min-width: 0; }
+  .worker-my-tasks-columns { display: none; }
+  .worker-my-task-row { height: auto; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 44px; grid-auto-rows: minmax(44px, auto); padding: 8px; }
+  .worker-my-task-row > div:nth-child(1) { grid-column: 1 / 3; grid-row: 1; padding-left: 8px; gap: 12px; }
+  .worker-my-task-row > div:nth-child(1) > span:first-child { display: none; }
+  .worker-my-task-row > div:nth-child(2) { grid-column: 1 / 4; grid-row: 2; }
+  .worker-my-task-row > div:nth-child(3) { grid-column: 1 / 4; grid-row: 4; min-height: 24px; }
+  .worker-my-task-row > div:nth-child(4) { grid-column: 1; grid-row: 3; }
+  .worker-my-task-row > div:nth-child(5) { grid-column: 2 / 4; grid-row: 3; }
+  .worker-my-task-row > div:nth-child(6) { grid-column: 3; grid-row: 1; opacity: 1; }
+  .worker-calendar-toolbar { height: auto; flex-wrap: wrap; padding-block: 6px; }
+  .worker-calendar-toolbar > h2 { min-width: 0; flex: 1; }
+  .worker-calendar-toolbar > div:last-child { margin-left: 0; }
+  .worker-task-chip { min-height: 44px; height: auto; padding: 8px 12px; gap: 12px; font-size: 13px; }
+  .worker-subtask-row { height: auto; min-height: 44px; flex-wrap: wrap; padding-block: 8px; }
+  .worker-subtask-row > div:nth-child(2) { flex-basis: calc(100% - 76px); }
+  .worker-subtask-row .worker-native-date { margin-left: 20px; max-width: calc(100% - 76px); }
+  .worker-toaster { max-width: calc(100vw - 16px); right: 8px; bottom: max(8px, env(safe-area-inset-bottom, 0px)); }
+  .worker-toaster > div { width: min(320px, calc(100vw - 16px)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}

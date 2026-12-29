@@ -1,6 +1,8 @@
-export default function NavItem({ icon, iconImg, iconBg, label, sublabel, active, onClick, compact, mobileTouch }) {
+export default function NavItem({ icon, iconImg, iconBg, label, sublabel, active, onClick, compact, mobileTouch, href, target }) {
+  const Element = href ? "a" : "button";
+  const elementProps = href ? { href, target, draggable: false, rel: target === "_blank" ? "noopener noreferrer" : undefined } : { type: "button" };
   return (
-    <button onClick={onClick} className={`fb ${active ? "act" : ""}`}
+    <Element {...elementProps} onClick={onClick} className={`fb ${active ? "act" : ""}`}
       style={{
         width: "100%", display: "flex", alignItems: "center", gap: 10, position: "relative",
         padding: compact ? "8px 10px" : "9px 10px", boxSizing: "border-box",
@@ -16,7 +18,7 @@ export default function NavItem({ icon, iconImg, iconBg, label, sublabel, active
         borderLeft: `var(--navcard-indicator-w, 1px) solid ${active ? "var(--accent-active-border, transparent)" : "var(--navcard-border, transparent)"}`,
         background: active ? "var(--accent-active)" : "var(--navcard-bg, transparent)",
         boxShadow: active ? "var(--navcard-active-glow, none)" : "none",
-        color: "var(--text)", cursor: "pointer", textAlign: "left", transition: "background 0.15s",
+        color: "var(--text)", cursor: "pointer", textAlign: "left", textDecoration: "none", transition: "background 0.15s",
       }}
       onMouseEnter={e => { if (!active) e.currentTarget.style.background = "var(--navcard-hover-bg, var(--navcard-bg, transparent))"; }}
       onMouseLeave={e => { if (!active) e.currentTarget.style.background = "var(--navcard-bg, transparent)"; }}>
@@ -35,6 +37,6 @@ export default function NavItem({ icon, iconImg, iconBg, label, sublabel, active
         <div style={{ fontWeight: 600, fontSize: 13, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{label}</div>
         {sublabel && <div style={{ fontSize: 11, color: "var(--text-muted)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{sublabel}</div>}
       </div>
-    </button>
+    </Element>
   );
 }

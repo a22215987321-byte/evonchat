@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f7f5ee">
+  <meta name="description" content="Five bilingual everyday word puzzles. Follow the letters up, down, left, and right, and listen to their English pronunciation.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23ffefbf'/%3E%3Cpath d='M8 13c-4-8 20-8 16 0l-2 3v10H10V16Z' fill='none' stroke='%23947139' stroke-width='1.8'/%3E%3Cpath d='M13 19h6M13 22h6' stroke='%23c9a75d' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E">
+  <title>Breakfast Trails · 早餐連字</title>
+  <style>
+    :root{color-scheme:light;--paper:#f7f5ee;--ink:#273937;--muted:#6d7b74;--line:#e3e6dc;--blue:#cce8f6;--blue-ink:#205675;--gold:#f5dd92;--gold-ink:#76551a;--green:#dce8cd;--green-ink:#355438;--red:#b44848}
+    *{box-sizing:border-box}html{min-width:280px;background:var(--paper)}body{margin:0;background:var(--paper);color:var(--ink);font-family:Arial,Helvetica,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;-webkit-font-smoothing:antialiased}button,summary{font:inherit;-webkit-tap-highlight-color:transparent}button{cursor:pointer}button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #237b91;outline-offset:4px}button:disabled{cursor:default;opacity:.48}.page{width:min(100%,530px);margin:0 auto;padding:28px 20px max(28px,env(safe-area-inset-bottom));overflow-wrap:anywhere}.masthead{display:flex;align-items:center;gap:12px;margin-bottom:20px}.mark{display:grid;place-items:center;width:44px;height:44px;flex:none;border:1px solid #e5dbaa;border-radius:15px;background:#ffefbf}.mark svg{width:28px;height:28px}h1{font-size:clamp(25px,6.6vw,31px);letter-spacing:-1.1px;line-height:1.1;margin:0;font-weight:750}.subtitle{font-size:12px;letter-spacing:1.2px;color:var(--muted);margin:6px 0 0}.instructions{font-size:12px;color:var(--muted);margin:0 0 18px}.instructions summary{cursor:pointer;width:fit-content;padding:5px 0;font-weight:700}.instructions p{line-height:1.65;margin:8px 0 0;max-width:440px}.theme{border:1px solid #e7dfc7;background:#fff9e9;border-radius:18px;padding:18px 20px;margin-bottom:16px}.eyebrow{font-size:10px;letter-spacing:2px;font-weight:700;color:#907343;margin:0 0 8px}.theme h2{font-size:24px;letter-spacing:-.4px;line-height:1.2;margin:0}.theme small{display:block;color:#887858;font-size:13px;margin-top:7px}.game{background:#fffefa;border:1px solid var(--line);box-shadow:0 7px 28px #384b3110;border-radius:23px;padding:20px 20px 18px}.stats{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;font-weight:700}.stats-right{display:flex;gap:10px;align-items:center}.timer{font-variant-numeric:tabular-nums;color:var(--muted);min-width:39px;text-align:right}.restart{border:0;background:none;color:var(--muted);padding:6px;font-size:12px;border-radius:7px}.restart:hover{background:#edf0e7}.counter-dots{display:flex;gap:5px;margin-top:9px}.counter-dot{height:5px;width:20px;border-radius:4px;background:#e8ece5}.counter-dot.done{background:#72a8c6}.counter-dot.span{background:#d5b04e}.selection-area{min-height:63px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:9px 0 7px}.selected-word{font-size:20px;font-weight:700;letter-spacing:3px;line-height:1.2;max-width:100%;min-height:24px;word-break:break-all}.selected-word.empty{font-size:12px;letter-spacing:.2px;font-weight:400;color:#89938c}.selection-note{font-size:10px;letter-spacing:.35px;color:#9aa39b;margin-top:5px}.board{position:relative;touch-action:none;user-select:none;-webkit-user-select:none;width:100%;outline:none}.board-grid{position:relative;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;z-index:2}.cell{width:100%;aspect-ratio:1;display:flex;align-items:center;justify-content:center;position:relative;padding:0;border:1px solid transparent;border-radius:50%;background:transparent;color:var(--ink);font-family:Arial,Helvetica,sans-serif;font-size:clamp(20px,5.6vw,26px);font-weight:600;line-height:1;touch-action:none;user-select:none;transition:background .13s ease,color .13s ease,box-shadow .13s ease}.cell:hover:not(.found){background:#eef2e6}.cell.selected{background:var(--green)!important;color:var(--green-ink);box-shadow:inset 0 0 0 1px #b7cfa2}.cell.found{background:var(--blue);color:var(--blue-ink)}.cell.spangram{background:var(--gold);color:var(--gold-ink)}.cell.error{background:#f8dcdc!important;color:var(--red);animation:shake .27s ease}.cell.review{box-shadow:0 0 0 4px #799a5d,inset 0 0 0 2px #fff;transform:scale(1.06)}.cell .order{position:absolute;top:1px;right:3px;color:#48683f;font-size:9px;font-weight:700;background:#f7fbef;border-radius:50%;min-width:13px;line-height:13px;text-align:center}.connections{position:absolute;inset:0;width:100%;height:100%;overflow:visible;z-index:1;pointer-events:none}.connections polyline{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:12;opacity:.85}.connections .theme-path{stroke:#c5e3f2}.connections .spangram-path{stroke:#eed487}.connections .selected-path{stroke:#ccddb8}.connections .error-path{stroke:#ecc1be}.rule-note{font-size:10px;color:#87948a;text-align:center;letter-spacing:.1px;margin:14px 0 15px}.actions{display:grid;grid-template-columns:1fr 1fr 1.35fr;gap:8px}.action{min-height:44px;padding:9px 8px;border:1px solid #dce2d4;border-radius:12px;color:#4d654b;background:#f4f7ee;font-size:13px;font-weight:700;line-height:1.3}.action small{display:block;font-size:10px;font-weight:400;margin-top:2px;opacity:.75}.action.primary{background:#355b4b;color:#fff;border-color:#355b4b}.action:not(:disabled):hover{filter:brightness(.96)}.status{font-size:12px;line-height:1.5;text-align:center;min-height:38px;margin:13px 0 0;color:#697b69;display:grid;place-content:center}.status[data-kind="success"]{color:#2d698a}.status[data-kind="spangram"]{color:#876824}.status[data-kind="error"]{color:#b44848}.word-section{padding:23px 2px 0}.word-heading{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:10px}.word-heading h2{font-size:15px;letter-spacing:-.2px;margin:0}.word-heading span{font-size:11px;color:var(--muted)}.word-list{display:flex;flex-direction:column;gap:7px}.word-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:center;width:100%;min-height:49px;text-align:left;padding:12px 14px;border:1px solid #e0e4d9;border-radius:12px;background:#fcfcf6;color:var(--ink)}.word-row:disabled{opacity:1;cursor:default}.word-en{font-size:13px;font-weight:700;letter-spacing:.55px}.word-en.masked{letter-spacing:3px;font-size:14px;color:#98a194;white-space:nowrap}.word-zh{font-size:12px;text-align:right;color:#778174;line-height:1.4}.word-row.found{border-color:#cee1ea;background:#eaf4f8}.word-row.found .word-en{color:var(--blue-ink)}.word-row.spangram{border-color:#e8dcae;background:#fff5d6}.word-row.spangram .word-en{color:var(--gold-ink)}.word-row.replaying{box-shadow:0 0 0 2px #9eb487}.footnote{font-size:10px;line-height:1.65;color:#98a092;text-align:center;margin:17px 0 0}.fatal{color:#9c3939;border:1px solid #e6bfb7;background:#fff0ed;border-radius:12px;padding:16px;line-height:1.6}dialog{border:1px solid #e5e4d7;border-radius:25px;padding:28px;width:min(calc(100vw - 32px),400px);max-height:calc(100dvh - 40px);overflow:auto;background:#fffef9;color:var(--ink);box-shadow:0 24px 90px #13281730}dialog::backdrop{background:#253b356b;backdrop-filter:blur(4px)}dialog h2{margin:8px 0 8px;font-size:27px;letter-spacing:-.6px}dialog p{line-height:1.6;color:var(--muted);font-size:14px}.dialog-badge{width:54px;height:54px;display:grid;place-items:center;margin:0 auto 13px;border-radius:50%;background:#f9e8ac;color:#8c6d2c;font-size:28px}.complete-dialog{text-align:center}.complete-time{font-size:42px!important;line-height:1!important;font-weight:700;font-variant-numeric:tabular-nums;color:#355b4b!important;margin:20px 0 7px!important}.dialog-actions{display:flex;gap:8px;margin-top:23px}.dialog-actions .action{flex:1}.dialog-theme{font-size:16px!important;color:var(--ink)!important}.dialog-theme small{font-size:12px;color:var(--muted)}.close-dialog{display:block;width:100%;margin-top:8px;border:0;background:transparent;padding:10px;color:#6d7b74;font-size:12px}.error-page .board{pointer-events:none}@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-2px)}75%{transform:translateX(2px)}}@media(max-width:390px){.page{padding:20px 14px 25px}.masthead{margin-bottom:16px}.game{padding:17px 15px 15px}.board-grid{gap:6px}.cell{font-size:22px}.theme{padding:16px 18px}.word-row{padding:11px 12px}.word-en{font-size:12px;letter-spacing:.3px}.word-en.masked{letter-spacing:2px}.word-zh{font-size:11px}.stats{font-size:12px}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.cell.review{transform:none}}
+    .cell{background:#f3f5ed;border-color:#e9eddf}
+    .board,.cell{touch-action:pan-y}.board[data-touch-mode="drag"],.board[data-touch-mode="drag"] .cell{touch-action:none}.cell{transition:background .24s ease,color .24s ease,box-shadow .24s ease}.theme-picker{display:flex;flex-direction:column;gap:7px;margin-bottom:13px;font-size:12px;color:var(--muted)}.theme-picker select{width:100%;min-width:0;min-height:44px;padding:10px 12px;border:1px solid #dce2d4;border-radius:11px;background:#fffef9;color:var(--ink);font:inherit;font-size:13px}.touch-tools{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0 8px}.touch-tools span{font-size:10px;line-height:1.5;color:var(--muted)}.touch-toggle{flex:none;border:1px solid #dce2d4;border-radius:9px;padding:8px 10px;min-height:42px;background:#f4f7ee;color:#4d654b;font-size:11px;font-weight:700}.touch-toggle[aria-pressed="true"]{background:#355b4b;color:white}.word-row{padding:0;grid-template-columns:minmax(0,1fr) 44px;gap:0;overflow:hidden}.word-answer{min-width:0;width:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:center;background:none;color:inherit;border:0;padding:13px 10px 13px 13px;text-align:left;min-height:53px}.word-en{word-break:break-word}.word-en.masked{letter-spacing:2px;font-size:12px}.word-zh{font-size:11px}.speak-word{min-width:44px;min-height:44px;align-self:stretch;display:grid;place-items:center;border:0;border-left:1px solid #e1e7dc;background:#f0f4e9;color:#52734c}.speak-word svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.speak-word[aria-pressed="true"]{background:#dce8cd;color:#294d34}.word-row.revealed:not(.found){background:#f7f8ed}.word-row.revealed:not(.found) .word-en{color:#5b7450}.word-answer:focus-visible,.speak-word:focus-visible{outline-offset:-3px}.audio-note{font-size:11px;line-height:1.6;color:var(--muted);margin:0 0 11px}.day-label{display:inline-block;font-size:10px;letter-spacing:1px;color:#907343;margin:0 0 8px}.theme h2{font-size:22px}.instructions p{overflow-wrap:normal}@media(max-width:390px){.word-row{padding:0}.word-answer{padding:12px 8px 12px 10px;gap:7px}.word-en.masked{letter-spacing:1.6px;font-size:11px}.word-en{font-size:11px}.word-zh{font-size:10px}.theme-picker select{font-size:12px}}@media(prefers-reduced-motion:reduce){.cell{transition:none!important}}
+  </style>
+</head>
+<body>
+<main class="page" id="game">
+  <header class="masthead">
+    <div class="mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M6 13c-4-9 24-9 20 0l-2 3v11H8V16l-2-3Z" stroke="#947139" stroke-width="1.7"/><path d="M12 18h8M12 22h8" stroke="#c9a75d" stroke-width="1.7" stroke-linecap="round"/></svg></div>
+    <div><h1>Breakfast Trails</h1><p class="subtitle" lang="zh-Hant">生活連字 · ONE WORD AT A TIME</p></div>
+  </header>
+  <details class="instructions"><summary>How to Play / 玩法</summary><p>Find the words in each theme. On a phone, tap letters one at a time and press Submit; swipe over the board to scroll. Turn on Touch drag when you want to draw a word. A mouse always supports dragging. Move only up, down, left, or right — never diagonally. Return to the previous letter to undo one step.</p><p lang="zh-Hant">手機預設逐格點字後按「送出」，從棋盤上滑動也能捲動頁面。想連續拖曳選字時，請開啟「觸控拖曳」；電腦可直接用滑鼠拖曳。只可上下左右，不可斜連；退回前一格可取消最後一個字母。</p><p>Blue is a theme word; gold is the Spangram. Tap any answer card to reveal its English and Chinese without scoring it. Tap a found card to replay its path slowly. Use its speaker button to hear the English. / 藍色為主題詞，金色為貫穿盤面的主題字串。點答案方塊可查看英文及中文，不會自動得分；找到後可慢速重看路徑，喇叭按鈕可聽英文發音。</p></details>
+  <label class="theme-picker" for="theme-select">Choose a theme / 選擇生活題材<select id="theme-select" aria-label="Choose a theme / 選擇生活題材"></select></label>
+  <section class="theme" aria-labelledby="theme-title"><p class="eyebrow" id="theme-eyebrow">TODAY’S THEME</p><h2 id="theme-title">Breakfast Foods</h2><small id="theme-zh" lang="zh-Hant">早餐食物</small></section>
+  <section class="game" aria-label="Word puzzle">
+    <div class="stats"><span id="progress" aria-live="polite">Found 0/6</span><div class="stats-right"><span class="timer" id="timer" aria-label="Elapsed time">00:00</span><button class="restart" id="restart" type="button" title="Restart / 重來">Restart / 重來</button></div></div>
+    <div class="counter-dots" aria-hidden="true" id="counter-dots"></div>
+    <div class="selection-area"><div id="selected-word" class="selected-word empty" aria-live="polite">Follow the letters / 開始連字</div><div class="selection-note">UP · DOWN · LEFT · RIGHT</div></div>
+    <div class="touch-tools"><span id="touch-mode-note">Tap to select · Swipe to scroll<br>點字選取 · 滑動捲頁</span><button type="button" class="touch-toggle" id="touch-mode" aria-pressed="false">Touch drag: off<br>觸控拖曳：關</button></div>
+    <div class="board" id="board" data-touch-mode="scroll" aria-label="6 columns by 8 rows, four-direction letter board"><svg id="connections" class="connections" aria-hidden="true"></svg><div class="board-grid" id="board-grid"></div></div>
+    <p class="rule-note" id="rule-note">No diagonals · 只可上下左右 · 9 spare letters</p>
+    <div class="actions"><button class="action" id="hint" type="button">Hint<small lang="zh-Hant">提示</small></button><button class="action" id="clear" type="button" disabled>Clear<small lang="zh-Hant">清除</small></button><button class="action primary" id="submit" type="button" disabled>Submit<small lang="zh-Hant">送出</small></button></div>
+    <div class="status" id="status" role="status" aria-live="polite" aria-atomic="true">Six words. One delicious theme.<br>六個單字，一個美味主題。</div>
+  </section>
+  <section class="word-section" aria-labelledby="word-title"><div class="word-heading"><h2 id="word-title">Words to learn</h2><span lang="zh-Hant">英文＋中文＋發音</span></div><p class="audio-note">Tap a card to reveal · Tap the speaker to listen slowly.<br>點方塊看答案，點喇叭聽慢速英文；看答案不會自動完成。</p><div class="word-list" id="word-list"></div><p class="footnote">Find every word, not every letter.<br lang="zh-Hant">找齊所有單字即可通關，干擾字母可以留下。</p></section>
+</main>
+<dialog id="restart-dialog" aria-labelledby="restart-title"><h2 id="restart-title">Start fresh?</h2><p>Clear this puzzle and reset the timer?<br><span lang="zh-Hant">清除此題進度並重新計時嗎？</span></p><div class="dialog-actions"><button class="action" id="cancel-restart" type="button">Keep playing<br>繼續遊玩</button><button class="action primary" id="confirm-restart" type="button">Restart<br>重新開始</button></div></dialog>
+<dialog id="complete-dialog" class="complete-dialog" aria-labelledby="complete-title"><div class="dialog-badge" aria-hidden="true">✓</div><h2 id="complete-title">Puzzle complete!</h2><p lang="zh-Hant">全部找到，挑戰成功！</p><p class="dialog-theme"><span id="complete-theme-en">Breakfast Foods</span><br><small id="complete-theme-zh" lang="zh-Hant">早餐食物</small></p><p class="complete-time" id="complete-time">00:00</p><p id="complete-count">Six words found · 六個單字完成</p><div class="dialog-actions"><button class="action primary" id="play-again" type="button">Play again / 再玩一次</button></div><button class="close-dialog" id="review-board" type="button">Review the board / 複習盤面</button></dialog>
+<script>
+(() => {
+  'use strict';
+  const PUZZLES = [{"id":"breakfast-trails-01","themeEn":"Breakfast Foods","themeZh":"早餐食物","seed":20261009,"generationAttempt":6,"grid":["NCAKEF","AKFAST","PAGUZC","REORTA","BSYERE","GFFALC","WALEJC","TSAOTI"],"answers":[{"id":"breakfast","word":"BREAKFAST","meaning":"早餐","spangram":true,"path":[[4,0],[3,0],[3,1],[2,1],[1,1],[1,2],[1,3],[1,4],[1,5]]},{"id":"pancake","word":"PANCAKE","meaning":"美式煎餅","spangram":false,"path":[[2,0],[1,0],[0,0],[0,1],[0,2],[0,3],[0,4]]},{"id":"waffle","word":"WAFFLE","meaning":"格子鬆餅","spangram":false,"path":[[6,0],[6,1],[5,1],[5,2],[6,2],[6,3]]},{"id":"cereal","word":"CEREAL","meaning":"穀片、玉米片","spangram":false,"path":[[5,5],[4,5],[4,4],[4,3],[5,3],[5,4]]},{"id":"yogurt","word":"YOGURT","meaning":"優格","spangram":false,"path":[[4,2],[3,2],[2,2],[2,3],[3,3],[3,4]]},{"id":"toast","word":"TOAST","meaning":"吐司","spangram":false,"path":[[7,4],[7,3],[7,2],[7,1],[7,0]]}],"noiseCoords":[[0,5],[2,4],[2,5],[3,5],[4,1],[5,0],[6,4],[6,5],[7,5]]},{"id":"daily-trails-home","themeEn":"Home Essentials","themeZh":"居家用品","seed":20261010,"generationAttempt":2,"grid":["TOLKLC","TWECOO","SEHOLD","UTERRZ","OSKOIM","HSNROW","MLAVLP","WBUHLI"],"answers":[{"id":"household","word":"HOUSEHOLD","meaning":"家庭、家居","spangram":true,"path":[[5,0],[4,0],[3,0],[2,0],[2,1],[2,2],[2,3],[2,4],[2,5]]},{"id":"pillow","word":"PILLOW","meaning":"枕頭","spangram":false,"path":[[6,5],[7,5],[7,4],[6,4],[5,4],[5,5]]},{"id":"blanket","word":"BLANKET","meaning":"毯子","spangram":false,"path":[[7,1],[6,1],[6,2],[5,2],[4,2],[3,2],[3,1]]},{"id":"mirror","word":"MIRROR","meaning":"鏡子","spangram":false,"path":[[4,5],[4,4],[3,4],[3,3],[4,3],[5,3]]},{"id":"towel","word":"TOWEL","meaning":"毛巾","spangram":false,"path":[[0,0],[0,1],[1,1],[1,2],[0,2]]},{"id":"clock","word":"CLOCK","meaning":"時鐘","spangram":false,"path":[[0,5],[0,4],[1,4],[1,3],[0,3]]}],"noiseCoords":[[1,0],[1,5],[3,5],[4,1],[5,1],[6,0],[6,3],[7,0],[7,2],[7,3]]},{"id":"daily-trails-school","themeEn":"School Essentials","themeZh":"上學用品","seed":20261011,"generationAttempt":6,"grid":["BRESLE","GERAUR","TILMRU","PCFOOM","ENSRCN","VASORF","CLQKAN","WBOOYO"],"answers":[{"id":"classroom","word":"CLASSROOM","meaning":"教室","spangram":true,"path":[[6,0],[6,1],[5,1],[5,2],[4,2],[4,3],[3,3],[3,4],[3,5]]},{"id":"pencil","word":"PENCIL","meaning":"鉛筆","spangram":false,"path":[[3,0],[4,0],[4,1],[3,1],[2,1],[2,2]]},{"id":"eraser","word":"ERASER","meaning":"橡皮擦","spangram":false,"path":[[1,1],[1,2],[1,3],[0,3],[0,2],[0,1]]},{"id":"ruler","word":"RULER","meaning":"尺","spangram":false,"path":[[2,4],[1,4],[0,4],[0,5],[1,5]]},{"id":"book","word":"BOOK","meaning":"書本","spangram":false,"path":[[7,1],[7,2],[7,3],[6,3]]},{"id":"crayon","word":"CRAYON","meaning":"蠟筆","spangram":false,"path":[[4,4],[5,4],[6,4],[7,4],[7,5],[6,5]]}],"noiseCoords":[[0,0],[1,0],[2,0],[2,3],[2,5],[3,2],[4,5],[5,0],[5,3],[5,5],[6,2],[7,0]]},{"id":"daily-trails-groceries","themeEn":"Grocery Shopping","themeZh":"採買食材","seed":20261012,"generationAttempt":7,"grid":["GONANA","RINORN","OCIFBA","QERIES","RROTNA","ACPOTO","WPLTAJ","APEVUI"],"answers":[{"id":"groceries","word":"GROCERIES","meaning":"食品雜貨","spangram":true,"path":[[0,0],[1,0],[2,0],[2,1],[3,1],[3,2],[3,3],[3,4],[3,5]]},{"id":"apple","word":"APPLE","meaning":"蘋果","spangram":false,"path":[[7,0],[7,1],[6,1],[6,2],[7,2]]},{"id":"carrot","word":"CARROT","meaning":"胡蘿蔔","spangram":false,"path":[[5,1],[5,0],[4,0],[4,1],[4,2],[4,3]]},{"id":"banana","word":"BANANA","meaning":"香蕉","spangram":false,"path":[[2,4],[2,5],[1,5],[0,5],[0,4],[0,3]]},{"id":"potato","word":"POTATO","meaning":"馬鈴薯","spangram":false,"path":[[5,2],[5,3],[6,3],[6,4],[5,4],[5,5]]},{"id":"onion","word":"ONION","meaning":"洋蔥","spangram":false,"path":[[1,3],[1,2],[1,1],[0,1],[0,2]]}],"noiseCoords":[[1,4],[2,2],[2,3],[3,0],[4,4],[4,5],[6,0],[6,5],[7,3],[7,4],[7,5]]},{"id":"daily-trails-travel","themeEn":"Ready to Travel","themeZh":"旅行準備","seed":20261013,"generationAttempt":2,"grid":["KETCAM","CIHELE","YTOTQR","GEDAVA","AASSEE","GPWPOG","GULTRY","TRAVEL"],"answers":[{"id":"travel","word":"TRAVEL","meaning":"旅行","spangram":true,"path":[[7,0],[7,1],[7,2],[7,3],[7,4],[7,5]]},{"id":"passport","word":"PASSPORT","meaning":"護照","spangram":false,"path":[[5,1],[4,1],[4,2],[4,3],[5,3],[5,4],[6,4],[6,3]]},{"id":"ticket","word":"TICKET","meaning":"票券","spangram":false,"path":[[2,1],[1,1],[1,0],[0,0],[0,1],[0,2]]},{"id":"hotel","word":"HOTEL","meaning":"旅館","spangram":false,"path":[[1,2],[2,2],[2,3],[1,3],[1,4]]},{"id":"camera","word":"CAMERA","meaning":"相機","spangram":false,"path":[[0,3],[0,4],[0,5],[1,5],[2,5],[3,5]]},{"id":"luggage","word":"LUGGAGE","meaning":"行李","spangram":false,"path":[[6,2],[6,1],[6,0],[5,0],[4,0],[3,0],[3,1]]}],"noiseCoords":[[2,0],[2,4],[3,2],[3,3],[3,4],[4,4],[4,5],[5,2],[5,5],[6,5]]}];
+  let PUZZLE = PUZZLES[0];
+  const ROWS=8, COLS=6, REPLAY_STEP=450;
+  const byId=id=>document.getElementById(id);
+  const board=byId('board'), grid=byId('board-grid'), lines=byId('connections');
+  const status=byId('status'), selectedWord=byId('selected-word');
+  const completeDialog=byId('complete-dialog'), restartDialog=byId('restart-dialog');
+  const key=cell=>cell[0]*COLS+cell[1];
+  const same=(a,b)=>Boolean(a&&b&&a[0]===b[0]&&a[1]===b[1]);
+  const inside=cell=>Array.isArray(cell)&&cell.length===2&&cell.every(Number.isInteger)&&cell[0]>=0&&cell[0]<ROWS&&cell[1]>=0&&cell[1]<COLS;
+  const adjacent=(a,b)=>Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1])===1;
+  const equalPath=(a,b)=>a.length===b.length&&a.every((cell,i)=>same(cell,b[i]));
+  const validPath=path=>Array.isArray(path)&&path.length>0&&path.every((cell,i)=>inside(cell)&&(!i||adjacent(path[i-1],cell)))&&new Set(path.map(key)).size===path.length;
+  function pathsFor(puzzle,word,limit=2) {
+    const result=[],used=new Set(),path=[];
+    function visit(r,c,index) {
+      if(result.length>=limit||r<0||r>=ROWS||c<0||c>=COLS||used.has(r*COLS+c)||puzzle.grid[r][c]!==word[index])return;
+      used.add(r*COLS+c);path.push([r,c]);
+      if(index===word.length-1)result.push(path.map(cell=>cell.slice()));
+      else for(const [dr,dc] of [[-1,0],[1,0],[0,-1],[0,1]])visit(r+dr,c+dc,index+1);
+      path.pop();used.delete(r*COLS+c);
+    }
+    for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)visit(r,c,0);
+    return result;
+  }
+  function validatePuzzle(puzzle) {
+    if(!puzzle||!puzzle.id||!puzzle.themeEn||!puzzle.themeZh||!Array.isArray(puzzle.grid)||puzzle.grid.length!==ROWS||!puzzle.grid.every(row=>/^[A-Z]{6}$/.test(row)))throw new Error('Invalid puzzle.');
+    if(!Array.isArray(puzzle.answers)||puzzle.answers.length<2||new Set(puzzle.answers.map(a=>a.word)).size!==puzzle.answers.length)throw new Error('Invalid answers.');
+    const occupied=new Set();
+    for(const answer of puzzle.answers) {
+      if(!/^[A-Z]+$/.test(answer.word)||!answer.meaning||!validPath(answer.path)||answer.path.map(([r,c])=>puzzle.grid[r][c]).join('')!==answer.word)throw new Error('Invalid answer path.');
+      for(const cell of answer.path){if(occupied.has(key(cell)))throw new Error('Overlapping answers.');occupied.add(key(cell));}
+      const alternatives=pathsFor(puzzle,answer.word);
+      if(alternatives.length!==1||!equalPath(alternatives[0],answer.path))throw new Error('Ambiguous answer.');
+    }
+    const spans=puzzle.answers.filter(a=>a.spangram);
+    if(spans.length!==1)throw new Error('Invalid Spangram.');
+    const path=spans[0].path;
+    if(!((path.some(c=>c[1]===0)&&path.some(c=>c[1]===COLS-1))||(path.some(c=>c[0]===0)&&path.some(c=>c[0]===ROWS-1))))throw new Error('Spangram does not span opposite edges.');
+    if(!Array.isArray(puzzle.noiseCoords)||puzzle.noiseCoords.some(cell=>!inside(cell)||occupied.has(key(cell)))||new Set(puzzle.noiseCoords.map(key)).size!==puzzle.noiseCoords.length||puzzle.noiseCoords.length+occupied.size!==ROWS*COLS)throw new Error('Invalid spare cells.');
+    return {valid:true,answerCells:occupied.size,spareCells:ROWS*COLS-occupied.size,uniquePaths:true,directions:4};
+  }
+  let validations;
+  try {
+    if(PUZZLES.length!==5||new Set(PUZZLES.map(puzzle=>puzzle.id)).size!==PUZZLES.length)throw new Error('Invalid theme collection.');
+    validations=PUZZLES.map(validatePuzzle);
+    window.BREAKFAST_TRAILS_PUZZLES=JSON.parse(JSON.stringify(PUZZLES));
+    window.BREAKFAST_TRAILS_VALIDATIONS=validations.map((validation,index)=>({id:PUZZLES[index].id,...validation}));
+  } catch(error) {
+    document.body.classList.add('error-page');grid.classList.add('fatal');
+    grid.textContent='These puzzles could not be verified. Please reload. / 題目驗證未通過，請重新載入。';
+    ['hint','clear','submit','restart','touch-mode','theme-select'].forEach(id=>byId(id).disabled=true);
+    status.textContent='The board is unavailable to protect your game. / 盤面暫停使用。';
+    return;
+  }
+  let selection=[],found=new Set(),revealed=new Set(),pointer=null,busy=false;
+  let elapsed=0,lastFrame=performance.now(),panelActive=true,hintIndex=0,touchDrag=false;
+  let errorTimer=0,finishTimer=0,reviewFrame=0,speechToken=0,activeUtterance=null;
+  const sessions=new Map(),cells=[],wordRows=new Map(),dots=[],answerForCell=new Map();
+  const speechAvailable=Boolean(window.speechSynthesis&&typeof window.SpeechSynthesisUtterance==='function');
+  window.BREAKFAST_TRAILS_AUDIO_CAPABLE=speechAvailable;
+  function feedback(text,kind='info'){status.textContent=text;status.dataset.kind=kind;}
+  function clock(ms){const total=Math.floor(ms/1000);return String(Math.floor(total/60)).padStart(2,'0')+':'+String(total%60).padStart(2,'0');}
+  function completed(){return found.size===PUZZLE.answers.length;}
+  function isLocked(cell){const answer=answerForCell.get(key(cell));return answer&&found.has(answer.word);}
+  function clearReview(){
+    cancelAnimationFrame(reviewFrame);reviewFrame=0;
+    cells.forEach(cell=>cell.classList.remove('review'));
+    wordRows.forEach(row=>row.classList.remove('replaying'));
+  }
+  function stopSpeech(){
+    speechToken++;activeUtterance=null;
+    if(speechAvailable)try{window.speechSynthesis.cancel();}catch(error){}
+    wordRows.forEach(row=>row.querySelector('.speak-word').setAttribute('aria-pressed','false'));
+  }
+  function cancelPointer(){
+    if(!pointer)return;
+    const id=pointer.id;pointer=null;
+    if(board.hasPointerCapture(id))board.releasePointerCapture(id);
+  }
+  function clearSelection(message){
+    cancelPointer();clearTimeout(errorTimer);errorTimer=0;busy=false;selection=[];renderSelection();
+    if(message)feedback(message);
+  }
+  function drawLines(){
+    const width=board.clientWidth,height=board.clientHeight;
+    lines.setAttribute('viewBox','0 0 '+width+' '+height);lines.replaceChildren();
+    function draw(path,className){
+      if(path.length<2)return;
+      const line=document.createElementNS('http://www.w3.org/2000/svg','polyline');
+      line.setAttribute('points',path.map(cell=>{const el=cells[key(cell)];return (el.offsetLeft+el.offsetWidth/2)+','+(el.offsetTop+el.offsetHeight/2);}).join(' '));
+      line.setAttribute('class',className);lines.append(line);
+    }
+    PUZZLE.answers.forEach(answer=>{if(found.has(answer.word))draw(answer.path,answer.spangram?'spangram-path':'theme-path');});
+    draw(selection,busy?'error-path':'selected-path');
+  }
+  function renderSelection(){
+    const indexes=new Map(selection.map((cell,index)=>[key(cell),index+1]));
+    cells.forEach((cell,index)=>{
+      cell.classList.toggle('selected',indexes.has(index));cell.classList.toggle('error',busy&&indexes.has(index));
+      cell.setAttribute('aria-pressed',String(indexes.has(index)));
+      const old=cell.querySelector('.order');if(old)old.remove();
+      if(indexes.has(index)){const order=document.createElement('span');order.className='order';order.setAttribute('aria-hidden','true');order.textContent=String(indexes.get(index));cell.append(order);}
+    });
+    selectedWord.textContent=selection.length?selection.map(([r,c])=>PUZZLE.grid[r][c]).join(''):'Follow the letters / 開始連字';
+    selectedWord.classList.toggle('empty',selection.length===0);
+    byId('clear').disabled=selection.length===0||busy;byId('submit').disabled=selection.length===0||busy||completed();
+    board.setAttribute('aria-busy',String(busy));drawLines();
+  }
+  function renderFound(){
+    for(const answer of PUZZLE.answers){
+      const done=found.has(answer.word),visible=done||revealed.has(answer.word),row=wordRows.get(answer.word);
+      row.classList.toggle('found',done);row.classList.toggle('revealed',visible);row.classList.toggle('spangram',done&&answer.spangram);
+      const label=row.querySelector('.word-en');label.textContent=visible?(answer.displayWord||answer.word):'•'.repeat(answer.word.length);label.classList.toggle('masked',!visible);
+      row.querySelector('.word-answer').setAttribute('aria-label',visible?(answer.word+', '+answer.meaning+(done?'. Replay its path.':'. Answer revealed, not yet found.')):(answer.word.length+' letters, '+answer.meaning+'. Reveal the answer.'));
+      for(const coord of answer.path){
+        const cell=cells[key(coord)];cell.classList.toggle('found',done);cell.classList.toggle('spangram',done&&answer.spangram);
+        cell.setAttribute('aria-label',PUZZLE.grid[coord[0]][coord[1]]+', row '+(coord[0]+1)+', column '+(coord[1]+1)+(done?', already found':''));
+      }
+    }
+    PUZZLE.answers.forEach((answer,index)=>{dots[index].classList.toggle('done',found.has(answer.word));dots[index].classList.toggle('span',found.has(answer.word)&&answer.spangram);});
+    byId('progress').textContent='Found '+found.size+'/'+PUZZLE.answers.length;
+    byId('hint').disabled=completed();byId('hint').title=completed()?'All words found / 已找到全部單字':'Show a starting letter / 顯示起點';
+    renderSelection();
+  }
+  function animatePath(answer,onlyStart=false){
+    clearReview();
+    const path=onlyStart?[answer.path[0]]:answer.path,start=performance.now();
+    const duration=onlyStart?2400:path.length*REPLAY_STEP+REPLAY_STEP;
+    if(!onlyStart)wordRows.get(answer.word).classList.add('replaying');
+    function animate(now){
+      cells.forEach(cell=>cell.classList.remove('review'));
+      if(now-start>=duration){clearReview();return;}
+      const index=onlyStart?0:Math.min(path.length-1,Math.floor((now-start)/REPLAY_STEP));
+      if(!onlyStart||Math.floor((now-start)/400)%2===0)cells[key(path[index])].classList.add('review');
+      reviewFrame=requestAnimationFrame(animate);
+    }
+    reviewFrame=requestAnimationFrame(animate);
+  }
+  function revealAnswer(answer){
+    if(!panelActive)return;
+    clearSelection();clearReview();revealed.add(answer.word);renderFound();
+    if(found.has(answer.word))animatePath(answer);
+    feedback((answer.displayWord||answer.word)+' — '+answer.meaning+(found.has(answer.word)?'':' · Study only / 查看答案，不計分'));
+  }
+  function speakAnswer(answer){
+    if(!panelActive||document.hidden)return;
+    revealAnswer(answer);stopSpeech();
+    if(!speechAvailable){feedback('English audio is not supported in this browser. / 此瀏覽器不支援英文發音。');return;}
+    const voices=window.speechSynthesis.getVoices();
+    const english=voices.filter(voice=>/^en(?:[-_]|$)/i.test(voice.lang));
+    if(voices.length&&!english.length){feedback('An English voice is unavailable on this device. / 此裝置沒有可用的英文發音。');return;}
+    const voice=english.find(item=>/^en[-_]US$/i.test(item.lang)&&item.localService)||english.find(item=>item.localService)||english[0];
+    const utterance=new window.SpeechSynthesisUtterance((answer.pronunciation||answer.displayWord||answer.word).toLowerCase());
+    utterance.lang=voice?voice.lang:'en-US';utterance.rate=.8;utterance.pitch=1;utterance.volume=1;if(voice)utterance.voice=voice;
+    const token=speechToken,button=wordRows.get(answer.word).querySelector('.speak-word');activeUtterance=utterance;button.setAttribute('aria-pressed','true');
+    feedback('Listen: '+(answer.displayWord||answer.word)+' — '+answer.meaning+' / 慢速英文發音');
+    utterance.onend=()=>{if(token!==speechToken)return;button.setAttribute('aria-pressed','false');activeUtterance=null;};
+    utterance.onerror=event=>{
+      if(token!==speechToken)return;
+      button.setAttribute('aria-pressed','false');activeUtterance=null;
+      if(event.error!=='canceled'&&event.error!=='interrupted')feedback('English audio is unavailable. Tap the speaker to try again. / 英文發音暫時無法播放，請再點喇叭重試。');
+    };
+    try{window.speechSynthesis.speak(utterance);}catch(error){button.setAttribute('aria-pressed','false');activeUtterance=null;feedback('English audio is unavailable on this device. / 此裝置暫時無法播放英文發音。');}
+  }
+  function submit(){
+    if(busy||!selection.length||completed()||!panelActive)return;
+    cancelPointer();
+    const word=selection.map(([r,c])=>PUZZLE.grid[r][c]).join('');
+    const answer=PUZZLE.answers.find(item=>item.word===word&&equalPath(item.path,selection));
+    if(answer&&found.has(word)){clearSelection();feedback('Already found / 已經找過');return;}
+    if(answer){
+      found.add(word);selection=[];clearReview();renderFound();
+      feedback((answer.spangram?'Spangram found!':'Found!')+' '+(answer.displayWord||answer.word)+' — '+answer.meaning,answer.spangram?'spangram':'success');
+      if(completed()){
+        byId('complete-time').textContent=clock(elapsed);
+        finishTimer=setTimeout(()=>{finishTimer=0;if(completed()&&panelActive&&!completeDialog.open)completeDialog.showModal();},450);
+      }
+      return;
+    }
+    busy=true;renderSelection();feedback('Not a theme word / 不是主題詞','error');
+    errorTimer=setTimeout(()=>{errorTimer=0;busy=false;selection=[];renderSelection();},600);
+  }
+  function addCell(cell){
+    if(busy||completed()||!inside(cell)||!panelActive)return 'ignored';
+    if(isLocked(cell)){feedback('Already found / 已經找過');return 'ignored';}
+    const last=selection[selection.length-1];if(same(last,cell))return 'same';
+    if(selection.length>1&&same(selection[selection.length-2],cell)){selection.pop();renderSelection();return 'backtrack';}
+    if(selection.some(existing=>same(existing,cell))){feedback('Use each letter once / 每格只可使用一次');return 'ignored';}
+    if(last&&!adjacent(last,cell)){feedback('Only up, down, left, and right / 只可上下左右');return 'ignored';}
+    selection.push(cell.slice());renderSelection();return 'added';
+  }
+  function tapCell(cell){
+    if(busy||!panelActive)return;
+    clearReview();
+    if(isLocked(cell)){clearSelection();feedback('Already found / 已經找過');animatePath(answerForCell.get(key(cell)));return;}
+    addCell(cell);
+  }
+  function hitCell(x,y,inset=.42){
+    for(let index=0;index<cells.length;index++){
+      const rect=cells[index].getBoundingClientRect(),dx=x-(rect.left+rect.width/2),dy=y-(rect.top+rect.height/2);
+      if(dx*dx+dy*dy<=Math.pow(Math.min(rect.width,rect.height)*inset,2))return [Math.floor(index/COLS),index%COLS];
+    }
+    return null;
+  }
+  function outsideBoard(x,y){const rect=board.getBoundingClientRect();return x<rect.left||x>rect.right||y<rect.top||y>rect.bottom;}
+  function buildBoard(){
+    grid.replaceChildren();byId('word-list').replaceChildren();byId('counter-dots').replaceChildren();
+    cells.length=0;dots.length=0;wordRows.clear();answerForCell.clear();
+    for(const answer of PUZZLE.answers)for(const cell of answer.path)answerForCell.set(key(cell),answer);
+    for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
+      const cell=document.createElement('button');cell.type='button';cell.className='cell';cell.dataset.cell=r+'-'+c;cell.textContent=PUZZLE.grid[r][c];cell.setAttribute('aria-label',PUZZLE.grid[r][c]+', row '+(r+1)+', column '+(c+1));cell.setAttribute('aria-pressed','false');
+      cell.addEventListener('click',event=>{if(event.detail===0)tapCell([r,c]);});
+      grid.append(cell);cells.push(cell);
+    }
+    for(const answer of PUZZLE.answers){
+      const row=document.createElement('div');row.className='word-row';row.dataset.word=answer.word;
+      const reveal=document.createElement('button');reveal.type='button';reveal.className='word-answer';reveal.dataset.revealWord=answer.word;
+      const en=document.createElement('span');en.className='word-en masked';en.textContent='•'.repeat(answer.word.length);
+      const zh=document.createElement('span');zh.className='word-zh';zh.lang='zh-Hant';zh.textContent=answer.meaning;
+      reveal.append(en,zh);reveal.addEventListener('click',()=>revealAnswer(answer));
+      const speak=document.createElement('button');speak.type='button';speak.className='speak-word';speak.dataset.speakWord=answer.word;speak.setAttribute('aria-label','Hear English pronunciation: '+(answer.displayWord||answer.word)+' / 聽英文發音');speak.setAttribute('aria-pressed','false');speak.title='English pronunciation / 英文發音';
+      speak.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></svg>';
+      speak.addEventListener('click',()=>speakAnswer(answer));row.append(reveal,speak);byId('word-list').append(row);wordRows.set(answer.word,row);
+      const dot=document.createElement('span');dot.className='counter-dot';byId('counter-dots').append(dot);dots.push(dot);
+    }
+  }
+  function rememberCurrent(){
+    sessions.set(PUZZLE.id,{found:[...found],revealed:[...revealed],elapsed,hintIndex});
+  }
+  function choosePuzzle(index,initial=false){
+    if(!initial)rememberCurrent();
+    clearTimeout(finishTimer);finishTimer=0;stopSpeech();clearSelection();clearReview();
+    if(completeDialog.open)completeDialog.close();if(restartDialog.open)restartDialog.close();
+    PUZZLE=PUZZLES[index];const saved=sessions.get(PUZZLE.id);
+    found=new Set(saved?saved.found:[]);revealed=new Set(saved?saved.revealed:[]);elapsed=saved?saved.elapsed:0;hintIndex=saved?saved.hintIndex:0;selection=[];lastFrame=performance.now();
+    byId('theme-select').value=PUZZLE.id;byId('theme-title').textContent=PUZZLE.themeEn;byId('theme-zh').textContent=PUZZLE.themeZh;
+    byId('theme-eyebrow').textContent='EVERYDAY THEMES';byId('complete-theme-en').textContent=PUZZLE.themeEn;byId('complete-theme-zh').textContent=PUZZLE.themeZh;
+    byId('complete-count').textContent=PUZZLE.answers.length+' words found · '+PUZZLE.answers.length+' 個單字完成';
+    byId('rule-note').textContent='No diagonals · 只可上下左右 · '+validations[index].spareCells+' spare letters';
+    window.BREAKFAST_TRAILS_DATA=JSON.parse(JSON.stringify(PUZZLE));window.BREAKFAST_TRAILS_VALIDATION=Object.freeze({...validations[index]});
+    buildBoard();renderFound();byId('timer').textContent=clock(elapsed);
+    feedback(completed()?'All words found! Tap a card to review. / 全部找到！點答案方塊複習。':'Find all '+PUZZLE.answers.length+' words. / 找出全部 '+PUZZLE.answers.length+' 個單字。');
+  }
+  for(const puzzle of PUZZLES){
+    const option=document.createElement('option');option.value=puzzle.id;option.textContent=puzzle.themeEn+' / '+puzzle.themeZh;byId('theme-select').append(option);
+  }
+  byId('theme-select').addEventListener('change',event=>{const index=PUZZLES.findIndex(puzzle=>puzzle.id===event.target.value);if(index>=0&&PUZZLES[index]!==PUZZLE)choosePuzzle(index);});
+  board.addEventListener('pointerdown',event=>{
+    if(pointer||busy||!panelActive||event.button!==0||event.isPrimary===false)return;
+    const cell=hitCell(event.clientX,event.clientY);if(!cell)return;
+    const scrollMode=event.pointerType==='touch'&&!touchDrag;
+    if(scrollMode){
+      pointer={id:event.pointerId,x:event.clientX,y:event.clientY,moved:false,cell,scrollMode:true};
+      return;
+    }
+    event.preventDefault();clearReview();
+    if(isLocked(cell)){tapCell(cell);return;}
+    if(completed())return;
+    const result=addCell(cell);if(result==='ignored')return;
+    pointer={id:event.pointerId,x:event.clientX,y:event.clientY,moved:false,visited:new Set([key(cell)]),scrollMode:false};
+    board.setPointerCapture(event.pointerId);
+  });
+  board.addEventListener('pointermove',event=>{
+    if(!pointer||event.pointerId!==pointer.id)return;
+    const distance=Math.hypot(event.clientX-pointer.x,event.clientY-pointer.y);
+    if(pointer.scrollMode){if(distance>9)pointer.moved=true;return;}
+    event.preventDefault();if(distance>5)pointer.moved=true;
+    const cell=hitCell(event.clientX,event.clientY,.38);if(!cell)return;
+    const result=addCell(cell);if(result==='added'||result==='backtrack')pointer.visited.add(key(cell));
+  });
+  board.addEventListener('pointerup',event=>{
+    if(!pointer||event.pointerId!==pointer.id)return;
+    const gesture=pointer;cancelPointer();
+    if(gesture.scrollMode){
+      if(!gesture.moved&&same(gesture.cell,hitCell(event.clientX,event.clientY)))tapCell(gesture.cell);
+      return;
+    }
+    event.preventDefault();
+    if(outsideBoard(event.clientX,event.clientY)){clearSelection('Selection cleared / 已清除選字');return;}
+    if(gesture.moved&&gesture.visited.size>=2&&selection.length>=2)submit();
+  });
+  function cancelGesture(){
+    if(!pointer)return;
+    if(pointer.scrollMode){cancelPointer();return;}
+    clearSelection('Selection cleared / 已清除選字');
+  }
+  board.addEventListener('pointercancel',cancelGesture);
+  board.addEventListener('lostpointercapture',event=>{if(pointer&&pointer.id===event.pointerId)cancelGesture();});
+  board.addEventListener('contextmenu',event=>{if(touchDrag||pointer&&!pointer.scrollMode)event.preventDefault();});
+  byId('touch-mode').addEventListener('click',()=>{
+    clearSelection();clearReview();touchDrag=!touchDrag;
+    board.dataset.touchMode=touchDrag?'drag':'scroll';byId('touch-mode').setAttribute('aria-pressed',String(touchDrag));
+    byId('touch-mode').innerHTML=touchDrag?'Touch drag: on<br>觸控拖曳：開':'Touch drag: off<br>觸控拖曳：關';
+    byId('touch-mode-note').innerHTML=touchDrag?'Drag to select · Scroll outside the board<br>拖曳選字 · 從盤面外捲頁':'Tap to select · Swipe to scroll<br>點字選取 · 滑動捲頁';
+    feedback(touchDrag?'Touch drag enabled. Scroll outside the board. / 已開啟觸控拖曳，請從盤面外滑動捲頁。':'Tap letters to select; swipe the board to scroll. / 點字選取；從盤面滑動也能捲頁。');
+  });
+  byId('submit').addEventListener('click',submit);
+  byId('clear').addEventListener('click',()=>{clearReview();clearSelection('Selection cleared / 已清除選字');});
+  byId('hint').addEventListener('click',()=>{
+    if(busy||completed()||!panelActive)return;
+    clearSelection();const remaining=PUZZLE.answers.filter(answer=>!found.has(answer.word));
+    const answer=remaining[hintIndex%remaining.length];hintIndex++;
+    const [r,c]=answer.path[0];feedback('Start at row '+(r+1)+', column '+(c+1)+' · '+answer.word.length+' letters / 第 '+(r+1)+' 列、第 '+(c+1)+' 欄起，共 '+answer.word.length+' 個字母');animatePath(answer,true);
+  });
+  function reset(){
+    clearTimeout(finishTimer);finishTimer=0;stopSpeech();clearSelection();clearReview();found=new Set();revealed=new Set();elapsed=0;hintIndex=0;lastFrame=performance.now();
+    if(completeDialog.open)completeDialog.close();if(restartDialog.open)restartDialog.close();
+    byId('timer').textContent='00:00';renderFound();rememberCurrent();feedback('Find all '+PUZZLE.answers.length+' words. / 找出全部 '+PUZZLE.answers.length+' 個單字。');
+  }
+  byId('restart').addEventListener('click',()=>{stopSpeech();clearSelection();clearReview();restartDialog.showModal();});
+  byId('cancel-restart').addEventListener('click',()=>restartDialog.close());
+  byId('confirm-restart').addEventListener('click',reset);
+  byId('play-again').addEventListener('click',reset);
+  byId('review-board').addEventListener('click',()=>completeDialog.close());
+  for(const dialog of [completeDialog,restartDialog])dialog.addEventListener('click',event=>{if(event.target!==dialog)return;const rect=dialog.getBoundingClientRect();if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom)dialog.close();});
+  function pauseInput(){stopSpeech();clearSelection();clearReview();lastFrame=performance.now();}
+  window.addEventListener('blur',pauseInput);
+  document.addEventListener('visibilitychange',()=>{lastFrame=performance.now();if(document.hidden)pauseInput();});
+  window.addEventListener('message',event=>{
+    if(event.source!==window.parent||event.origin!==window.location.origin||!event.data||event.data.type!=='evonchat:game-active'||typeof event.data.active!=='boolean')return;
+    panelActive=event.data.active;lastFrame=performance.now();if(!panelActive)pauseInput();
+  });
+  window.addEventListener('keydown',event=>{if(event.key==='Escape'&&!restartDialog.open&&!completeDialog.open){stopSpeech();clearReview();clearSelection('Selection cleared / 已清除選字');}});
+  function tick(now){
+    const delta=Math.max(0,now-lastFrame);lastFrame=now;
+    if(!document.hidden&&panelActive&&!completed()&&!restartDialog.open)elapsed+=Math.min(delta,1000);
+    byId('timer').textContent=clock(elapsed);requestAnimationFrame(tick);
+  }
+  if(typeof ResizeObserver!=='undefined')new ResizeObserver(drawLines).observe(board);
+  else window.addEventListener('resize',drawLines);
+  choosePuzzle(0,true);requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

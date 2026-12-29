@@ -3,7 +3,7 @@ import { LoaderCircle, Paperclip, Plus, Smile } from "lucide-react";
 import PortalPopover from "./PortalPopover";
 import styles from "./ChatComposerActions.module.css";
 
-export default function ChatComposerActions({ anchorRef, onUpload, onEmoji, onOpen, uploading, isMobile }) {
+export default function ChatComposerActions({ anchorRef, onUpload, onEmoji, onOpen, uploading, isMobile, zIndex = 2000 }) {
   const [open, setOpen] = useState(false);
   const menuId = useId();
   const close = useCallback(() => setOpen(false), []);
@@ -21,7 +21,7 @@ export default function ChatComposerActions({ anchorRef, onUpload, onEmoji, onOp
         }}>
         {uploading ? <LoaderCircle size={22} aria-hidden="true" /> : <Plus size={24} aria-hidden="true" />}
       </button>
-      <PortalPopover anchorRef={anchorRef} open={open} onClose={close} placement="top-right" constrainToViewport>
+      <PortalPopover anchorRef={anchorRef} open={open} onClose={close} placement="top-right" constrainToViewport zIndex={zIndex}>
         <div id={menuId} className={styles.menu} role="group" aria-label="附件與表情">
           <button type="button" onClick={() => {
             close();

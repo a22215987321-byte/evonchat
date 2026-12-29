@@ -1,0 +1,16 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "allowJs": false,
+    "incremental": false,
+    "noEmit": true
+  },
+  "include": [
+    "next-env.d.ts",
+    "pages/wordloom.tsx",
+    "components/letter-weave/**/*.tsx",
+    "lib/letterWeave/**/*.ts",
+    "data/letterWeave/puzzles.ts"
+  ],
+  "exclude": ["node_modules", ".tmp", ".next"]
+}

@@ -1,6 +1,8 @@
 .headerContent { width: 100%; }
 .avatarRow { gap: 12px; }
-.actions { min-width: 0; flex-wrap: wrap; justify-content: flex-end; }
+/* Only the avatar overlaps the cover; action rows grow down into the content. */
+.avatarRow > :global(.pp-avatar) { margin-top: -52px; }
+.actions { flex: 1; min-width: 0; padding-top: 12px; flex-wrap: wrap; justify-content: flex-end; }
 .actions > button, .actions > a { flex-shrink: 0; white-space: nowrap; }
 .actionIcon { margin-right: 4px; }
 .statusText { margin: 6px 0 0; font-size: 13px; line-height: 1.5; color: var(--text-faint); overflow-wrap: anywhere; }
@@ -11,9 +13,15 @@
 .statLabel { font-size: 11px; color: var(--text-faint); white-space: nowrap; }
 .shortDate { display: none; }
 
+/* Keep the original 1px footprint; a panel-colored border disappears into the page. */
+.profilePost {
+  border-bottom: 1px solid var(--text-faint);
+  border-bottom-color: color-mix(in srgb, var(--text) 40%, var(--panel-alt));
+}
+
 @media (max-width: 767px) {
-  .backControl { background: var(--panel) !important; border: 1px solid var(--border) !important; border-radius: 50%; filter: none !important; }
   .avatarRow { gap: 10px; }
+  .avatarRow > :global(.pp-avatar) { margin-top: -42px; }
   .actions { flex: 1; gap: 6px !important; margin-bottom: 0 !important; }
   .actions > button, .actions > a { display: inline-flex !important; align-items: center; justify-content: center; height: 44px; padding: 0 10px !important; }
   .actions .actionIcon { display: none; }

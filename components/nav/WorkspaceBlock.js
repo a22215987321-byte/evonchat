@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 
 // Only deliberate reading gestures affect the chrome. Message pinning and
 // ResizeObserver scrolls must not immediately hide a just-revealed tab strip.
-export default function WorkspaceBlock({ block, maximized, hidden, active, tabBar, children }) {
+export default function WorkspaceBlock({ block, maximized, hidden, active, tabBar, showTabs = true, onFocusBlock, children }) {
   const [revealed, setRevealed] = useState(false);
   const positions = useRef(new WeakMap());
   const gesture = useRef({ until: 0, touchY: null, ignoreUntil: 0 });
@@ -10,11 +10,11 @@ export default function WorkspaceBlock({ block, maximized, hidden, active, tabBa
     setRevealed(false);
     positions.current = new WeakMap();
     gesture.current.until = 0;
-  }, [maximized, active]);
+  }, [maximized, active, showTabs]);
 
-  const isEditor = target => target.closest?.("input, textarea, [contenteditable='true'], [role='dialog']");
+  const isEditor = target => target?.closest?.("input, textarea, [contenteditable='true'], [role='dialog'], [data-workspace-gesture-lock='true']");
   const showForDirection = delta => {
-    if (!maximized || Math.abs(delta) < 3) return;
+    if (!showTabs || !maximized || Math.abs(delta) < 3) return;
     gesture.current.ignoreUntil = Date.now() + 300;
     setRevealed(delta < 0);
   };
@@ -30,16 +30,16 @@ export default function WorkspaceBlock({ block, maximized, hidden, active, tabBa
   };
   const collapsed = maximized && !revealed;
   return (
-    <section data-workspace-block={block} style={{
-      flex: 1, minWidth: 0, display: hidden ? "none" : "flex", flexDirection: "column", position: "relative",
+    <section data-workspace-block={block} onPointerDownCapture={() => onFocusBlock?.()} onFocusCapture={() => onFocusBlock?.()} style={{
+      flex: 1, minWidth: 0, minHeight: 0, height: "100%", display: hidden ? "none" : "flex", flexDirection: "column", position: "relative",
       overflow: "hidden", border: "var(--col-border, none)", borderRadius: "var(--col-radius, 0px)",
       boxShadow: "var(--col-shadow, none)", backdropFilter: "var(--col-blur, none)", WebkitBackdropFilter: "var(--col-blur, none)",
       background: "var(--force-panel-bg, var(--chat-world-transparent, var(--panel-alt)))",
       backgroundImage: "var(--chat-world-transparent, var(--panel-gradient-img, none))",
     }}>
-      {maximized && <button className="cr-workspace-reveal" tabIndex={collapsed ? 0 : -1} onFocus={() => setRevealed(true)}
+      {showTabs && maximized && <button className="cr-workspace-reveal" tabIndex={collapsed ? 0 : -1} onFocus={() => setRevealed(true)}
         onClick={() => setRevealed(true)} aria-label="顯示分頁列">顯示分頁列</button>}
-      <div data-workspace-tabs={block} hidden={collapsed} style={{ flexShrink: 0 }}>{tabBar}</div>
+      {showTabs && <div data-workspace-tabs={block} hidden={collapsed} style={{ flexShrink: 0 }}>{tabBar}</div>}
       <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}
         onWheelCapture={event => {
           if (!isEditor(event.target) && Math.abs(event.deltaY) > Math.abs(event.deltaX)) showForDirection(event.deltaY);

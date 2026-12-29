@@ -7,6 +7,11 @@ import { toast } from "../lib/toast";
 import MarkdownMessage, { MarkdownMessageStyles } from "./MarkdownMessage";
 import PortalPopover from "./PortalPopover";
 import AiConversationHistory from "./AiConversationHistory";
+import AiAnswerActions from "./AiAnswerActions";
+import AiSentenceSelection from "./AiSentenceSelection";
+import AiSkillsMenu from "./AiSkillsMenu";
+import { saveAiAnswer } from "../lib/aiAnswerLibrary";
+import { appendAiQuote } from "../lib/aiSentenceSelection";
 import useOverlayHeight from "../lib/useOverlayHeight";
 import { Brain, ChevronDown, ChevronUp, History, SquarePen } from "lucide-react";
 import styles from "./AiChatRoom.module.css";
@@ -50,7 +55,8 @@ function ReasoningBlock({ text }) {
 
 // Manus-style message presentation lives here instead of in the chat shell so
 // the sidebar, header, composer and message data flow remain untouched.
-function AiChatMessage({ message }) {
+function AiChatMessage({ message, actions }) {
+  const contentRef = useRef(null);
   if (message.role === "user") {
     return (
       <article className="evon-ai-message evon-ai-message--user" aria-label="你的訊息">
@@ -62,10 +68,11 @@ function AiChatMessage({ message }) {
   return (
     <article className="evon-ai-message evon-ai-message--assistant" aria-label="EVON AI 回覆">
       <img className="evon-ai-message-avatar" src="/logo.png?v=3" alt="" aria-hidden="true" />
-      <div className="evon-ai-assistant-content">
+      <div className="evon-ai-assistant-content" ref={contentRef}>
         <div className="evon-ai-message-author">EVON AI</div>
         {message.reasoning && <ReasoningBlock text={message.reasoning} />}
-        <MarkdownMessage content={message.content} />
+        <div data-ai-selectable tabIndex={-1}><MarkdownMessage content={message.content} /></div>
+        {actions && <AiAnswerActions key={message.content} answer={message.content} contentRef={contentRef} {...actions} />}
       </div>
     </article>
   );
@@ -121,6 +128,11 @@ function AiChatMessageStyles() {
         font-size: 14px;
         line-height: 1.65;
         overflow-wrap: anywhere;
+      }
+      [data-ai-selectable]::selection,
+      [data-ai-selectable] *::selection {
+        background: #cfe6fa;
+        color: #25303b;
       }
       .evon-ai-message-author {
         margin: 2px 0 7px;
@@ -181,7 +193,7 @@ function AiChatMessageStyles() {
 // design where 新對話 destructively wiped the one saved conversation with no
 // way to get it back — exactly the "important conversation just disappeared"
 // failure this is meant to fix.
-export default function AiChatRoom({ user, db, compact = false, onClose, headerDragProps, minimized = false, onMinimize }) {
+export default function AiChatRoom({ user, db, compact = false, onClose, headerDragProps, minimized = false, onMinimize, onSaveAnswer }) {
   const uid = user?.uid;
   const [conversations, setConversations] = useState([]);
   const [convListReady, setConvListReady] = useState(false);
@@ -189,6 +201,8 @@ export default function AiChatRoom({ user, db, compact = false, onClose, headerD
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
+  const requestRef = useRef(null);
+  useEffect(() => () => { requestRef.current?.abort(); requestRef.current = null; }, [uid]);
   // 預設模型固定用 DeepSeek（跟後端 chat.js 的 DEFAULT_MODEL_ID 一致），
   // 不要因為上面模型陣列的排序（OpenRouter 排前面方便選）跟著變動。
   const [model, setModel] = useState("deepseek-v4-flash");
@@ -199,6 +213,14 @@ export default function AiChatRoom({ user, db, compact = false, onClose, headerD
   // 裡如果有 reasoning_content，會存在該則訊息的 reasoning 欄位，顯示成
   // 收合的「思考過程」區塊，不佔用主要回覆的版面。
   const [deepThink, setDeepThink] = useState(false);
+  const [selectedSkillId, setSelectedSkillId] = useState(null);
+  const [skillsOpen, setSkillsOpen] = useState(false);
+  useEffect(() => { setSelectedSkillId(null); setSkillsOpen(false); }, [uid]);
+  useEffect(() => { if (minimized) setSkillsOpen(false); }, [minimized]);
+  const changeSkillsOpen = useCallback(open => {
+    setSkillsOpen(open);
+    if (open) { setModelMenuOpen(false); setHistoryOpen(false); }
+  }, []);
   const isDeepseekModel = model.startsWith("deepseek");
   const [historyOpen, setHistoryOpen] = useState(false);
   const [optionsCollapsed, setOptionsCollapsed] = useState(false);
@@ -218,6 +240,8 @@ export default function AiChatRoom({ user, db, compact = false, onClose, headerD
   const roomRef = useRef(null);
   const headerRef = useRef(null);
   const composerRef = useRef(null);
+  const messageListRef = useRef(null);
+  const inputRef = useRef(null);
   useOverlayHeight(headerRef, roomRef, "--ai-header-height", !compact);
   useOverlayHeight(composerRef, roomRef, "--ai-composer-height", !compact);
   const closeHistory = useCallback(() => setHistoryOpen(false), []);
@@ -339,27 +363,57 @@ export default function AiChatRoom({ user, db, compact = false, onClose, headerD
   }, [messages, sending, images, generating]);
 
 
-  const send = async () => {
-    const text = input.trim();
-    if (!text || sending) return;
-    const next = [...messages, { role: "user", content: text }];
-    setMessages(next);
-    setInput("");
+  const requestAnswer = async (context, replacingIndex = null) => {
+    if (requestRef.current || deletionPendingRef.current) return;
+    const controller = new AbortController();
+    requestRef.current = controller;
     setSending(true);
     try {
       const res = await fetch("/api/ai/chat", {
-        method: "POST",
+        method: "POST", signal: controller.signal,
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: next, model, thinking: isDeepseekModel && deepThink }),
+        body: JSON.stringify({ messages: context, model, thinking: isDeepseekModel && deepThink,
+          ...(selectedSkillId ? { skillId: selectedSkillId } : {}) }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "AI 服務發生錯誤");
-      setMessages(m => [...m, { role: "assistant", content: data.reply, reasoning: data.reasoning || "" }]);
+      if (typeof data.reply !== "string" || !data.reply.trim()) throw new Error("AI 未回傳回答，請重試");
+      if (controller.signal.aborted) return;
+      const reply = { role: "assistant", content: data.reply, reasoning: data.reasoning || "" };
+      setMessages(current => replacingIndex === null ? [...current, reply] : current.map((message, i) => i === replacingIndex ? reply : message));
     } catch (err) {
-      toast(err.message || "傳送失敗，請重試");
+      if (!controller.signal.aborted) toast(err.message || "傳送失敗，請重試");
     } finally {
-      setSending(false);
+      if (requestRef.current === controller) { requestRef.current = null; setSending(false); }
     }
+  };
+
+  const send = () => {
+    const text = input.trim();
+    if (!text || requestRef.current || sending || deletionPendingRef.current) return;
+    const next = [...messages, { role: "user", content: text }];
+    setMessages(next);
+    setInput("");
+    requestAnswer(next);
+  };
+
+  const latestAnswerIndex = messages.reduce((last, message, i) => message.role === "assistant" ? i : last, -1);
+  const canRegenerate = latestAnswerIndex === messages.length - 1 && messages[latestAnswerIndex - 1]?.role === "user";
+  const regenerate = () => {
+    if (canRegenerate) requestAnswer(messages.slice(0, latestAnswerIndex), latestAnswerIndex);
+  };
+  const favoriteAnswer = plainText => {
+    const answer = messages[latestAnswerIndex]?.content;
+    const question = messages.slice(0, latestAnswerIndex).filter(message => message.role === "user").at(-1)?.content || "AI 回答";
+    return (onSaveAnswer || saveAiAnswer)({ db, user, question, answer, plainText });
+  };
+  const quoteSelection = selectedText => {
+    setInput(current => appendAiQuote(current, selectedText));
+    inputRef.current?.focus({ preventScroll: true });
+    requestAnimationFrame(() => {
+      const field = inputRef.current;
+      if (field) field.setSelectionRange(field.value.length, field.value.length);
+    });
   };
 
   const generateImage = async () => {
@@ -387,14 +441,14 @@ export default function AiChatRoom({ user, db, compact = false, onClose, headerD
   // (autosave above), this just clears the view so the next message starts
   // a fresh one instead of appending to the old thread.
   const newConversation = () => {
-    if (sending || deletionPendingRef.current) return;
+    if (requestRef.current || sending || deletionPendingRef.current) return;
     skipNextSaveRef.current = true;
     setMessages([]);
     setActiveConvId(null);
   };
 
   const openConversation = (conv) => {
-    if (sending || deletionPendingRef.current) return;
+    if (requestRef.current || sending || deletionPendingRef.current) return;
     skipNextSaveRef.current = true;
     setActiveConvId(conv.id);
     setMessages(conv.messages || []);
@@ -402,7 +456,7 @@ export default function AiChatRoom({ user, db, compact = false, onClose, headerD
   };
 
   const removeConversations = async (selectedIds) => {
-    if (!uid || sending || deletionPendingRef.current || creatingConvRef.current) {
+    if (!uid || requestRef.current || sending || deletionPendingRef.current || creatingConvRef.current) {
       throw new Error("Conversation is busy");
     }
     // Only IDs from this user's loaded list can enter the atomic batch. A failed
@@ -430,6 +484,7 @@ export default function AiChatRoom({ user, db, compact = false, onClose, headerD
 
   const toggleHistory = () => {
     if (deletionPendingRef.current) return;
+    setSkillsOpen(false);
     setModelMenuOpen(false);
     if (compact && minimized) onMinimize?.();
     setHistoryOpen(open => !open);
@@ -453,6 +508,8 @@ export default function AiChatRoom({ user, db, compact = false, onClose, headerD
           style={{ height: 44, borderBottom: "var(--toolbar-inner-divider, 1px solid var(--panel))", display: "flex", alignItems: "center", padding: "0 10px 0 14px", gap: 8, flexShrink: 0, boxSizing: "border-box", cursor: headerDragProps ? "grab" : "default", touchAction: "none", userSelect: "none" }}>
           <span style={{ fontSize: 15 }}>🤖</span>
           <div style={{ flex: 1, fontWeight: 700, fontSize: 13, color: "var(--text)" }}>EVON AI</div>
+          {!minimized && <AiSkillsMenu selectedSkillId={selectedSkillId} onSelect={setSelectedSkillId}
+            open={skillsOpen} onOpenChange={changeSkillsOpen} disabled={sending || deletingConversations} />}
           <div style={{ position: "relative" }}>
             <button ref={historyRef} onClick={toggleHistory} onPointerDown={e => e.stopPropagation()} disabled={deletingConversations}
               aria-label="開啟以往的對話" title="以往的對話" aria-expanded={historyOpen} aria-controls={historyId}
@@ -479,14 +536,13 @@ export default function AiChatRoom({ user, db, compact = false, onClose, headerD
           <img src="/ai-avatar.jpg" alt="" width={32} height={32} />
           <div className={styles.identityText}>
             <div className={styles.title}>1.0 EVON AI</div>
-            <div className={styles.subtitle}>有問題都可以問我</div>
           </div>
         </div>
 
         <div id={optionsId} className={styles.options} hidden={optionsCollapsed} aria-label="聊天模式與模型設定">
           <div className={styles.modes} role="group" aria-label="AI 模式">
             {[["chat", "聊天模式"], ["image", "圖片生成"]].map(([key, label]) => (
-              <button type="button" key={key} onClick={() => { setMode(key); setHistoryOpen(false); setModelMenuOpen(false); }} disabled={deletingConversations} aria-pressed={mode === key}>
+              <button type="button" key={key} onClick={() => { setMode(key); setHistoryOpen(false); setModelMenuOpen(false); setSkillsOpen(false); }} disabled={deletingConversations} aria-pressed={mode === key}>
                 {label}
               </button>
             ))}
@@ -494,7 +550,7 @@ export default function AiChatRoom({ user, db, compact = false, onClose, headerD
           {mode === "chat" && (
             <div className={styles.modelPicker}>
               <button type="button" ref={modelMenuRef} className={styles.modelButton}
-                onClick={() => { setHistoryOpen(false); setModelMenuOpen(open => !open); }} disabled={deletingConversations}
+                onClick={() => { setHistoryOpen(false); setSkillsOpen(false); setModelMenuOpen(open => !open); }} disabled={deletingConversations}
                 aria-label="選擇 AI 模型" aria-describedby={`${optionsId}-model`} aria-expanded={modelMenuOpen} aria-haspopup="menu"
                 title={availableModels.find(item => item.id === model)?.label || model}>
                 <span id={`${optionsId}-model`} className={styles.modelLabel}>{availableModels.find(item => item.id === model)?.label || model}</span>
@@ -530,16 +586,17 @@ export default function AiChatRoom({ user, db, compact = false, onClose, headerD
 
         <div className={styles.actions}>
           {mode === "chat" && <>
+            <AiSkillsMenu selectedSkillId={selectedSkillId} onSelect={setSelectedSkillId}
+              open={skillsOpen} onOpenChange={changeSkillsOpen} disabled={sending || deletingConversations} />
             <button type="button" ref={historyRef} onClick={toggleHistory} disabled={deletingConversations}
               aria-label={`歷史對話（${conversations.length}）`} aria-expanded={historyOpen} aria-controls={historyId} title="歷史對話">
               <History size={18} aria-hidden="true" />
-              <span className={styles.actionLabel}>歷史對話{conversations.length > 0 ? ` (${conversations.length})` : ""}</span>
             </button>
-            <button type="button" onClick={() => { newConversation(); setHistoryOpen(false); }} disabled={sending || deletingConversations || messages.length === 0} aria-label="新對話" title="新對話">
-              <SquarePen size={18} aria-hidden="true" /><span className={styles.actionLabel}>新對話</span>
+            <button type="button" onClick={() => { newConversation(); setHistoryOpen(false); setSkillsOpen(false); }} disabled={sending || deletingConversations || messages.length === 0} aria-label="新對話" title="新對話">
+              <SquarePen size={18} aria-hidden="true" />
             </button>
           </>}
-          <button type="button" onClick={() => { setOptionsCollapsed(collapsed => !collapsed); setModelMenuOpen(false); }}
+          <button type="button" onClick={() => { setOptionsCollapsed(collapsed => !collapsed); setModelMenuOpen(false); setSkillsOpen(false); }}
             aria-label={optionsCollapsed ? "展開聊天工具列" : "收合聊天工具列"} title={optionsCollapsed ? "展開聊天工具列" : "收合聊天工具列"}
             aria-expanded={!optionsCollapsed} aria-controls={optionsId}>
             {optionsCollapsed ? <ChevronDown size={18} aria-hidden="true" /> : <ChevronUp size={18} aria-hidden="true" />}
@@ -560,7 +617,7 @@ export default function AiChatRoom({ user, db, compact = false, onClose, headerD
           see the .cr-chat-panel rule in ChatRoom.js's <style> block); every
           other theme's --chatpanel-* tokens default to 0/none so this stays
           a plain flush container exactly as before. */}
-      <div data-ai-messages={compact ? undefined : "true"} className={`cr-chat-panel ${styles.messages} ${compact ? "" : styles.fullMessages}`} style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: "20px 24px", display: "flex", flexDirection: "column", gap: mode === "chat" ? 0 : 14, backgroundSize: "var(--chat-world-bg-size, auto), cover", backgroundRepeat: "var(--chat-world-bg-repeat, repeat), no-repeat", backgroundPosition: "center, center", backgroundAttachment: "fixed, fixed" }}>
+      <div ref={messageListRef} data-ai-messages={compact ? undefined : "true"} className={`cr-chat-panel ${styles.messages} ${compact ? "" : styles.fullMessages}`} style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: "20px 24px", display: "flex", flexDirection: "column", gap: mode === "chat" ? 0 : 14, backgroundSize: "var(--chat-world-bg-size, auto), cover", backgroundRepeat: "var(--chat-world-bg-repeat, repeat), no-repeat", backgroundPosition: "center, center", backgroundAttachment: "fixed, fixed" }}>
         {mode === "chat" ? (
           <>
             {messages.length === 0 && (
@@ -576,7 +633,8 @@ export default function AiChatRoom({ user, db, compact = false, onClose, headerD
             )}
             <MarkdownMessageStyles />
             <AiChatMessageStyles />
-            {messages.map((message, i) => <AiChatMessage key={i} message={message} />)}
+            {messages.map((message, i) => <AiChatMessage key={`${activeConvId || "new"}:${i}`} message={message}
+              actions={i === latestAnswerIndex ? { onSave: favoriteAnswer, onRegenerate: regenerate, busy: sending, canRegenerate } : null} />)}
             {sending && (
               <article className="evon-ai-message evon-ai-message--assistant" aria-label="EVON AI 正在回覆">
                 <img className="evon-ai-message-avatar" src="/logo.png?v=3" alt="" aria-hidden="true" />
@@ -615,6 +673,9 @@ export default function AiChatRoom({ user, db, compact = false, onClose, headerD
         )}
       </div>
 
+      <AiSentenceSelection rootRef={messageListRef} resetKey={`${uid || "guest"}:${activeConvId || "new"}:${mode}:${messages.length}:${sending}`}
+        onQuote={quoteSelection} canQuote={!sending} disabled={historyOpen || mode !== "chat"} />
+
       {/* Input row — model selection now lives in the collapsible header. className
           reuses .cr-input-bar for the same reason as the header above
           (also gives it the opaque panel the other 3 rooms' input bars
@@ -638,7 +699,7 @@ export default function AiChatRoom({ user, db, compact = false, onClose, headerD
         </button>
         )}
 
-        <input type="text" value={input} onChange={e => setInput(e.target.value)}
+        <input ref={inputRef} type="text" value={input} onChange={e => setInput(e.target.value)}
           onKeyDown={e => e.key === "Enter" && send()}
           placeholder="輸入訊息..." aria-label="輸入訊息" disabled={sending}
           style={{ flex: 1, height: "var(--inputbar-field-h, auto)", boxSizing: "border-box", background: "var(--inputfield-bg, var(--panel))", border: "1px solid var(--border)", borderRadius: "var(--search-radius, var(--radius-md))", padding: "9px 14px", color: "var(--text)", fontSize: 14, outline: "none" }} />

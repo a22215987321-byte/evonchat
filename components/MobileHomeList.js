@@ -1,5 +1,6 @@
-import { Search, MessageCircle, Plus, Bell } from "lucide-react";
+import { Search, MessageCircle, Plus, Bell, PanelLeft, BookOpen } from "lucide-react";
 import { getStatus, AvatarImg, UnreadBadge, isGroupAvatarImage } from "./ChatRoom";
+import styles from "./MobileHomeList.module.css";
 
 // 手機版「首頁」分頁的預設內容：群組＋好友清單（＋置頂的 # 公共大廳 入口），
 // 點群組/好友進去看對話，點公共大廳切到大廳對話畫面。
@@ -29,6 +30,7 @@ export default function MobileHomeList({
   setSearchQuery,
   myGroups,
   myFriends,
+  selfNotesContact,
   activeGroupId,
   activeFriendId,
   uid,
@@ -43,9 +45,23 @@ export default function MobileHomeList({
   resetAllViews,
   longPressFiredRef,
   longPressTimerRef,
+  onOpenSidebar,
 }) {
   return (
-    <div style={{ flex: 1, minHeight: 0, overflowY: "auto" }}>
+    <div className={styles.root} data-mobile-home-list>
+      <div className={styles.toolbar} data-mobile-home-toolbar>
+        <button type="button" className={styles.sidebarButton} onClick={onOpenSidebar}
+          title="顯示左側功能頁" aria-label="顯示左側功能頁">
+          <PanelLeft size={22} aria-hidden="true" />
+        </button>
+        <div className={styles.searchField}>
+          <Search size={16} className={styles.searchIcon} aria-hidden="true" />
+          <input type="text" aria-label="搜尋好友" placeholder="搜尋好友..." value={searchQuery}
+            onChange={e => setSearchQuery(e.target.value)} className={styles.searchInput} />
+        </div>
+      </div>
+
+      <div className={styles.listBody} data-mobile-home-scroll>
       {pendingInCount > 0 && (
         <button onClick={() => setShowFriendReqs(true)} className="cr-friend-invite cr-friend-invite-banner"
           style={{ margin: "12px 16px 0", borderRadius: 14, padding: "14px 12px", width: "calc(100% - 32px)" }}>
@@ -55,14 +71,6 @@ export default function MobileHomeList({
           </div>
         </button>
       )}
-
-      <div style={{ padding: "12px 16px 8px" }}>
-        <div style={{ position: "relative", display: "flex", alignItems: "center" }}>
-          <Search size={16} style={{ position: "absolute", left: 14, color: "var(--text-dim)", pointerEvents: "none" }} />
-          <input type="text" placeholder="搜尋好友..." value={searchQuery} onChange={e => setSearchQuery(e.target.value)}
-            style={{ width: "100%", height: 44, background: "var(--panel)", border: "1px solid var(--border)", borderRadius: 16, padding: "0 14px 0 38px", color: "var(--text)", fontSize: 15, outline: "none", boxSizing: "border-box" }} />
-        </div>
-      </div>
 
       <div style={{ padding: "4px 16px 0" }}>
         <button onClick={() => { resetAllViews(); setMobileHomeSubview('hall'); }}
@@ -76,6 +84,19 @@ export default function MobileHomeList({
           </div>
         </button>
       </div>
+
+      {selfNotesContact && (!searchQuery || selfNotesContact.nickname.toLowerCase().includes(searchQuery.toLowerCase())) && <div style={{ padding: "0 16px 4px" }}>
+        <button type="button" data-self-notes-entry aria-label={selfNotesContact.nickname}
+          onClick={() => { resetAllViews(); setActiveFriendId(uid); }}
+          className={`fb ${activeFriendId === uid ? 'act' : ''}`}>
+          <AvatarImg avatarImage={selfNotesContact.avatarImage} avatar={selfNotesContact.avatar} color={selfNotesContact.color} size={48} />
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <div className="cr-fb-name">{selfNotesContact.nickname}</div>
+            <div className="cr-fb-sub">留給自己的筆記</div>
+          </div>
+          <BookOpen size={19} aria-hidden="true" />
+        </button>
+      </div>}
 
       <div className="cr-nav-hdr">
         <span className="cr-nav-hdr-label">群組 {myGroups.length}</span>
@@ -159,6 +180,7 @@ export default function MobileHomeList({
             </button>
           );
         })}
+      </div>
       </div>
     </div>
   );

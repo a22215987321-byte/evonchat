@@ -1,6 +1,7 @@
 // Presentation only: authentication, validation and navigation stay in pages/index.js.
 import { useState } from "react";
 import { Eye, EyeOff, Mail, UserRound, X, ArrowLeft } from "lucide-react";
+import { getLoginLabel } from "../lib/usernameAuth";
 import styles from "./AuthScreen.module.css";
 
 const AVATAR_EMOJIS = ["😊", "👨‍💻", "📚", "🏃", "🎮", "🎨", "🍜", "🌸", "🦊", "🐼", "🎧", "⚡"];
@@ -33,18 +34,31 @@ export default function AuthScreen({
   authError, setAuthError, busy, guestBusy,
   onLogin, onRegister, onGoogleLogin, onGuestLogin,
   savedAccounts = [], onSavedAccount, onForgetAccount,
+  loginMethod = "email", onLoginMethodChange, loginAccount = "", setLoginAccount,
 }) {
   const [showPassword, setShowPassword] = useState(false);
   // An email identifies both Google and password accounts. Prefilling it must
   // not send remembered Google users into a password form.
   const [emailExpanded, setEmailExpanded] = useState(false);
   const isLogin = tab === "login";
-  const showForm = emailExpanded || !isLogin;
+  const isAccount = loginMethod === "account";
+  const showForm = isAccount || emailExpanded || !isLogin;
   const formBusy = busy || guestBusy;
   // Preserve the existing Enter submission and validation handlers.
   const submit = () => { if (!formBusy) { isLogin ? onLogin() : onRegister(); } };
   const onEnter = e => { if (e.key === "Enter" && !e.nativeEvent?.isComposing && e.keyCode !== 229) { e.preventDefault(); submit(); } };
-  const switchTab = next => { setTab(next); setAuthError(""); };
+  const switchTab = next => { if (!formBusy) { setTab(next); setAuthError(""); } };
+  const switchMethod = next => {
+    if (formBusy) return;
+    onLoginMethodChange?.(next);
+    setAuthError("");
+  };
+  const returnToMethods = () => {
+    if (formBusy) return;
+    switchMethod("email");
+    setEmailExpanded(false);
+    if (!isLogin) setTab("login");
+  };
 
   return (
     <main className={styles.root}>
@@ -52,23 +66,24 @@ export default function AuthScreen({
         <Brand />
         <section className={styles.loginRegion} aria-label={isLogin ? "登入" : "註冊"}>
           <div className={`${styles.card} ${showForm ? styles.formCard : ""}`} aria-busy={formBusy}>
-            {!isLogin && <h2 className={styles.title}>建立你的帳戶</h2>}
+            {(!isLogin || isAccount) && <h2 className={styles.title}>{isAccount ? (isLogin ? "使用帳號登入" : "建立帳號") : "建立你的帳戶"}</h2>}
             {isLogin && savedAccounts.length > 0 && <section className={styles.saved} aria-label="已儲存的帳號">
               <p>繼續使用已儲存的帳號</p>
               {savedAccounts.map(account => <div className={styles.savedRow} key={account.uid}>
                 <button type="button" disabled={formBusy} className={styles.savedAccount} onClick={() => { setEmailExpanded(false); onSavedAccount?.(account); }}>
                   {account.avatarImage ? <img src={account.avatarImage} alt="" /> : <UserRound size={24} />}
-                  <span><strong>{account.nickname || account.email}</strong><small>{account.email}</small></span>
+                  <span><strong>{account.nickname || getLoginLabel(account.email)}</strong><small>{getLoginLabel(account.email)}</small></span>
                 </button>
-                <button type="button" disabled={formBusy} className={styles.forget} onClick={() => onForgetAccount?.(account)} aria-label={`從此裝置移除 ${account.nickname || account.email}`}><X size={17} /></button>
+                <button type="button" disabled={formBusy} className={styles.forget} onClick={() => onForgetAccount?.(account)} aria-label={`從此裝置移除 ${account.nickname || getLoginLabel(account.email)}`}><X size={17} /></button>
               </div>)}
             </section>}
-            <button type="button" className={styles.google} onClick={onGoogleLogin} disabled={formBusy}>
+            {!isAccount && <button type="button" className={styles.google} onClick={onGoogleLogin} disabled={formBusy}>
               <GoogleMark /><span>使用 Google 繼續</span>
-            </button>
+            </button>}
             {isLogin && !showForm && <button type="button" className={styles.emailButton} disabled={formBusy} onClick={() => setEmailExpanded(true)}><Mail size={21} />使用 Email 登入</button>}
+            {isLogin && !showForm && <button type="button" className={styles.accountButton} disabled={formBusy} onClick={() => switchMethod("account")}><UserRound size={21} />使用帳號登入</button>}
             {showForm && <>
-            <div className={styles.divider}><span>使用電子郵件</span></div>
+            {!isAccount && <div className={styles.divider}><span>使用電子郵件</span></div>}
 
             {!isLogin && (
               <div className={styles.avatarPicker}>
@@ -99,17 +114,27 @@ export default function AuthScreen({
                 </div>
               )}
               <div>
+                {isAccount ? <>
+                <label htmlFor="as-account" className={styles.label}>帳號</label>
+                <input id="as-account" type="text" value={loginAccount} onChange={e => setLoginAccount(e.target.value)}
+                  onKeyDown={onEnter} autoComplete="username" autoCapitalize="none" spellCheck={false}
+                  minLength={3} maxLength={24} pattern="[A-Za-z0-9][A-Za-z0-9_-]{2,23}"
+                  aria-describedby="as-account-hint" placeholder="輸入你的帳號"
+                  className={styles.input} disabled={formBusy} />
+                <p id="as-account-hint" className={styles.fieldHint}>3–24 個英文字母、數字、底線或連字號，開頭須為字母或數字；可使用純數字帳號。</p>
+                </> : <>
                 <label htmlFor="as-email" className={styles.label}>電子郵件</label>
                 <input id="as-email" type="email" value={email} onChange={e => setEmail(e.target.value)}
                   onKeyDown={onEnter} autoComplete="email" placeholder="your@email.com"
                   className={styles.input} disabled={formBusy} />
+                </>}
               </div>
               <div>
                 <label htmlFor="as-password" className={styles.label}>密碼</label>
                 <div className={styles.passwordField}>
                   <input id="as-password" type={showPassword ? "text" : "password"}
                     value={password} onChange={e => setPassword(e.target.value)} onKeyDown={onEnter}
-                    autoComplete={isLogin ? "current-password" : "new-password"} placeholder="••••••••"
+                    autoComplete={isLogin ? "current-password" : "new-password"} placeholder="至少 6 個字元" minLength={6}
                     className={styles.input} disabled={formBusy} />
                   <button type="button" className={styles.eye} disabled={formBusy}
                     onClick={() => setShowPassword(v => !v)} aria-controls="as-password"
@@ -120,14 +145,16 @@ export default function AuthScreen({
               </div>
             </div>
 
+            {isAccount && <p className={styles.accountNote}>帳號不綁定 Email，無法使用郵件找回密碼</p>}
+
             <button type="button" className={styles.submit} onClick={submit} disabled={formBusy}>
               {busy && <span className={styles.spinner} aria-hidden="true" />}
               {busy ? "處理中..." : (isLogin ? "登入" : "建立帳號")}
             </button>
-            {isLogin && <button type="button" className={styles.back} disabled={formBusy} onClick={() => setEmailExpanded(false)}><ArrowLeft size={16} />其他登入方式</button>}
+            {(isLogin || isAccount) && <button type="button" className={styles.back} disabled={formBusy} onClick={returnToMethods}><ArrowLeft size={16} />其他登入方式</button>}
             </>}
             {authError && <div role="alert" className={styles.error}>{authError}</div>}
-            {isLogin && (
+            {isLogin && !isAccount && (
               <button type="button" className={styles.guest} onClick={onGuestLogin} disabled={formBusy}>
                 {guestBusy && <span className={styles.spinner} aria-hidden="true" />}
                 <span>{guestBusy ? "正在建立訪客工作區..." : "以訪客身分進入"}</span>
@@ -136,7 +163,7 @@ export default function AuthScreen({
             <div className={styles.swap}>
               {isLogin ? "還沒有帳戶？" : "已經有帳戶？"}
               <button type="button" disabled={formBusy} onClick={() => switchTab(isLogin ? "register" : "login")}>
-                {isLogin ? "立即註冊" : "登入"}
+                {isLogin ? (isAccount ? "建立帳號" : "立即註冊") : "登入"}
               </button>
             </div>
             <p className={styles.sessionNote}>在此裝置保留登入，方便下次切換。公用裝置使用後請登出。</p>

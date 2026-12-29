@@ -3,6 +3,9 @@ import Link from "next/link";
 import { db } from "../lib/firebase";
 import { doc, updateDoc, arrayUnion, arrayRemove, addDoc, collection, serverTimestamp } from "firebase/firestore";
 import { toast } from "../lib/toast";
+import { ArrowLeft, X } from "lucide-react";
+import FriendshipSince from "./FriendshipSince";
+import styles from "./FriendInfoView.module.css";
 
 function getStatus(status) {
   switch (status) {
@@ -26,7 +29,7 @@ const SETTINGS_ROWS = [
 // 版面邏輯，一樣是「版面先做出來」：媒體/共同群組是真資料，聊天設定六列
 // 先做版面（點下去提示即將推出），封鎖／檢舉是真的（沿用 ProfileView.js
 // 裡 blockUser/reportUser 那套寫法，Firestore 規則本來就允許）。
-export default function FriendInfoView({ friend, myUid, myBlocked, messages, myGroups, onClose, onSendMessage, showProfileLink = false }) {
+export default function FriendInfoView({ friend, myUid, myProfile, myBlocked, messages, myGroups, onClose, onSendMessage, showProfileLink = false, friendshipRepository }) {
   const [busy, setBusy] = useState(false);
 
   const mediaMessages = useMemo(
@@ -76,10 +79,10 @@ export default function FriendInfoView({ friend, myUid, myBlocked, messages, myG
 
   return (
     <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column", background: "var(--bg)" }}>
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "center", padding: "10px 16px", borderBottom: "1px solid var(--border)", flexShrink: 0, position: "relative" }}>
-        <button onClick={onClose} aria-label="返回" style={{ position: "absolute", left: 16, background: "none", border: "none", color: "var(--text-muted)", cursor: "pointer", fontSize: 18, padding: 4 }}>←</button>
-        <span style={{ fontWeight: 700, fontSize: 14, color: "var(--text)" }}>個人資料</span>
-      </div>
+      <header className={styles.header} data-friend-info-header>
+        <button type="button" onClick={onClose} aria-label="返回" title="返回"><ArrowLeft size={23} /></button>
+        <button type="button" onClick={onClose} aria-label="關閉好友資料" title="關閉"><X size={23} /></button>
+      </header>
 
       <div style={{ flex: 1, overflowY: "auto", padding: 20 }}>
         <div style={{ maxWidth: 900, margin: "0 auto" }}>
@@ -94,6 +97,7 @@ export default function FriendInfoView({ friend, myUid, myBlocked, messages, myG
               <div style={{ fontSize: 20, fontWeight: 800, color: "var(--text)" }}>{friend.nickname}</div>
               {(friend.statusText || friend.signature) && <div style={{ fontSize: 13, color: "var(--text-muted)", marginTop: 6 }}>{friend.statusText || friend.signature}</div>}
               <div style={{ fontSize: 11, color: "var(--text-faint)", marginTop: 6 }}>{handle} · ID: {friend.uid.slice(0, 8)}</div>
+              <FriendshipSince key={`${myUid}:${friend.uid}`} myUid={myUid} friendUid={friend.uid} myProfile={myProfile} repository={friendshipRepository} />
               {showProfileLink && <Link href={`/profile/${friend.uid}`}
                 style={{ display: "inline-flex", alignItems: "center", minHeight: 44, color: "var(--accent)", fontSize: 13 }}>
                 查看個人檔案

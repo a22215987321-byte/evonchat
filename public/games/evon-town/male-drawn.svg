@@ -1,0 +1,198 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="800" viewBox="0 0 600 800" fill="none" role="img" aria-labelledby="title desc">
+  <title id="title">EVON 小鎮男主角</title>
+  <desc id="desc">以可編輯貝茲路徑逐段繪製的完整人物：側分黑髮、棕色眼睛、青綠短袖、深灰長褲及奶白球鞋。</desc>
+  <defs>
+    <linearGradient id="skin-wash" x1="202" y1="173" x2="403" y2="335" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#ffe3c4"/><stop offset=".58" stop-color="#f8d0ab"/><stop offset="1" stop-color="#edb68e"/>
+    </linearGradient>
+    <linearGradient id="hair-wash" x1="213" y1="95" x2="393" y2="292" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#38393f"/><stop offset=".48" stop-color="#282b32"/><stop offset="1" stop-color="#20252b"/>
+    </linearGradient>
+    <linearGradient id="shirt-wash" x1="218" y1="386" x2="369" y2="550" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#60c9ba"/><stop offset=".56" stop-color="#42b9aa"/><stop offset="1" stop-color="#2ca191"/>
+    </linearGradient>
+    <linearGradient id="iris-wash" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#382a26"/><stop offset=".57" stop-color="#79533b"/><stop offset="1" stop-color="#b58a52"/>
+    </linearGradient>
+    <style>
+      .outline{stroke:#433c39;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+      .detail{stroke-linecap:round;stroke-linejoin:round;fill:none}
+      .skin-line{stroke:#ba876a;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;fill:none}
+      .hair-line{stroke:#171f28;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round;fill:none}
+      .cloth-line{stroke:#258c80;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;fill:none}
+      .trouser-line{stroke:#343a42;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;fill:none}
+    </style>
+  </defs>
+
+  <!-- 01: retained construction strokes. Hidden in the game, editable in source. -->
+  <g id="01-sketch-proportions" display="none" stroke="#b8a28e" stroke-width="1.4" fill="none">
+    <path id="sketch-action-line" d="M302 77C292 224 302 377 302 528C300 606 304 678 309 753"/>
+    <path id="sketch-head-volume" d="M174 210C164 136 219 83 299 81C381 79 435 139 428 215C424 287 380 338 301 344C226 343 183 292 174 210Z"/>
+    <path id="sketch-eye-line" d="M180 234C258 226 342 227 423 237"/>
+    <path id="sketch-shoulder-flow" d="M184 407C220 366 260 355 303 357C352 354 390 377 418 415"/>
+    <path id="sketch-left-leg" d="M260 527C250 605 240 672 239 739"/>
+    <path id="sketch-right-leg" d="M341 527C352 604 357 677 365 739"/>
+  </g>
+
+  <!-- 02: complete pose silhouette, back to front. -->
+  <g id="02-color-full-body">
+    <g id="trousers">
+      <path id="trousers-full-silhouette" class="outline" fill="#4e535b" d="M227 522C259 514 338 515 376 523C384 560 381 597 377 629L382 691C373 703 347 707 329 698C322 675 317 645 312 618L303 578C297 612 288 645 284 680L281 701C264 710 235 708 221 697C222 670 225 641 229 614C231 582 226 552 227 522Z"/>
+      <path id="trouser-right-plane" fill="#3d424b" d="M302 538C324 539 349 539 375 532C378 573 373 600 373 630L378 689C364 696 344 699 333 694C326 658 320 622 311 591C309 572 306 551 302 538Z"/>
+      <path id="trouser-left-light" fill="#60646a" d="M242 542C254 545 269 544 281 540C279 565 276 587 269 609C263 633 255 666 254 692C245 694 237 694 229 690C231 656 236 629 239 607C242 586 243 562 242 542Z"/>
+      <path id="trouser-hip-shadow" fill="#3b4249" d="M230 524C268 528 337 530 375 522L376 540C356 549 326 552 304 547C273 552 252 549 229 542Z"/>
+      <path id="left-knee-fold" class="trouser-line" d="M233 640C246 642 253 648 259 653M226 685C240 680 263 682 280 687"/>
+      <path id="right-knee-fold" class="trouser-line" d="M333 620C346 624 355 624 369 621M334 686C349 680 364 681 379 685"/>
+      <path id="trouser-seams" class="detail" stroke="#73777b" stroke-width="1.6" d="M237 550C241 574 238 602 235 620M370 549C371 574 368 597 369 614"/>
+      <path id="fly-and-pocket" class="trouser-line" d="M302 545C302 558 303 568 308 577M241 543C242 556 247 563 255 567M365 542C361 553 354 561 347 565"/>
+    </g>
+
+    <g id="left-sneaker">
+      <path id="left-shoe-silhouette" class="outline" fill="#f2ecdc" d="M224 694C240 687 259 689 277 695C279 708 288 718 288 733C288 744 287 754 278 758C257 766 222 765 203 758C196 754 195 743 199 733C204 720 214 710 224 694Z"/>
+      <path id="left-shoe-teal-panel" fill="#339b98" d="M222 698C231 695 238 694 247 695C234 705 231 715 230 730L207 739C203 740 201 740 200 737C205 723 214 708 222 698Z"/>
+      <path id="left-shoe-teal-side" fill="#268d8c" d="M269 697L279 711C284 721 286 726 286 735L273 740C272 722 265 710 254 705Z"/>
+      <path id="left-shoe-toe" fill="#fff8e9" d="M224 720C241 715 258 717 269 725C275 730 277 737 276 743C253 748 225 747 204 743C206 734 212 725 224 720Z"/>
+      <path id="left-sole" fill="#ddd8c9" d="M198 742C224 750 262 752 288 741L287 752C271 766 216 766 199 755Z"/>
+      <path id="left-sole-edge" class="detail" stroke="#a9a79c" stroke-width="1.7" d="M199 744C222 751 261 754 286 745M206 757C224 761 253 762 275 757"/>
+      <path id="left-tongue" fill="#e5e1d5" stroke="#c4c0b3" stroke-width="1.7" d="M235 698C244 693 256 695 264 702L269 717C259 714 246 714 234 717C232 710 232 703 235 698Z"/>
+      <path id="left-lace-1" class="detail" stroke="#fff9eb" stroke-width="4.6" d="M237 702C245 700 254 700 261 704"/>
+      <path id="left-lace-2" class="detail" stroke="#fff9eb" stroke-width="4.6" d="M234 710C244 708 256 708 266 713"/>
+      <path id="left-toe-stitch" class="detail" stroke="#d1cab9" stroke-width="1.6" d="M208 740C213 727 224 722 236 722"/>
+    </g>
+
+    <g id="right-sneaker">
+      <path id="right-shoe-silhouette" class="outline" fill="#f4eedf" d="M331 694C347 688 366 687 379 693C385 708 394 714 404 724C412 732 414 744 411 752C400 761 361 765 338 758C327 755 323 747 325 735C327 721 330 708 331 694Z"/>
+      <path id="right-shoe-teal-side" fill="#319b97" d="M333 697C344 695 353 693 362 695C352 704 347 715 347 731L328 739C327 726 330 709 333 697Z"/>
+      <path id="right-shoe-heel" fill="#258985" d="M375 697C382 709 390 714 400 725L385 735C380 723 371 712 363 707Z"/>
+      <path id="right-shoe-toe" fill="#fff7e7" d="M351 719C367 715 386 718 397 727C403 731 408 737 408 743C387 750 353 750 336 744C337 733 342 724 351 719Z"/>
+      <path id="right-sole" fill="#ded8c9" d="M325 742C350 751 386 753 413 742L411 752C391 764 349 765 329 754Z"/>
+      <path id="right-sole-edge" class="detail" stroke="#aaa69a" stroke-width="1.7" d="M327 744C353 753 389 752 410 745M336 757C359 762 385 761 402 756"/>
+      <path id="right-tongue" fill="#e6dfcf" stroke="#c4bdaf" stroke-width="1.7" d="M350 698C358 694 367 695 374 700L384 715C373 712 360 713 349 718C347 710 347 703 350 698Z"/>
+      <path id="right-lace-1" class="detail" stroke="#fff9ec" stroke-width="4.6" d="M353 702C360 700 368 700 375 704"/>
+      <path id="right-lace-2" class="detail" stroke="#fff9ec" stroke-width="4.6" d="M350 710C359 707 372 708 381 713"/>
+      <path id="right-toe-stitch" class="detail" stroke="#d1c9b7" stroke-width="1.6" d="M397 736C392 725 381 722 372 722"/>
+    </g>
+
+    <g id="arms-and-hands">
+      <path id="left-arm-silhouette" class="outline" fill="url(#skin-wash)" d="M188 414C202 413 216 419 226 427C221 447 212 469 207 485C214 496 217 507 216 516C216 521 212 524 208 522L199 508C201 520 203 528 199 533C195 537 190 535 188 531C185 537 180 537 177 533C171 535 166 531 165 526C160 527 156 522 156 517C154 505 158 492 165 481C174 461 180 439 188 414Z"/>
+      <path id="left-arm-shadow" fill="#e9b08a" d="M215 426L224 428C220 449 211 470 206 486C214 498 217 508 214 517L208 511C207 497 199 491 199 487C201 467 209 449 215 426Z"/>
+      <path id="left-thumb-contour" class="skin-line" d="M199 508C197 501 193 497 188 495"/>
+      <path id="left-finger-creases" class="skin-line" d="M188 530L182 512M177 531L173 513M165 526L164 513"/>
+      <path id="left-elbow-light" class="detail" stroke="#ffebce" stroke-width="2.3" d="M181 461L174 480"/>
+      <path id="right-arm-silhouette" class="outline" fill="url(#skin-wash)" d="M391 427C401 418 413 417 423 425C430 447 434 467 440 485C448 495 453 510 451 521C450 527 446 530 442 528C441 534 437 537 432 535C428 539 423 538 420 534C415 538 410 534 410 529L411 508C407 514 406 523 401 522C394 521 396 511 397 505C398 496 401 490 407 485C400 467 396 448 391 427Z"/>
+      <path id="right-arm-shadow" fill="#e9b08a" d="M417 426L423 427C432 454 433 473 440 486C447 495 452 511 448 523L442 521C446 508 438 498 432 491C429 476 426 458 419 448Z"/>
+      <path id="right-thumb-contour" class="skin-line" d="M411 509C415 500 420 496 425 496"/>
+      <path id="right-finger-creases" class="skin-line" d="M420 533L423 515M432 533L435 515M443 527L444 514"/>
+      <path id="right-wrist-crease" class="skin-line" d="M411 486C418 484 425 485 431 488"/>
+    </g>
+
+    <g id="neck">
+      <path id="neck-silhouette" class="outline" fill="url(#skin-wash)" d="M278 324C282 338 281 348 277 358C284 373 314 381 333 361C326 351 326 338 329 326Z"/>
+      <path id="neck-under-chin-shadow" fill="#dca17c" d="M280 328L327 330C326 342 328 350 330 355C313 355 294 351 281 341Z"/>
+    </g>
+
+    <g id="shirt">
+      <path id="shirt-full-silhouette" class="outline" fill="url(#shirt-wash)" d="M275 354C257 357 241 361 226 369C205 379 192 392 181 417C191 431 205 437 221 439L227 426C230 464 224 504 220 535C258 553 338 556 384 536C378 501 374 464 379 427L386 441C402 439 417 434 426 423C416 399 405 384 386 373C371 365 352 361 332 355C318 367 292 369 275 354Z"/>
+      <path id="shirt-right-shadow" fill="#269c90" d="M372 375C384 380 398 389 407 402C398 411 389 415 379 417C371 454 372 492 378 533C364 539 353 542 341 543C351 519 357 500 357 473C358 439 362 407 372 375Z"/>
+      <path id="shirt-left-light-plane" fill="#76d1c0" d="M237 377C246 369 258 365 269 364C252 387 247 416 247 448C247 485 240 513 234 533L224 530C231 491 233 454 231 425L222 426C222 408 228 392 237 377Z"/>
+      <path id="shirt-left-sleeve-shadow" fill="#2ca897" d="M188 411C198 416 212 419 226 418L222 438C205 436 190 430 181 417Z"/>
+      <path id="shirt-right-sleeve-light" fill="#5fc5b4" d="M386 377C399 386 410 400 418 418C408 425 397 427 387 429C387 410 383 392 377 379Z"/>
+      <path id="mint-left-cuff" fill="#bdebd8" stroke="#348e7e" stroke-width="2.4" stroke-linejoin="round" d="M185 406C196 418 209 423 224 426L221 439C204 437 190 432 180 419Z"/>
+      <path id="mint-left-cuff-light" class="detail" stroke="#dcf8e8" stroke-width="2.1" d="M185 415C194 426 207 431 218 433"/>
+      <path id="mint-right-cuff" fill="#b4e7d1" stroke="#348e7e" stroke-width="2.4" stroke-linejoin="round" d="M382 428C397 426 411 420 420 411L427 424C417 434 402 441 386 442Z"/>
+      <path id="mint-right-cuff-light" class="detail" stroke="#ddf8e7" stroke-width="2.1" d="M389 436C402 434 414 429 421 423"/>
+      <path id="mint-collar" fill="#c3edda" stroke="#348e7e" stroke-width="2.3" d="M275 354C291 369 316 369 332 355L345 359C333 385 288 389 262 359Z"/>
+      <path id="collar-front-highlight" class="detail" stroke="#e5faea" stroke-width="2" d="M273 362C289 378 319 381 335 365"/>
+      <path id="left-shoulder-seam" class="cloth-line" d="M226 370C226 383 223 398 220 408"/>
+      <path id="right-shoulder-seam" class="cloth-line" d="M379 370C381 384 385 398 389 411"/>
+      <path id="shirt-quiet-folds" class="cloth-line" d="M235 424C242 429 246 433 249 438M374 431C367 439 364 447 363 455M239 509C246 517 258 520 270 522M352 517C360 512 365 506 368 499"/>
+      <path id="shirt-hem-shadow" fill="#258f83" opacity=".6" d="M222 526C266 540 334 541 382 526L384 536C338 554 258 553 220 535Z"/>
+      <path id="shirt-hem-stitch" class="detail" stroke="#79d6c3" stroke-width="1.8" d="M233 534C268 544 331 547 372 534"/>
+    </g>
+
+    <g id="head-and-ears">
+      <path id="hair-back-silhouette" fill="#24272d" stroke="#1d252d" stroke-width="3.5" stroke-linejoin="round" d="M174 189C158 159 170 112 200 91C225 72 259 67 289 73C329 62 382 77 408 111C444 137 447 181 432 222C436 250 423 280 410 294L400 309L392 295C356 317 228 320 197 293L188 309L182 286C163 260 158 219 174 189Z"/>
+      <path id="left-ear" class="outline" fill="url(#skin-wash)" d="M184 228C164 218 149 228 147 248C145 270 161 287 184 284L199 270Z"/>
+      <path id="left-ear-shadow" fill="#e5ac86" d="M175 239C165 234 157 240 157 250C157 261 164 270 174 271L176 263C166 263 162 255 164 250C166 245 172 246 177 249Z"/>
+      <path id="left-ear-inner-ink" class="skin-line" d="M159 248C160 238 170 237 177 243M164 256C166 263 171 266 177 265"/>
+      <path id="right-ear" class="outline" fill="url(#skin-wash)" d="M419 227C437 219 452 228 454 247C457 268 442 286 419 284L405 270Z"/>
+      <path id="right-ear-shadow" fill="#dc9c78" d="M427 239C438 234 446 241 446 250C446 260 439 270 429 270L427 261C436 261 440 254 438 249C436 245 432 246 426 250Z"/>
+      <path id="right-ear-inner-ink" class="skin-line" d="M443 248C442 239 432 237 425 244M438 255C436 262 431 265 426 265"/>
+      <path id="face-complete-contour" class="outline" fill="url(#skin-wash)" d="M188 163C212 129 257 113 306 115C355 115 399 135 419 171C429 196 427 232 424 263C421 294 400 316 372 331C351 342 326 348 302 348C276 348 248 342 227 329C203 314 186 292 181 266C177 236 178 192 188 163Z"/>
+      <path id="face-temple-shadow" fill="#eab58e" d="M399 156C418 180 423 209 418 248C418 277 405 298 386 314C402 292 407 267 407 240C407 211 405 179 399 156Z"/>
+      <path id="face-chin-warm-plane" fill="#efbc96" d="M221 309C244 330 272 338 305 339C337 339 364 331 386 315C371 335 336 348 303 348C269 348 240 334 221 309Z"/>
+      <path id="left-cheek-wash" fill="#edb49c" opacity=".42" d="M202 275C216 267 235 267 247 274C253 280 247 289 233 291C217 293 201 288 202 275Z"/>
+      <path id="right-cheek-wash" fill="#e6a68e" opacity=".36" d="M362 275C376 269 395 270 403 277C404 285 394 291 380 290C368 290 359 284 362 275Z"/>
+      <path id="cheek-light" class="detail" stroke="#ffe8cd" stroke-width="2" opacity=".75" d="M204 282L213 284M389 282L397 280"/>
+    </g>
+  </g>
+
+  <!-- 03: face ink. Eye whites and irises are hand-shaped almond curves. -->
+  <g id="03-ink-face-details">
+    <g id="left-eye">
+      <path id="left-upper-eye-shadow" fill="#dfab86" d="M205 233C218 217 247 216 267 234L266 246L207 246Z"/>
+      <path id="left-eye-almond" fill="#fff9eb" stroke="#443934" stroke-width="2.6" d="M204 243C217 226 244 223 264 241C258 263 220 269 205 251Z"/>
+      <path id="left-iris" fill="url(#iris-wash)" stroke="#4b332b" stroke-width="1.7" d="M220 231C229 228 241 229 250 233C254 245 249 259 239 261C226 262 218 251 220 231Z"/>
+      <path id="left-pupil" fill="#251f22" d="M229 232C235 230 242 232 245 236C247 245 243 253 237 254C230 253 226 245 229 232Z"/>
+      <path id="left-iris-amber-stroke" class="detail" stroke="#d3ab67" stroke-width="2.2" d="M225 251C232 258 240 259 246 251"/>
+      <path id="left-eye-catchlight" fill="#fffdf6" d="M223 234C225 231 231 231 233 234C234 238 231 241 227 240C224 240 222 237 223 234Z"/>
+      <path id="left-eye-small-catchlight" fill="#fff3d6" d="M245 247C248 246 250 248 249 251C247 253 244 251 245 247Z"/>
+      <path id="left-upper-lash-ink" class="detail" stroke="#362e2b" stroke-width="4.4" d="M202 243C215 226 245 225 265 240"/>
+      <path id="left-lower-lid" class="detail" stroke="#b17f67" stroke-width="1.6" d="M211 259C222 266 243 266 254 260"/>
+    </g>
+    <g id="right-eye">
+      <path id="right-upper-eye-shadow" fill="#dca783" d="M337 233C352 217 379 217 396 232L397 245L338 246Z"/>
+      <path id="right-eye-almond" fill="#fff8e9" stroke="#443934" stroke-width="2.6" d="M337 242C352 225 380 225 397 241C392 263 356 269 340 253Z"/>
+      <path id="right-iris" fill="url(#iris-wash)" stroke="#4b332b" stroke-width="1.7" d="M350 233C358 229 370 228 379 232C383 246 378 259 368 261C355 261 348 250 350 233Z"/>
+      <path id="right-pupil" fill="#251f22" d="M360 232C366 231 372 232 375 237C377 245 373 253 367 254C360 253 357 244 360 232Z"/>
+      <path id="right-iris-amber-stroke" class="detail" stroke="#d3ab67" stroke-width="2.2" d="M355 251C362 259 370 258 376 251"/>
+      <path id="right-eye-catchlight" fill="#fffdf6" d="M353 234C356 231 361 231 363 234C364 238 361 241 357 240C354 240 352 237 353 234Z"/>
+      <path id="right-eye-small-catchlight" fill="#fff3d6" d="M375 247C378 246 380 248 379 251C377 253 374 251 375 247Z"/>
+      <path id="right-upper-lash-ink" class="detail" stroke="#362e2b" stroke-width="4.4" d="M336 241C351 225 379 225 398 241"/>
+      <path id="right-lower-lid" class="detail" stroke="#ad7c64" stroke-width="1.6" d="M349 260C361 267 380 264 388 260"/>
+    </g>
+    <path id="left-brow-contour" fill="#363131" d="M204 211C219 200 245 199 261 207L261 213C240 208 222 209 207 216C204 217 202 214 204 211Z"/>
+    <path id="right-brow-contour" fill="#363131" d="M340 209C357 199 381 199 396 209C398 212 396 216 393 215C377 209 359 209 341 215Z"/>
+    <path id="nose-underpaint" fill="#e6a982" opacity=".58" d="M300 262C301 271 296 277 293 279C296 285 304 287 309 282C308 274 305 269 300 262Z"/>
+    <path id="nose-tip-ink" class="skin-line" d="M295 280C299 284 305 285 310 280"/>
+    <path id="nose-light" class="detail" stroke="#ffead0" stroke-width="2.5" d="M300 269L302 274"/>
+    <path id="smile-soft-shadow" fill="#df9c80" opacity=".5" d="M283 307C296 313 312 313 326 305C315 318 294 320 283 307Z"/>
+    <path id="smile-ink" class="detail" stroke="#8a5344" stroke-width="2.6" d="M282 304C295 312 314 312 327 302"/>
+    <path id="smile-corner" class="detail" stroke="#b57459" stroke-width="1.7" d="M326 300L329 305"/>
+    <path id="chin-light" class="detail" stroke="#ffdec0" stroke-width="2" d="M295 325C301 327 309 327 315 325"/>
+  </g>
+
+  <!-- 04: continuous hair masses, then individual tapering ink strokes. -->
+  <g id="04-ink-and-color-hair">
+    <path id="left-side-hair" fill="#282b31" stroke="#1c232b" stroke-width="3.1" stroke-linejoin="round" d="M190 160C171 174 164 198 172 227C173 246 179 261 187 266C192 244 194 230 195 211L210 178Z"/>
+    <path id="right-side-hair" fill="#25282f" stroke="#1c232b" stroke-width="3.1" stroke-linejoin="round" d="M404 148C424 163 439 191 430 220C428 242 421 259 413 265C410 240 411 221 405 204L391 175Z"/>
+    <path id="hair-complete-crown" fill="url(#hair-wash)" stroke="#1b232d" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" d="M167 202C159 168 166 132 192 111C183 113 177 111 173 106C200 98 218 79 250 77C264 72 271 66 272 58C294 62 320 58 342 65C366 70 386 84 399 101C406 99 412 94 414 87C424 98 425 115 422 126C443 144 447 164 448 181C437 180 430 176 422 169C419 189 415 202 407 213C401 190 395 170 384 155C371 172 355 189 339 199C338 187 339 179 341 169C320 193 297 208 271 216C274 201 280 186 285 175C256 201 222 217 195 220C200 206 205 194 213 183C197 197 184 207 173 209L167 202Z"/>
+    <path id="crown-light-plane" fill="#45454a" d="M193 116C226 91 257 88 287 91C319 83 353 88 379 108C344 98 317 105 292 118C254 117 223 130 196 149C208 133 223 123 239 114C223 113 207 114 193 116Z"/>
+    <path id="central-fringe-light-plane" fill="#3e4046" d="M362 113C334 120 308 140 288 166C266 188 239 204 216 209C243 188 255 165 281 146C307 128 334 117 362 113Z"/>
+    <path id="right-fringe-light-plane" fill="#393d43" d="M378 121C365 134 353 151 349 168C362 157 374 144 384 129C394 136 401 148 407 164C404 143 392 129 378 121Z"/>
+    <path id="left-fringe-shadow" fill="#1c242d" d="M213 183C231 163 250 148 275 135C253 157 246 171 237 186C224 201 211 212 195 220C200 206 206 193 213 183Z"/>
+    <path id="middle-fringe-shadow" fill="#20262d" d="M285 175C306 150 334 129 362 116C337 140 328 164 310 186C296 200 282 210 271 216C274 202 279 188 285 175Z"/>
+    <path id="hair-parting-ink" class="hair-line" d="M381 122C359 98 328 91 302 94C278 96 260 105 242 116"/>
+    <path id="fringe-flow-left" class="hair-line" d="M369 119C330 117 295 133 268 157C244 178 220 201 196 217"/>
+    <path id="fringe-flow-center" class="hair-line" d="M378 125C347 132 320 157 301 179C289 192 279 207 272 213"/>
+    <path id="fringe-flow-right" class="hair-line" d="M383 139C365 157 353 182 340 196"/>
+    <path id="right-crown-flow" class="hair-line" d="M390 120C411 132 421 147 423 168M404 110C412 118 418 125 423 137"/>
+    <path id="left-crown-flow" class="hair-line" d="M270 86C240 85 214 99 194 117C181 130 174 144 172 157"/>
+    <path id="hair-top-gesture" class="detail" stroke="#57545a" stroke-width="2.1" d="M281 72C306 70 333 70 354 80"/>
+    <path id="hair-swept-light-1" class="detail" stroke="#62616a" stroke-width="2" opacity=".7" d="M205 128C226 111 252 103 274 104"/>
+    <path id="hair-swept-light-2" class="detail" stroke="#64616a" stroke-width="1.7" opacity=".65" d="M251 170C269 149 293 132 317 126"/>
+    <path id="hair-swept-light-3" class="detail" stroke="#66616a" stroke-width="1.6" opacity=".6" d="M300 181C315 161 330 146 347 137"/>
+    <path id="hair-swept-light-4" class="detail" stroke="#565963" stroke-width="1.7" opacity=".65" d="M391 145C398 156 401 168 404 181"/>
+    <path id="left-side-hair-light" class="detail" stroke="#484b54" stroke-width="1.8" d="M177 202C177 218 181 232 184 241"/>
+    <path id="right-side-hair-light" class="detail" stroke="#454954" stroke-width="1.6" d="M424 207C424 221 421 234 419 240"/>
+  </g>
+
+  <!-- 05: final hand-placed small marks; no noise or raster texture. -->
+  <g id="05-final-accent-strokes" class="detail" stroke-width="1.4">
+    <path id="left-collar-stitch" stroke="#89c9b6" d="M278 371L281 373M286 376L289 377M295 379L298 379"/>
+    <path id="right-collar-stitch" stroke="#89c9b6" d="M306 379L309 379M316 377L319 376M326 372L328 370"/>
+    <path id="shirt-small-fold-light" stroke="#8ddfca" d="M252 388C248 395 247 400 247 406"/>
+    <path id="left-trouser-fold-light" stroke="#777b7d" d="M239 690C247 688 256 688 264 690"/>
+    <path id="right-trouser-fold-light" stroke="#74777a" d="M346 689C353 687 361 687 367 688"/>
+  </g>
+</svg>

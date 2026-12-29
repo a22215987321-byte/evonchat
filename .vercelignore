@@ -1,0 +1,13 @@
+.git
+.next
+.swc
+node_modules
+.env*
+.tmp
+__tests__
+docs
+!public/apps/photocraft/docs
+!public/apps/photocraft/docs/brand
+!public/apps/photocraft/docs/brand/LICENSE-brand.txt
+*.zip
+!public/apps/typewords/typewords-source.zip

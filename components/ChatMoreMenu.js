@@ -1,4 +1,11 @@
 import NavItem from "./nav/NavItem";
+import ScheduleNavItem from "./nav/ScheduleNavItem";
+import FavoritesNavItem from "./nav/FavoritesNavItem";
+import FormattingNavItem from "./nav/FormattingNavItem";
+import NoteProjectNavItem from "./nav/NoteProjectNavItem";
+import PhotoCraftNavItem from "./nav/PhotoCraftNavItem";
+import StockTableNavItem from "./nav/StockTableNavItem";
+import GuestModeNavItem from "./nav/GuestModeNavItem";
 
 // Mobile-only "更多" tab: collects the non-chat features that live in the
 // desktop sidebar (leaderboard, cinema, language-learning tools, dictionary).
@@ -6,10 +13,39 @@ export default function ChatMoreMenu({ state, setters, onOpen }) {
   return (
     <div style={{ flex: 1, display: "flex", flexDirection: "column", background: "var(--panel-alt)", overflowY: "auto", minHeight: 0 }}>
       <div style={{ padding: "10px 10px 6px" }}>
+        <ScheduleNavItem mobileTouch active={state.calendarOpen}
+          onClick={() => onOpen(setters.setCalendarOpen)} />
+      </div>
+      <div style={{ padding: "10px 10px 6px" }}>
+        <NavItem icon="✓" iconBg="#4361ee" label="工作者模式" sublabel="專案・任務・行事曆" mobileTouch
+          active={state.showWorkerMode} onClick={() => onOpen(setters.setShowWorkerMode)} />
+      </div>
+      <div style={{ padding: "0 10px 6px" }}>
+        <NavItem icon="🎮" iconBg="linear-gradient(135deg,#6e8e77,#52695f)" label="遊戲" sublabel="遊戲中心" mobileTouch
+          active={state.showTownGame} onClick={() => onOpen(setters.setShowTownGame)} />
+      </div>
+      <div style={{ padding: "0 10px 6px" }}>
+        <StockTableNavItem mobileTouch active={state.showStockTable} onClick={() => onOpen(setters.setShowStockTable)} />
+      </div>
+      <div style={{ padding: "10px 10px 6px" }}>
         {/* 專案檔案：跟其他項目不同，它開的是一個浮層而不是換頁，但介面一致
             （state.showX / setters.setShowX），呼叫端把兩者手動接進來了。 */}
         <NavItem icon="📁" iconBg="linear-gradient(135deg,#475569,#1e293b)" label="專案檔案" sublabel="文件閱讀・編輯" mobileTouch
           active={state.showProjectFiles} onClick={() => onOpen(setters.setShowProjectFiles)} />
+      </div>
+      <div style={{ padding: "0 10px 6px" }}>
+        <FavoritesNavItem mobileTouch active={state.showFavorites}
+          onClick={() => onOpen(setters.setShowFavorites)} />
+      </div>
+      <div style={{ padding: "0 10px 6px" }}>
+        <FormattingNavItem mobileTouch active={state.showFormatting}
+          onClick={() => onOpen(setters.setShowFormatting)} />
+      </div>
+      <div style={{ padding: "0 10px 6px" }}>
+        <NoteProjectNavItem project="zettlr" mobileTouch active={state.showZettlr} onClick={() => onOpen(setters.setShowZettlr)} />
+      </div>
+      <div style={{ padding: "0 10px 6px" }}>
+        <NoteProjectNavItem project="joplin" mobileTouch />
       </div>
       <div style={{ padding: "0 10px 6px" }}>
         <NavItem icon="🏆" iconBg="linear-gradient(135deg,#f59e0b,#fbbf24,#d97706)" label="排行榜" sublabel="積分排名" mobileTouch
@@ -20,12 +56,23 @@ export default function ChatMoreMenu({ state, setters, onOpen }) {
           active={state.showCinema} onClick={() => onOpen(setters.setShowCinema)} />
       </div>
       <div style={{ padding: "0 10px 10px" }}>
+        <NavItem icon="🎵" iconBg="linear-gradient(135deg,#8b5cf6,#6366f1)" label="音頻音樂" sublabel="收藏的音樂" mobileTouch
+          active={state.showAudio} onClick={() => onOpen(setters.setShowAudio)} />
+      </div>
+      <div style={{ padding: "0 10px 10px" }}>
         <NavItem icon="🖼️" iconBg="linear-gradient(135deg,#0891b2,#0e7490)" label="圖片編輯" sublabel="裁剪・濾鏡・貼圖" mobileTouch
           active={state.showImageEditor} onClick={() => onOpen(setters.setShowImageEditor)} />
       </div>
       <div style={{ padding: "0 10px 10px" }}>
+        <PhotoCraftNavItem mobileTouch active={state.showPhotoCraft} onClick={() => onOpen(setters.setShowPhotoCraft)} />
+      </div>
+      <div style={{ padding: "0 10px 10px" }}>
         <NavItem icon="🤖" iconBg="linear-gradient(135deg,#4f46e5,#7c3aed)" label="AI 助手" sublabel="有問題都可以問我" mobileTouch
           active={state.showAiChat} onClick={() => onOpen(setters.setShowAiChat)} />
+      </div>
+      <div style={{ padding: "0 10px 10px" }}>
+        <GuestModeNavItem mobileTouch active={state.showGuestMode}
+          onClick={() => onOpen(setters.setShowGuestMode)} />
       </div>
       <div style={{ padding: "0 10px 10px" }}>
         <NavItem icon="🔄" iconBg="linear-gradient(135deg,#0d9488,#0891b2)" label="文檔轉換" sublabel="圖片・影音格式互轉" mobileTouch
@@ -41,6 +88,14 @@ export default function ChatMoreMenu({ state, setters, onOpen }) {
       </div>
       <div style={{ padding: "4px 14px 4px" }}>
         <span style={{ fontSize: 11, fontWeight: 600, color: "var(--text-dim)", letterSpacing: "0.06em", textTransform: "uppercase" }}>🇬🇧 英語學習</span>
+      </div>
+      <div style={{ padding: "0 10px 6px" }}>
+        <NavItem icon="E" iconBg="linear-gradient(135deg,#f3b7ce,#d86f9d)" label="英語模式" sublabel="一對一教學・老師直播" mobileTouch
+          active={state.showEnglishMode} onClick={() => onOpen(setters.setShowEnglishMode)} />
+      </div>
+      <div style={{ padding: "0 10px 6px" }}>
+        <NavItem icon="⌨️" iconBg="var(--accent-active)" label="TypeWords" sublabel="單字・文章打字練習" mobileTouch
+          active={state.showTypeWords} onClick={() => onOpen(setters.setShowTypeWords)} />
       </div>
       <div style={{ padding: "0 10px 6px" }}>
         <NavItem icon="🔤" iconBg="linear-gradient(135deg,#1e3a5f,#3b82f6)" label="英語發音" sublabel="音標・母音・子音" mobileTouch
@@ -81,6 +136,12 @@ export default function ChatMoreMenu({ state, setters, onOpen }) {
       <div style={{ padding: "0 10px 6px" }}>
         <NavItem icon="🧩" iconBg="linear-gradient(135deg,#7c2d12,#dc2626)" label="西語動詞變位" sublabel="完整變位查詢" mobileTouch
           active={state.showSpanishVerbs} onClick={() => onOpen(setters.setShowSpanishVerbs)} />
+      </div>
+      <div style={{ padding: "0 10px 6px" }}>
+        <NavItem icon="📘" iconBg="linear-gradient(135deg,#8d7be9,#6550bf)" label="西語動詞庫" sublabel="全庫搜尋・完整變位" mobileTouch active={state.showSpanishVerbLibrary} onClick={() => onOpen(setters.setShowSpanishVerbLibrary)} />
+      </div>
+      <div style={{ padding: "0 10px 6px" }}>
+        <NavItem icon="📗" iconBg="linear-gradient(135deg,#6c85ca,#5365ae)" label="西班牙語 B2 等級核心動詞清單" sublabel="論證・立場・讓步" mobileTouch active={state.showSpanishB2Core} onClick={() => onOpen(setters.setShowSpanishB2Core)} />
       </div>
       <div style={{ padding: "0 10px 10px" }}>
         <NavItem icon="📝" iconBg="linear-gradient(135deg,#7c1d1d,#dc2626)" label="西語選擇題練習" sublabel="短文理解・動詞變位填空" mobileTouch

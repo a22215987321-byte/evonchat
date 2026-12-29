@@ -13,11 +13,27 @@ import ThemeToggle from "../components/ThemeToggle";
 import InstallPrompt from "../components/InstallPrompt";
 import ToastHost from "../components/ToastHost";
 import MessageNotificationHost from "../components/MessageNotificationHost";
+import CalendarReminderHost from "../components/CalendarReminderHost";
 
 export default function App({ Component, pageProps }) {
   const router = useRouter();
+  const localGamePreview = process.env.NODE_ENV === "development" && ["/game-preview", "/male-base-preview", "/friend-info-preview", "/audio-preview", "/english-preview", "/mobile-feed-preview", "/workspace-preview", "/account-login-preview"].includes(router.pathname);
+  const workerPage = router.pathname === "/worker" || router.pathname === "/worker-preview";
+  const wordloomPage = router.pathname === "/wordloom" || router.pathname === "/breakfast-trails";
+  const showPageControls = router.pathname !== "/" && !localGamePreview && !workerPage && !wordloomPage && router.pathname !== "/apps/photocraft";
   useEffect(() => {
     if (typeof window === "undefined" || !("serviceWorker" in navigator)) return;
+    // Production assets are content-hashed; development chunk URLs are not.
+    // An old PWA worker must not mix yesterday's JS with today's local HTML.
+    if (process.env.NODE_ENV === "development") {
+      navigator.serviceWorker.getRegistrations().then(registrations => {
+        for (const registration of registrations) {
+          const worker = registration.active || registration.waiting;
+          if (worker && new URL(worker.scriptURL).origin === window.location.origin && new URL(worker.scriptURL).pathname === "/sw.js") registration.unregister();
+        }
+      }).catch(() => {});
+      return;
+    }
     navigator.serviceWorker.register("/sw.js").catch(() => {});
   }, []);
 
@@ -27,11 +43,12 @@ export default function App({ Component, pageProps }) {
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
       </Head>
       {/* The home page owns its login UI; ChatRoom keeps its inline theme picker. */}
-      {router.pathname !== "/" && <ThemeToggle />}
+      {showPageControls && router.pathname !== "/spanish/verb-library" && router.pathname !== "/spanish/b2-core-verbs" && <ThemeToggle />}
       <Component {...pageProps} />
-      {router.pathname !== "/" && <InstallPrompt />}
-      <ToastHost />
-      <MessageNotificationHost />
+      {showPageControls && <InstallPrompt />}
+      {!workerPage && !wordloomPage && <ToastHost />}
+      {!localGamePreview && !workerPage && !wordloomPage && <MessageNotificationHost />}
+      {!localGamePreview && !workerPage && <CalendarReminderHost />}
     </>
   );
 }

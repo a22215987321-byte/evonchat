@@ -78,7 +78,7 @@ export default function AiConversationHistory({ id, conversations, activeConvId,
   return (
     <section id={id} ref={panelRef} className={styles.panel} role="dialog" aria-label="對話記錄" aria-busy={loading || deleting} tabIndex={-1}>
       <div className={styles.heading}>
-        <div><h2>對話記錄</h2><p>開啟卡片繼續聊天，勾選後可批次刪除。</p></div>
+        <div />
         <button type="button" className={styles.iconButton} onClick={onClose} disabled={deleting} aria-label="關閉對話記錄"><X size={20} /></button>
       </div>
       <div className={styles.scroll}>

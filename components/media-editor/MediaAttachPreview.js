@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { PhotoEditorLazy, VideoEditorLazy } from "./index";
 import { MAX_POST_IMAGES } from "../../lib/useMediaAttachments";
 import { generateSubtitles } from "../../lib/generateSubtitles";
@@ -9,6 +9,72 @@ const SUBTITLE_PROGRESS_LABEL = {
   decode: "讀取影片聲音中",
   transcribe: "辨識字幕中",
 };
+
+// Keep media overlays inside their owning composer so its focus boundary can
+// recognize them, while each overlay owns its keyboard actions and return focus.
+export function MediaDialog({ children, onClose, triggerRef, label, style, onClick }) {
+  const dialogRef = useRef(null);
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    const previousFocus = triggerRef?.current || document.activeElement;
+    const focusables = () => [...dialog.querySelectorAll('button:not(:disabled), [href], input:not(:disabled):not([type="hidden"]), select:not(:disabled), textarea:not(:disabled), audio[controls], video[controls], [tabindex]:not([tabindex="-1"]):not(:disabled)')]
+      .filter(element => !element.closest('[hidden], [aria-hidden="true"]') && window.getComputedStyle(element).display !== "none" && window.getComputedStyle(element).visibility !== "hidden");
+    const focusFirst = () => {
+      const elements = focusables();
+      (elements.find(element => element.tagName === "BUTTON") || elements[0] || dialog).focus({ preventScroll: true });
+    };
+    focusFirst();
+    const onKeyDown = event => {
+      if (!dialog.contains(event.target) || event.defaultPrevented || event.isComposing || event.keyCode === 229) return;
+      if (event.target.closest?.('[role="dialog"]') !== dialog) return;
+      if (event.key === "Escape") {
+        event.preventDefault();
+        event.stopPropagation();
+        closeRef.current?.();
+      } else if (event.key === "Tab") {
+        const elements = focusables();
+        const first = elements[0], last = elements[elements.length - 1];
+        const active = document.activeElement;
+        if (!elements.length) { event.preventDefault(); dialog.focus(); }
+        else if (active === dialog || !dialog.contains(active)) {
+          event.preventDefault();
+          (event.shiftKey ? last : first).focus({ preventScroll: true });
+        } else if (event.shiftKey && active === first) {
+          event.preventDefault();
+          last.focus({ preventScroll: true });
+        } else if (!event.shiftKey && active === last) {
+          event.preventDefault();
+          first.focus({ preventScroll: true });
+        }
+      }
+    };
+    const onFocusIn = event => { if (!dialog.contains(event.target)) focusFirst(); };
+    // Lazy editors may initially have no controls. Focus the wrapper until their
+    // controls mount, then move into the editor without disrupting later typing.
+    const observer = typeof window.MutationObserver === "function" ? new window.MutationObserver(() => {
+      if (document.activeElement === dialog || !dialog.contains(document.activeElement)) focusFirst();
+    }) : null;
+    observer?.observe(dialog, { childList: true, subtree: true, attributes: true, attributeFilter: ["disabled", "hidden", "aria-hidden"] });
+    document.addEventListener("keydown", onKeyDown, true);
+    document.addEventListener("focusin", onFocusIn);
+    return () => {
+      observer?.disconnect();
+      document.removeEventListener("keydown", onKeyDown, true);
+      document.removeEventListener("focusin", onFocusIn);
+      if (previousFocus?.isConnected) previousFocus.focus({ preventScroll: true });
+    };
+  }, [triggerRef]);
+
+  return (
+    <div ref={dialogRef} role="dialog" aria-modal="true" aria-label={label} tabIndex={-1} data-disable-drawer-swipe="true" onClick={onClick}
+      style={{ position: "fixed", inset: 0, zIndex: 2000, outline: "none", ...style }}>
+      {children}
+    </div>
+  );
+}
 
 // 影片字幕生成按鈕——完全在瀏覽器裡跑 Whisper（見 lib/generateSubtitles.js），
 // 第一次用會下載語音模型（幾十 MB），瀏覽器快取後之後不用重下。這是選擇性
@@ -81,6 +147,7 @@ export default function MediaAttachPreview({ media, thumbSize = 100 }) {
   const [editingPhotoIdx, setEditingPhotoIdx] = useState(null);
   const [editingVideo, setEditingVideo] = useState(false);
   const [lightbox, setLightbox] = useState(null); // { type: "image", idx } | { type: "video" } | null
+  const dialogTriggerRef = useRef(null);
 
   if (!imagePreviews.length && !videoPreview && !audioPreview) return null;
 
@@ -90,12 +157,13 @@ export default function MediaAttachPreview({ media, thumbSize = 100 }) {
         {imagePreviews.map((src, idx) => (
           <div
             key={idx}
-            onClick={() => setLightbox({ type: "image", idx })}
+            tabIndex={-1}
+            onClick={event => { dialogTriggerRef.current = event.currentTarget; setLightbox({ type: "image", idx }); }}
             style={{ position: "relative", width: thumbSize, height: thumbSize, borderRadius: 10, overflow: "hidden", cursor: "zoom-in", flexShrink: 0 }}
           >
             <img src={src} alt={`預覽 ${idx + 1}`} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
             {imagePreviews.length === 1 && (
-              <button onClick={e => { e.stopPropagation(); setEditingPhotoIdx(idx); }} aria-label="編輯圖片"
+              <button onClick={e => { e.stopPropagation(); dialogTriggerRef.current = e.currentTarget; setEditingPhotoIdx(idx); }} aria-label="編輯圖片"
                 style={{ position: "absolute", bottom: 4, left: 4, background: "rgba(0,0,0,0.65)", border: "none", borderRadius: 13, width: 26, height: 26, color: "#fff", cursor: "pointer", fontSize: 13, display: "flex", alignItems: "center", justifyContent: "center" }}>
                 ✏️
               </button>
@@ -116,11 +184,12 @@ export default function MediaAttachPreview({ media, thumbSize = 100 }) {
 
         {videoPreview && (
           <div
-            onClick={() => setLightbox({ type: "video" })}
+            tabIndex={-1}
+            onClick={event => { dialogTriggerRef.current = event.currentTarget; setLightbox({ type: "video" }); }}
             style={{ position: "relative", width: thumbSize, height: thumbSize, borderRadius: 10, overflow: "hidden", cursor: "zoom-in", flexShrink: 0 }}
           >
             <video src={videoPreview} muted style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
-            <button onClick={e => { e.stopPropagation(); setEditingVideo(true); }} aria-label="剪輯影片"
+            <button onClick={e => { e.stopPropagation(); dialogTriggerRef.current = e.currentTarget; setEditingVideo(true); }} aria-label="剪輯影片"
               style={{ position: "absolute", bottom: 4, left: 4, background: "rgba(0,0,0,0.65)", border: "none", borderRadius: 13, width: 26, height: 26, color: "#fff", cursor: "pointer", fontSize: 13, display: "flex", alignItems: "center", justifyContent: "center" }}>
               ✂️
             </button>
@@ -156,8 +225,8 @@ export default function MediaAttachPreview({ media, thumbSize = 100 }) {
       )}
 
       {lightbox && (
-        <div role="dialog" aria-modal="true" aria-label="媒體預覽" onClick={() => setLightbox(null)}
-          style={{ position: "fixed", inset: 0, zIndex: 1500, background: "#000", display: "flex", alignItems: "center", justifyContent: "center", cursor: "zoom-out" }}>
+        <MediaDialog label="媒體預覽" triggerRef={dialogTriggerRef} onClose={() => setLightbox(null)} onClick={() => setLightbox(null)}
+          style={{ zIndex: 1500, background: "#000", display: "flex", alignItems: "center", justifyContent: "center", cursor: "zoom-out" }}>
           {lightbox.type === "video"
             ? <video src={videoPreview} controls autoPlay onClick={e => e.stopPropagation()} style={{ maxWidth: "92vw", maxHeight: "92vh" }} />
             : <img src={imagePreviews[lightbox.idx]} alt="預覽" onClick={e => e.stopPropagation()} style={{ maxWidth: "92vw", maxHeight: "92vh", objectFit: "contain" }} />
@@ -166,10 +235,11 @@ export default function MediaAttachPreview({ media, thumbSize = 100 }) {
             style={{ position: "absolute", top: 20, right: 20, background: "rgba(30,41,59,0.9)", border: "1px solid var(--border)", color: "#f1f5f9", fontSize: 20, width: 40, height: 40, borderRadius: "50%", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}>
             ✕
           </button>
-        </div>
+        </MediaDialog>
       )}
 
       {editingPhotoIdx != null && imageFiles[editingPhotoIdx] && (
+        <MediaDialog label="編輯圖片" triggerRef={dialogTriggerRef} onClose={() => setEditingPhotoIdx(null)}>
         <PhotoEditorLazy
           file={imageFiles[editingPhotoIdx]}
           onCancel={() => setEditingPhotoIdx(null)}
@@ -180,9 +250,11 @@ export default function MediaAttachPreview({ media, thumbSize = 100 }) {
             setEditingPhotoIdx(null);
           }}
         />
+        </MediaDialog>
       )}
 
       {editingVideo && videoFile && (
+        <MediaDialog label="剪輯影片" triggerRef={dialogTriggerRef} onClose={() => setEditingVideo(false)}>
         <VideoEditorLazy
           files={[videoFile]}
           onCancel={() => setEditingVideo(false)}
@@ -192,6 +264,7 @@ export default function MediaAttachPreview({ media, thumbSize = 100 }) {
             setEditingVideo(false);
           }}
         />
+        </MediaDialog>
       )}
     </>
   );

@@ -20,6 +20,7 @@ import { sendWelcomeDocs } from '../lib/welcomeDocs';
 import { signOut } from 'firebase/auth';
 import { getGuestAuthErrorMessage } from '../lib/guestAuthErrors';
 import { OWNER_EMAIL } from '../lib/admin';
+import { getLoginAccount, resolveLoginEmail, loginProfileIdentity } from '../lib/usernameAuth';
 
 const AUTH_TIMEOUT_MS = 12000;
 
@@ -305,7 +306,9 @@ function getErrorMessage(code) {
     case 'auth/invalid-credential': return '帳號或密碼錯誤';
     case 'auth/email-already-in-use': return '此電子郵件已被使用';
     case 'auth/invalid-email': return '電子郵件格式不正確';
-    case 'auth/weak-password': return '密碼至少需要6位';
+    case 'auth/weak-password': return '密碼未符合要求，至少需 6 位，並須符合目前密碼政策。';
+    case 'auth/too-many-requests': return '嘗試次數過多，請稍後再試。';
+    case 'auth/network-request-failed': return '網路連線失敗，請檢查連線後再試。';
     default: return '發生錯誤，請稍後再試';
   }
 }
@@ -318,7 +321,10 @@ export default function Home() {
 
   // Login / Register form state
   const [tab, setTab] = useState('login');
-  const [email, setEmail] = useState(() => consumePendingLoginEmail());
+  const [pendingLogin] = useState(() => consumePendingLoginEmail());
+  const [loginMethod, setLoginMethod] = useState(() => getLoginAccount(pendingLogin) ? 'account' : 'email');
+  const [loginAccount, setLoginAccount] = useState(() => getLoginAccount(pendingLogin));
+  const [email, setEmail] = useState(() => getLoginAccount(pendingLogin) ? '' : pendingLogin);
   const [password, setPassword] = useState('');
   const [nickname, setNickname] = useState('');
   const [avatar, setAvatar] = useState('😊');
@@ -339,7 +345,12 @@ export default function Home() {
     if (step === 'login') {
       setSavedAccounts(getSavedAccounts());
       const pendingEmail = consumePendingLoginEmail();
-      if (pendingEmail) setEmail(pendingEmail);
+      if (pendingEmail) {
+        const account = getLoginAccount(pendingEmail);
+        setLoginMethod(account ? 'account' : 'email');
+        setLoginAccount(account);
+        setEmail(account ? '' : pendingEmail);
+      }
       setPassword('');
     }
   }, [step]);
@@ -388,7 +399,7 @@ export default function Home() {
           try { splashShown = sessionStorage.getItem('evonchat-splash-shown') === '1'; } catch {}
           setStep((splashShown || router.query.view) ? 'chat' : 'splash');
         } else {
-          setSetupNickname(u.displayName || '');
+          setSetupNickname(u.displayName || getLoginAccount(u.email) || '');
           setStep('setup');
         }
       } catch (e) {
@@ -418,30 +429,36 @@ export default function Home() {
   }, [step]);
 
   const handleLogin = async () => {
+    if (busy || guestBusy) return;
     setAuthError('');
-    if (!email.trim() || !password) return setAuthError('請填寫所有欄位');
+    if (!(loginMethod === 'account' ? loginAccount.trim() : email.trim()) || !password) return setAuthError('請填寫所有欄位');
     setBusy(true);
     try {
-      await signInWithEmailAndPassword(auth, email.trim(), password);
-    } catch (e) { setAuthError(getErrorMessage(e.code)); }
+      const identity = resolveLoginEmail(loginMethod, email, loginAccount);
+      await signInWithEmailAndPassword(auth, identity, password);
+    } catch (e) {
+      setAuthError(['auth/invalid-login-account', 'auth/use-account-login'].includes(e.code) ? e.message : getErrorMessage(e.code));
+    }
     finally { setBusy(false); }
   };
 
   const handleRegister = async () => {
+    if (busy || guestBusy) return;
     setAuthError('');
-    if (!email.trim() || !password || !nickname.trim()) return setAuthError('請填寫所有欄位');
+    if (!(loginMethod === 'account' ? loginAccount.trim() : email.trim()) || !password || !nickname.trim()) return setAuthError('請填寫所有欄位');
     if (password.length < 6) return setAuthError('密碼至少需要6位');
     setBusy(true);
     try {
-      const { user: u } = await createUserWithEmailAndPassword(auth, email.trim(), password);
+      const identity = resolveLoginEmail(loginMethod, email, loginAccount);
+      const { user: u } = await createUserWithEmailAndPassword(auth, identity, password);
       // 新帳號預設就跟站長是好友，站長才能直接私訊傳東西過去。查不到站長
       // 就是空陣列，跟以前一樣，註冊不會因此失敗。
-      const owner = await findOwner(email.trim());
+      const owner = await findOwner(u.email || identity);
       const ownerUid = owner?.uid || null;
       await setDoc(doc(db, 'users', u.uid), {
         nickname: nickname.trim(), avatar, color,
         bio: '', status: 'online', statusText: '',
-        email: email.trim(),
+        ...loginProfileIdentity(u.email || identity),
         friends: ownerUid ? [ownerUid] : [], pendingIn: [], pendingOut: [],
         avatarImage: '/avatar1.png',
         createdAt: serverTimestamp(),
@@ -455,7 +472,13 @@ export default function Home() {
       const evictedUids = saveAccount({ uid: u.uid, email: u.email, nickname: nickname.trim(), avatar, avatarImage: '/avatar1.png', color, providerIds: u.providerData.map(provider => provider.providerId) });
       await rememberAccountSession(u, evictedUids).catch(() => {});
       setStep('chat');
-    } catch (e) { setAuthError(getErrorMessage(e.code)); }
+    } catch (e) {
+      setAuthError(['auth/invalid-login-account', 'auth/use-account-login'].includes(e.code)
+        ? e.message
+        : e.code === 'auth/email-already-in-use' && loginMethod === 'account'
+          ? '此帳號已被使用，請換一個帳號名稱或直接登入。'
+          : getErrorMessage(e.code));
+    }
     finally { setBusy(false); }
   };
 
@@ -463,7 +486,7 @@ export default function Home() {
     if (busy || guestBusy) return;
     setAuthError('');
     setBusy(true);
-    try { await signInWithGoogleAccount(email.trim()); }
+    try { await signInWithGoogleAccount(loginMethod === 'email' ? email.trim() : ''); }
     catch { setAuthError('Google 登入失敗，請稍後再試'); }
     finally { setBusy(false); }
   };
@@ -471,11 +494,16 @@ export default function Home() {
   const handleSavedAccount = async (account) => {
     if (busy || guestBusy) return;
     setBusy(true); setAuthError('');
-    setEmail(account.email || ''); setPassword(''); setTab('login');
+    const accountName = getLoginAccount(account.email);
+    setLoginMethod(accountName ? 'account' : 'email');
+    setLoginAccount(accountName);
+    setEmail(accountName ? '' : account.email || ''); setPassword(''); setTab('login');
     try {
       if (!await continueSavedAccount(account)) {
         setAuthError(account.providerIds?.includes('password')
-          ? '此帳號的登入狀態已失效，請使用 Email 登入重新驗證。'
+          ? accountName
+            ? '此帳號的登入狀態已失效，請使用帳號及密碼重新驗證。'
+            : '此帳號的登入狀態已失效，請使用 Email 登入重新驗證。'
           : '此裝置尚未保留這個帳號的有效登入。若先前使用 Google，請按「使用 Google 繼續」，不需要網站密碼；登入後可直接點選帳號切換。');
       }
     } catch (error) {
@@ -507,6 +535,13 @@ export default function Home() {
     }
   };
 
+  const handleLoginMethodChange = (method) => {
+    if (busy || guestBusy || !['email', 'account'].includes(method)) return;
+    setLoginMethod(method);
+    setPassword('');
+    setAuthError('');
+  };
+
   const handleSetup = async (photoFile, usePhoto = true) => {
     if (!setupNickname.trim() || !user) return;
     setBusy(true);
@@ -519,7 +554,7 @@ export default function Home() {
       await setDoc(doc(db, 'users', user.uid), {
         nickname: setupNickname.trim(), avatar: setupAvatar, color: setupColor,
         bio: '', status: 'online', statusText: '',
-        email: user.email || '',
+        ...loginProfileIdentity(user.email),
         friends: ownerUid ? [ownerUid] : [], pendingIn: [], pendingOut: [],
         avatarImage,
         createdAt: serverTimestamp(),
@@ -580,6 +615,8 @@ export default function Home() {
     <AuthScreen
       tab={tab} setTab={setTab}
       email={email} setEmail={setEmail}
+      loginMethod={loginMethod} onLoginMethodChange={handleLoginMethodChange}
+      loginAccount={loginAccount} setLoginAccount={setLoginAccount}
       password={password} setPassword={setPassword}
       nickname={nickname} setNickname={setNickname}
       avatar={avatar} setAvatar={setAvatar}

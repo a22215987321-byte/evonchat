@@ -8,6 +8,10 @@ import { DATA_FINANCE_SALES_SKILLS } from "../lib/dataFinanceSalesSkills";
 import { EXCEL_GENERATOR_SKILL } from "../lib/excelGeneratorSkill";
 import { addDoc, updateDoc, deleteDoc, writeBatch } from "firebase/firestore";
 
+jest.mock("next/dynamic",()=>loader=>loader.toString().includes("board-game/GameHub")
+  ? function MockTown({user,onClose}) {return <section data-testid="guest-town" data-uid={user.uid}><button onClick={onClose}>返回聊天</button></section>;}
+  : ()=>null);
+
 jest.mock("../lib/firebase", () => ({ db: {}, auth: { signOut: jest.fn() } }));
 jest.mock("firebase/firestore", () => ({
   doc: (_, ...parts) => ({ parts }), collection: (_, ...parts) => ({ parts }),
@@ -56,6 +60,17 @@ afterEach(async () => {
 
 const click = async element => { expect(element).not.toBeNull(); await act(async () => Simulate.click(element)); };
 const openSkills = () => click(container.querySelector('[aria-label="開啟 Skills 任務範本"]'));
+
+test("guest game reuses anonymous UID, preserves chat draft and makes no chat writes",async()=>{
+  const textarea=container.querySelector('[aria-label="訊息"]');
+  textarea.value="還沒送出的聊天草稿";await act(async()=>Simulate.change(textarea));
+  await click([...container.querySelectorAll('button')].find(el=>el.textContent.trim()==='🎮 遊戲'));
+  expect(container.querySelector('[data-testid="guest-town"]').dataset.uid).toBe('guest-skills-test');
+  expect(container.querySelector('[aria-label="訊息"]')).toBeNull();
+  await click(container.querySelector('[data-testid="guest-town"] button'));
+  expect(container.querySelector('[aria-label="訊息"]').value).toBe("還沒送出的聊天草稿");
+  [addDoc,updateDoc,deleteDoc,writeBatch].forEach(write=>expect(write).not.toHaveBeenCalled());
+});
 const search = async value => { await act(async () => Simulate.change(document.querySelector('[aria-label="搜尋 Skills"]'), { target: { value } })); };
 
 test.each([...DATA_FINANCE_SALES_SKILLS, EXCEL_GENERATOR_SKILL])("selecting $title fills the real guest composer without sending or overwriting", async skill => {

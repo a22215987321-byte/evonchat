@@ -1,0 +1,80 @@
+.root {
+  width: 100%;
+  min-width: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  min-width: 0;
+}
+
+.input {
+  display: block;
+  flex: 1 1 0;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  max-height: min(240px, 40vh);
+  box-sizing: border-box;
+  padding: 10px 14px;
+  border: 1px solid var(--border, #ffffff2e);
+  border-radius: 22px;
+  background: var(--inputfield-bg, #ffffff24);
+  color: var(--text, inherit);
+  caret-color: var(--accent, currentColor);
+  font: inherit;
+  font-size: max(16px, 1em);
+  line-height: 1.5;
+  resize: none;
+  overflow-x: hidden;
+  overflow-y: hidden;
+  overflow-wrap: anywhere;
+  overscroll-behavior: contain;
+}
+
+.input::placeholder { color: var(--text-muted, inherit); opacity: 1; }
+.input:disabled { opacity: .65; cursor: not-allowed; }
+
+.send {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+  flex: 0 0 44px;
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--sendbtn-bg, var(--accent, #00b6a5));
+  color: var(--accent-text, #062e2b);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: opacity .15s ease, transform .15s ease;
+}
+
+.send:disabled { opacity: .4; cursor: default; }
+.send[aria-busy="true"] { opacity: .65; cursor: progress; }
+.send:not(:disabled):active { transform: scale(.95); }
+.input:focus-visible,
+.send:focus-visible { outline: 2px solid var(--accent, #00b6a5); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .send { transition: none; }
+}

@@ -1,0 +1,6 @@
+.game { display:flex; flex-direction:column; flex:1; min-width:0; min-height:0; width:100%; overflow:hidden; background:#d8e7e9; }
+.standalone { height:100dvh; }
+.game iframe { display:block; flex:1 1 0; width:100%; height:0; min-width:0; min-height:0; border:0; }
+.toolbar { display:flex; align-items:center; flex-shrink:0; padding:2px 12px; background:#f8fbf6; border-bottom:1px solid #d7e1d2; }
+.toolbar button { display:flex; align-items:center; gap:6px; min-height:44px; padding:6px; color:#365541; border:0; border-radius:8px; background:transparent; font:13px system-ui,sans-serif; cursor:pointer; }
+.toolbar button:focus-visible { outline:2px solid #bc8626; outline-offset:1px; }

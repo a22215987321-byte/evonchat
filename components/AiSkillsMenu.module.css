@@ -1,0 +1,64 @@
+.trigger.trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 44px;
+  min-width: 44px;
+  min-height: 40px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-muted);
+  font: 650 12px/1.2 var(--font-body, system-ui, sans-serif);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.trigger.trigger[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--accent-text, #fff);
+}
+.trigger.trigger:hover:not(:disabled) { background: var(--panel-hover); color: var(--text); }
+.trigger.trigger[aria-pressed="true"]:hover { background: var(--accent); color: var(--accent-text, #fff); }
+.trigger:disabled { opacity: .45; cursor: default; }
+.trigger:focus-visible, .item:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
+.menu {
+  box-sizing: border-box;
+  width: min(354px, calc(100vw - 24px));
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--panel);
+  color: var(--text);
+  box-shadow: var(--card-shadow, 0 12px 40px #15112526);
+  font-family: var(--font-body, system-ui, sans-serif);
+}
+.heading { display: flex; align-items: center; gap: 8px; padding: 2px 3px 12px; font-size: 15px; font-weight: 700; }
+.item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 14px 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.item:hover { background: var(--panel-hover); }
+.item[aria-checked="true"] {
+  border-color: var(--accent);
+  background: var(--panel-hover);
+  background: color-mix(in srgb, var(--accent) 13%, var(--panel));
+}
+.content { display: flex; flex: 1; flex-direction: column; min-width: 0; gap: 7px; }
+.content strong { font-size: 15px; line-height: 1.4; overflow-wrap: anywhere; }
+.description { color: var(--text-muted); font-size: 12px; line-height: 1.65; overflow-wrap: anywhere; }
+.state { display: inline-flex; flex-shrink: 0; align-items: center; justify-content: flex-end; min-width: 56px; gap: 4px; color: var(--accent); font-size: 12px; font-weight: 700; }
+@media (max-width: 767px) { .trigger.trigger { min-height: 44px; } }

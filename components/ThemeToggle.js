@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useRouter } from "next/router";
 import { auth } from "../lib/firebase";
 import { onAuthStateChanged } from "firebase/auth";
@@ -7,6 +8,8 @@ import { CHAT_WORLDS, getWorldById, getSavedWorldId, getSavedVariantId, applyWor
 import { getSavedAccounts } from "../lib/accountSwitcher";
 import { restoreAccountSession, beginAccountLogin, logoutCurrentAccount } from "../lib/accountSessions";
 import { toast } from "../lib/toast";
+import { getLoginLabel } from '../lib/usernameAuth';
+import SpanishConjugationSettings from "./SpanishConjugationSettings";
 
 // hidden:true 的主題暫時不在選單裡顯示（先隱藏、不是刪除）——如果使用者
 // 之前剛好選到這個主題存在 localStorage 裡，套用邏輯還是正常運作，只是
@@ -142,16 +145,162 @@ function WorldVariantGrid({ world, selected, onSelect }) {
   );
 }
 
-export default function ThemeToggle({ mode = "floating", label, onOpenProfile, openUp = false, msgFontSize, onChangeMsgFontSize, onResetMsgFontSize }) {
+function SettingsSurface({ isPill, open, anchorRef, openUp, onClose, bodyRef, children }) {
+  if (isPill) {
+    return (
+      <PortalPopover anchorRef={anchorRef} open={open} onClose={onClose}
+        placement={openUp ? "top-right" : "bottom-right"} constrainToViewport zIndex={2147483001}>
+        <div
+          role="region"
+          aria-label="設定"
+          className="profile-settings-menu"
+          style={{
+            width: 280,
+            maxWidth: "calc(100vw - 24px)",
+            boxSizing: "border-box",
+            background: "var(--panel)",
+            border: "1px solid var(--border)",
+            borderRadius: "var(--radius-md)",
+            boxShadow: "var(--card-shadow)",
+            backdropFilter: "var(--panel-blur)",
+            WebkitBackdropFilter: "var(--panel-blur)",
+            fontFamily: "var(--font-body)",
+          }}
+        >
+          <style>{`.profile-settings-menu button:focus-visible, .workspace-layout-settings input:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }`}</style>
+          {children}
+        </div>
+      </PortalPopover>
+    );
+  }
+
+  if (!open || typeof document === "undefined") return null;
+
+  // 尺寸對齊「專案檔案」寬版視窗（ProjectFilesPanel：min(90vw, 1180px) × min(86vh, 820px)）
+  return createPortal(
+    <div
+      className="settings-modal-overlay"
+      onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }}
+      style={{
+        position: "fixed",
+        inset: 0,
+        background: "rgba(0, 0, 0, 0.5)",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        zIndex: 2147483001,
+        padding: 20,
+        boxSizing: "border-box",
+      }}
+    >
+      <div
+        role="region"
+        aria-label="設定"
+        className="profile-settings-menu"
+        style={{
+          width: "min(90vw, 1180px)",
+          maxWidth: "calc(100vw - 24px)",
+          height: "min(86vh, 820px)",
+          maxHeight: "calc(100vh - 40px)",
+          boxSizing: "border-box",
+          display: "flex",
+          flexDirection: "column",
+          overflow: "hidden",
+          background: "var(--panel)",
+          border: "1px solid var(--border)",
+          borderRadius: "var(--radius-lg)",
+          boxShadow: "0 24px 60px rgba(0, 0, 0, 0.28)",
+          backdropFilter: "var(--panel-blur)",
+          WebkitBackdropFilter: "var(--panel-blur)",
+          fontFamily: "var(--font-body)",
+        }}
+      >
+        <style>{`
+          .profile-settings-menu button:focus-visible, .workspace-layout-settings input:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
+          .settings-modal-close:hover { background: var(--panel-hover); color: var(--text); }
+          .profile-settings-body::-webkit-scrollbar { width: 6px; }
+          .profile-settings-body::-webkit-scrollbar-track { background: transparent; }
+          .profile-settings-body::-webkit-scrollbar-thumb { background: rgba(120, 120, 130, 0.42); border-radius: 999px; }
+          @media (max-width: 720px) {
+            .settings-modal-overlay { padding: 0 !important; }
+            .settings-modal-overlay .profile-settings-menu {
+              width: 100% !important;
+              max-width: 100% !important;
+              height: 100dvh !important;
+              max-height: 100dvh !important;
+              border-radius: 0 !important;
+              border: none !important;
+            }
+          }
+        `}</style>
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            height: 66,
+            flexShrink: 0,
+            padding: "0 16px 0 22px",
+            borderBottom: "1px solid var(--border-soft)",
+          }}
+        >
+          <div style={{ fontSize: 24, fontWeight: 700, letterSpacing: "-0.01em", color: "var(--text)" }}>設定</div>
+          <button
+            type="button"
+            className="settings-modal-close"
+            onClick={onClose}
+            title="關閉"
+            aria-label="關閉設定"
+            style={{
+              background: "none",
+              border: "none",
+              color: "var(--text-muted)",
+              cursor: "pointer",
+              width: 34,
+              height: 34,
+              borderRadius: 9,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              fontSize: 18,
+              lineHeight: 1,
+            }}
+          >
+            ✕
+          </button>
+        </div>
+        <div
+          ref={bodyRef}
+          className="profile-settings-body"
+          style={{
+            flex: 1,
+            minHeight: 0,
+            overflowY: "auto",
+            overscrollBehavior: "contain",
+          }}
+        >
+          {children}
+        </div>
+      </div>
+    </div>,
+    document.body,
+  );
+}
+
+export default function ThemeToggle({ mode = "floating", label, onOpenProfile, openUp = false, msgFontSize, onChangeMsgFontSize, onResetMsgFontSize,
+  keepWorkspaceTabs = true, onKeepWorkspaceTabsChange, workspaceLayout = "split", onWorkspaceLayoutChange }) {
   const [theme, setTheme] = useState("default");
   const [pastelPalette, setPastelPalette] = useState(DEFAULT_PASTEL_PALETTE);
   const [chatWorld, setChatWorld] = useState("none");
   const [chatWorldVariant, setChatWorldVariant] = useState(null);
   const [open, setOpen] = useState(false);
+  const [spanishSettingsOpen, setSpanishSettingsOpen] = useState(false);
   const [loggedIn, setLoggedIn] = useState(false);
   const [savedAccounts, setSavedAccounts] = useState([]);
   const [switching, setSwitching] = useState(false);
   const buttonRef = useRef(null);
+  const modalBodyRef = useRef(null);
+  const workspaceLayoutName = useId();
   const closeMenu = useCallback(() => setOpen(false), []);
   const router = useRouter();
 
@@ -195,6 +344,22 @@ export default function ThemeToggle({ mode = "floating", label, onOpenProfile, o
     if (open) setSavedAccounts(getSavedAccounts());
   }, [open]);
 
+  const isPill = mode === "floating" || mode === "card";
+
+  // 內嵌設定方塊改成置中大視窗後，維持原本開啟即聚焦第一個設定項與 Esc 關閉還原焦點的行為。
+  useEffect(() => {
+    if (!open || isPill) return;
+    modalBodyRef.current?.querySelector("button:not(:disabled), [href], input")?.focus({ preventScroll: true });
+    const onKeyDown = (event) => {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      closeMenu();
+      buttonRef.current?.focus({ preventScroll: true });
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [open, isPill, closeMenu]);
+
   // Once logged in, the sidebar's own settings button takes over — avoid two settings buttons on screen.
   if (mode === "floating" && loggedIn) return null;
 
@@ -202,7 +367,6 @@ export default function ThemeToggle({ mode = "floating", label, onOpenProfile, o
   // 只在定位方式：floating 用 position:fixed 貼在瀏覽器視窗角落，card 用
   // position:relative 留在呼叫端的容器裡。登入頁用 card，讓風格鈕跟登入／
   // 註冊卡屬於同一個區塊、右緣對齊，而不是浮在視窗角落。
-  const isPill = mode === "floating" || mode === "card";
 
   const selectTheme = (id) => {
     setTheme(id);
@@ -319,26 +483,9 @@ export default function ThemeToggle({ mode = "floating", label, onOpenProfile, o
         ) : <><span aria-hidden="true">⚙️</span>{label && <span style={{ fontSize: 13, fontWeight: 700, color: "var(--text)" }}>{label}</span>}</>}
       </button>
 
-      <PortalPopover anchorRef={buttonRef} open={open} onClose={closeMenu}
-        placement={openUp ? "top-right" : "bottom-right"} constrainToViewport zIndex={2147483001}>
-        <div
-          role="region"
-          aria-label="設定"
-          className="profile-settings-menu"
-          style={{
-            width: 280,
-            maxWidth: "calc(100vw - 24px)",
-            boxSizing: "border-box",
-            background: "var(--panel)",
-            border: "1px solid var(--border)",
-            borderRadius: "var(--radius-md)",
-            boxShadow: "var(--card-shadow)",
-            backdropFilter: "var(--panel-blur)",
-            WebkitBackdropFilter: "var(--panel-blur)",
-            fontFamily: "var(--font-body)",
-          }}
-        >
-          <style>{`.profile-settings-menu button:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }`}</style>
+      <SettingsSurface isPill={isPill} open={open} anchorRef={buttonRef} openUp={openUp} onClose={closeMenu} bodyRef={modalBodyRef}>
+
+
           {loggedIn && (
             <button
               onClick={openProfile}
@@ -373,7 +520,7 @@ export default function ThemeToggle({ mode = "floating", label, onOpenProfile, o
                   ) : (
                     <span style={{ width: 22, height: 22, borderRadius: "50%", background: a.color || "var(--accent)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, flexShrink: 0 }}>{a.avatar || "😊"}</span>
                   )}
-                  <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{a.nickname || a.email}</span>
+                  <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{a.nickname || getLoginLabel(a.email)}</span>
                 </button>
               ))}
             </div>
@@ -412,6 +559,42 @@ export default function ThemeToggle({ mode = "floating", label, onOpenProfile, o
                 style={{ width: "100%", cursor: "pointer" }} />
             </div>
           )}
+          {(typeof onKeepWorkspaceTabsChange === "function" || typeof onWorkspaceLayoutChange === "function") && (
+            <div className="workspace-layout-settings" style={{ padding: "8px 14px 12px", borderBottom: "1px solid var(--border-soft)", minWidth: 0 }}>
+              {typeof onKeepWorkspaceTabsChange === "function" && (
+                <label style={{ display: "flex", alignItems: "center", gap: 10, minHeight: 44, fontSize: 13, color: "var(--text)", cursor: "pointer" }}>
+                  <input type="checkbox" checked={Boolean(keepWorkspaceTabs)} onChange={event => onKeepWorkspaceTabsChange(event.target.checked)}
+                    style={{ width: 16, height: 16, margin: 0, flexShrink: 0, accentColor: "var(--accent)", cursor: "pointer" }} />
+                  <span>保留分頁功能</span>
+                </label>
+              )}
+              {typeof onWorkspaceLayoutChange === "function" && (
+                <fieldset style={{ border: "none", padding: 0, margin: "4px 0 0", minWidth: 0 }}>
+                  <legend style={{ fontSize: 12, color: "var(--text-muted)", padding: 0, marginBottom: 4 }}>版面設定</legend>
+                  {[
+                    { value: "single", label: "中間大方塊" },
+                    { value: "split", label: "中間兩個方塊（左右）" },
+                    { value: "quad", label: "中間四個方塊（上下各兩個）" },
+                  ].map(option => (
+                    <label key={option.value} style={{ display: "flex", alignItems: "center", gap: 10, minHeight: 44, padding: "4px 8px", boxSizing: "border-box", borderRadius: 8,
+                      background: workspaceLayout === option.value ? "var(--panel-hover)" : "transparent", fontSize: 13, color: "var(--text)", cursor: "pointer" }}>
+                      <input type="radio" name={workspaceLayoutName} value={option.value} checked={workspaceLayout === option.value}
+                        onChange={() => onWorkspaceLayoutChange(option.value)}
+                        style={{ width: 16, height: 16, margin: 0, flexShrink: 0, accentColor: "var(--accent)", cursor: "pointer" }} />
+                      <span style={{ minWidth: 0, overflowWrap: "anywhere" }}>{option.label}</span>
+                    </label>
+                  ))}
+                </fieldset>
+              )}
+            </div>
+          )}
+          <div style={{ padding: "8px 14px", borderBottom: "1px solid var(--border-soft)" }}>
+            <div style={{ fontSize: 12, color: "var(--text-muted)", padding: "2px 0 4px" }}>西語字典</div>
+            <button type="button" onClick={() => { setOpen(false); setSpanishSettingsOpen(true); }}
+              style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%", minHeight: 44, padding: "4px 0", border: 0, background: "transparent", color: "var(--text)", fontSize: 13, textAlign: "left", cursor: "pointer" }}>
+              <span>動詞變位顯示</span><span aria-hidden="true">›</span>
+            </button>
+          </div>
           {VISIBLE_THEMES.map(t => (
             <button
               key={t.id}
@@ -463,8 +646,8 @@ export default function ThemeToggle({ mode = "floating", label, onOpenProfile, o
               🚪 登出
             </button>
           )}
-        </div>
-      </PortalPopover>
+      </SettingsSurface>
+      <SpanishConjugationSettings open={spanishSettingsOpen} onClose={() => setSpanishSettingsOpen(false)} returnFocusRef={buttonRef} />
     </div>
   );
 }

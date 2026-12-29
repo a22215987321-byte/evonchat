@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <defs>
+    <linearGradient id="desk" x2=".85" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#c6e2d7"/><stop offset="1" stop-color="#85b7ae"/>
+    </linearGradient>
+    <pattern id="paper" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="8" cy="8" r="1" fill="#aebcb0"/>
+    </pattern>
+    <g id="tile"><circle r="9" fill="#218477"/><circle r="3" fill="#e9f5e7"/></g>
+  </defs>
+  <rect width="200" height="200" fill="url(#desk)"/>
+  <g transform="rotate(-8 98 103)">
+    <rect x="39" y="31" width="128" height="146" rx="11" fill="#568d83" opacity=".4"/>
+    <rect x="36" y="28" width="128" height="146" rx="11" fill="#358474"/>
+    <rect x="32" y="24" width="128" height="146" rx="10" fill="#faf6e6" stroke="#70978a" stroke-width="1.5"/>
+    <rect x="40" y="33" width="111" height="125" rx="5" fill="url(#paper)"/>
+    <path d="M129 24h15v29l-7.5-5-7.5 5z" fill="#d89b39"/>
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M59 126 83 102h25V78l23-24" stroke="#d4e4d3" stroke-width="15"/>
+      <path d="M59 126 83 102h25V78l23-24" stroke="#398c7d" stroke-width="5"/>
+    </g>
+    <use href="#tile" x="59" y="126"/><use href="#tile" x="83" y="102"/>
+    <use href="#tile" x="108" y="102"/><use href="#tile" x="108" y="78"/>
+    <circle cx="131" cy="54" r="10" fill="#e6ad43" stroke="#ce8c2d" stroke-width="2"/>
+    <path d="m131 48 1.5 4.5L137 54l-4.5 1.5L131 60l-1.5-4.5L125 54l4.5-1.5z" fill="#fff4cc"/>
+  </g>
+  <g transform="rotate(26 156 120)">
+    <rect x="152" y="82" width="9" height="65" rx="2" fill="#ce9639"/>
+    <path d="M152 143h9l-4.5 15z" fill="#eee4c5"/><path d="m155 153 1.5 5 1.5-5z" fill="#314e50"/>
+    <path d="M154 88v52" stroke="#ffe5a0" stroke-width="2"/>
+    <path d="M152 87h9" stroke="#9a774b" stroke-width="2"/>
+  </g>
+</svg>

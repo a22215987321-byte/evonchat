@@ -1,6 +1,8 @@
 // Chat completion, server-side only — API keys must never reach the client.
 // Upstream providers are server-side only. Each model id the frontend can
 // pick maps to exactly one provider + the provider's own model string.
+import { getAiSkill, getAiSkillPrompt } from "../../../lib/aiSkills";
+
 const MAX_MESSAGES = 20;
 const MAX_CONTENT_LENGTH = 4000;
 
@@ -60,10 +62,17 @@ export default async function handler(req, res) {
   }
   if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed" });
 
-  const { messages, model, systemPrompt, thinking } = req.body || {};
+  const { messages, model, systemPrompt, thinking, skillId } = req.body || {};
   if (!Array.isArray(messages) || messages.length === 0) {
     return res.status(400).json({ error: "invalid messages" });
   }
+  // Skills are resolved from the built-in catalog, never a client prompt.
+  // Reject stale or malformed IDs before contacting a paid provider.
+  const hasSkill = skillId !== undefined && skillId !== null && skillId !== "";
+  if (hasSkill && !getAiSkill(skillId)) {
+    return res.status(400).json({ error: "無效的 Skill，請重新選擇" });
+  }
+  const skillPrompt = hasSkill ? getAiSkillPrompt(skillId) : "";
   // Optional per-caller override of the system prompt (used by the AI 夥伴
   // voice companion, which needs its own persona instead of the generic
   // assistant one) — capped the same way user message content is, and
@@ -97,9 +106,10 @@ export default async function handler(req, res) {
   // 避免之後官方改預設值就悄悄變了行為）。OpenRouter 那幾個模型（Claude／
   // GPT）目前不支援這組參數，送了也只是被忽略，不特別處理。
   const wantsThinking = providerId === "deepseek" && !!thinking;
+  const baseSystemPrompt = customSystemPrompt || "你是 EVONCHAT 裡的 AI 助手，用繁體中文回覆，語氣自然親切。";
   const body = {
     model: upstreamModel,
-    messages: [{ role: "system", content: customSystemPrompt || "你是 EVONCHAT 裡的 AI 助手，用繁體中文回覆，語氣自然親切。" }, ...cleaned],
+    messages: [{ role: "system", content: skillPrompt ? `${baseSystemPrompt}\n\n${skillPrompt}` : baseSystemPrompt }, ...cleaned],
     stream: false,
   };
   if (providerId === "deepseek") {

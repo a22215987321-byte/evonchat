@@ -1,4 +1,5 @@
-import { useState, useRef, useEffect } from "react";
+import { forwardRef, useImperativeHandle, useState, useRef, useEffect } from "react";
+import useAudioPlayback, { usePlaybackMode } from "../lib/useAudioPlayback";
 
 const EDGE_MARGIN = 16;
 const WIN_WIDTH = 340;
@@ -13,112 +14,52 @@ function formatTime(sec) {
   return `${m}:${String(s).padStart(2, "0")}`;
 }
 
-// 跟 FloatingAiChat 同一種「掛在 ChatRoom 最外層、不管切到哪個功能頁都還在」
-// 的浮動小工具，預設貼左邊（跟 AI 對話小工具同一側）——音頻收藏（或其他任何
-// 呼叫 onPlayAudioQueue 的地方）點了某首歌之後開出來，高度從頂部拉滿到底部，
-// 播放/暫停/切歌/調音量都在這裡做，切去別的功能頁（GitHub熱門、字典…）
-// 播放不會中斷。tracks/startIndex 由 ChatRoom.js 的 audioQueue 狀態控制，
-// 這個元件本身只認眼前這份 tracks，不自己去 Firestore 查。
-//
-// 展開跟縮小狀態都能按住頂部那條橫條左右拖曳換位置（縮小時橫條本身就是
-// 整個小方塊，一樣拖得動）；縮小時方塊寬度改用比較窄的 MINI_WIDTH，不是
-// 展開時的 WIN_WIDTH，而且會多顯示一條播放進度條。
-export default function FloatingAudioPlayer({ tracks, startIndex, onClose }) {
-  const audioRef = useRef(null);
+// Mounted for the entire ChatRoom session, including while hidden, so every
+// user selection reuses the same native audio element (including the first tap).
+const FloatingAudioPlayer = forwardRef(function FloatingAudioPlayer({ tracks = [], onClose }, ref) {
+  const player = useAudioPlayback(tracks);
+  const { audioRef, currentTrack, playing, current, duration, togglePlay, select, stop } = player;
+  const currentIndex = tracks.findIndex(track => track.id === player.currentId);
+  const [mode, setMode] = usePlaybackMode();
+  const repeatOne = mode === "repeatOne";
   const winRef = useRef(null);
   const dragRef = useRef({ dragging: false });
   const [left, setLeft] = useState(EDGE_MARGIN);
-  // 縮小成底部一個小方塊——<audio> 元素照樣掛著、照樣播，只是清單跟控制列
-  // 不畫出來，縮小/還原不會打斷正在播的音樂。
   const [minimized, setMinimized] = useState(false);
-  const [currentIndex, setCurrentIndex] = useState(startIndex || 0);
-  const [playing, setPlaying] = useState(false);
-  const [repeatOne, setRepeatOne] = useState(false);
-  const [current, setCurrent] = useState(0);
-  const [duration, setDuration] = useState(0);
   const [volume, setVolume] = useState(1);
-
+  const [volumeReady, setVolumeReady] = useState(false);
   const width = minimized ? MINI_WIDTH : WIN_WIDTH;
 
-  useEffect(() => {
-    const saved = typeof window !== "undefined" ? Number(localStorage.getItem(VOLUME_KEY)) : NaN;
-    if (!isNaN(saved) && saved >= 0 && saved <= 1) setVolume(saved);
-  }, []);
-
-  // 縮小/展開切換寬度不同，原本的 left 可能會讓視窗跑出畫面右邊——切換
-  // 當下重新夾一次範圍。
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    setLeft(l => Math.max(EDGE_MARGIN, Math.min(l, window.innerWidth - width - EDGE_MARGIN)));
-  }, [minimized, width]);
-
-  // 每次外面重新丟一份新的 queue 進來（例如又點了收藏清單另一首），從那個
-  // startIndex 開始播——不是只在第一次掛載時生效。
-  useEffect(() => {
-    setCurrentIndex(startIndex || 0);
-  }, [tracks, startIndex]);
-
-  const currentTrack = tracks[currentIndex] || null;
+  useImperativeHandle(ref, () => ({
+    playQueue(queue, index = 0) { select(queue[index], queue, true); },
+    stop,
+  }), [select, stop]);
 
   useEffect(() => {
-    const a = audioRef.current;
-    if (!a || !currentTrack) return;
-    // 影片來源的音頻收藏沒有 audioUrl，直接把 videoUrl 餵給 <audio> 元素——
-    // 瀏覽器本來就支援用 <audio> 播放影片檔案，只拿聲音軌、不理會畫面。
-    a.src = currentTrack.audioUrl || currentTrack.videoUrl;
-    a.volume = volume;
-    a.play().catch(() => {});
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentIndex, tracks]);
-
-  useEffect(() => {
-    const a = audioRef.current;
-    if (a) a.volume = volume;
-    if (typeof window !== "undefined") localStorage.setItem(VOLUME_KEY, String(volume));
-  }, [volume]);
-
-  useEffect(() => {
-    const a = audioRef.current;
-    if (!a) return;
-    const onPlay = () => setPlaying(true);
-    const onPause = () => setPlaying(false);
-    const onTime = () => setCurrent(a.currentTime);
-    const onLoaded = () => setDuration(a.duration || 0);
-    const onEnded = () => {
-      if (repeatOne) {
-        a.currentTime = 0;
-        a.play().catch(() => {});
-        return;
+    try {
+      const saved = localStorage.getItem(VOLUME_KEY);
+      if (saved !== null && saved.trim() !== "" && Number.isFinite(Number(saved)) && Number(saved) >= 0 && Number(saved) <= 1) {
+        setVolume(Number(saved));
       }
-      setCurrentIndex(idx => (idx + 1 < tracks.length ? idx + 1 : idx));
-    };
-    a.addEventListener("play", onPlay);
-    a.addEventListener("pause", onPause);
-    a.addEventListener("timeupdate", onTime);
-    a.addEventListener("loadedmetadata", onLoaded);
-    a.addEventListener("ended", onEnded);
-    return () => {
-      a.removeEventListener("play", onPlay);
-      a.removeEventListener("pause", onPause);
-      a.removeEventListener("timeupdate", onTime);
-      a.removeEventListener("loadedmetadata", onLoaded);
-      a.removeEventListener("ended", onEnded);
-    };
-  }, [repeatOne, tracks]);
-
-  const togglePlay = () => {
-    const a = audioRef.current;
-    if (!a || !currentTrack) return;
-    if (a.paused) a.play().catch(() => {}); else a.pause();
-  };
-  const playPrev = () => setCurrentIndex(idx => Math.max(idx - 1, 0));
-  const playNext = () => setCurrentIndex(idx => Math.min(idx + 1, tracks.length - 1));
-  const seekTo = (e) => {
-    const a = audioRef.current;
-    if (!a || !duration) return;
+    } catch (_) { /* Private mode may deny storage. Keep the audible default. */ }
+    setVolumeReady(true);
+  }, []);
+  useEffect(() => {
+    if (audioRef.current) audioRef.current.volume = volume;
+    if (volumeReady) { try { localStorage.setItem(VOLUME_KEY, String(volume)); } catch (_) {} }
+  }, [audioRef, volume, volumeReady]);
+  useEffect(() => {
+    const clamp = () => setLeft(l => Math.max(EDGE_MARGIN, Math.min(l, window.innerWidth - width - EDGE_MARGIN)));
+    clamp(); window.addEventListener("resize", clamp);
+    return () => window.removeEventListener("resize", clamp);
+  }, [width]);
+  const playPrev = () => player.step(-1);
+  const playNext = () => player.step(1);
+  const seekTo = e => {
     const rect = e.currentTarget.getBoundingClientRect();
-    a.currentTime = ((e.clientX - rect.left) / rect.width) * duration;
+    if (rect.width) player.seek(((e.clientX - rect.left) / rect.width) * duration);
   };
+  const close = () => { player.stop(); onClose?.(); };
 
   const onHeaderPointerDown = (e) => {
     if (e.pointerType === "mouse" && e.button !== 0) return;
@@ -147,12 +88,12 @@ export default function FloatingAudioPlayer({ tracks, startIndex, onClose }) {
     setLeft(el.getBoundingClientRect().left);
   };
 
-  if (!tracks || tracks.length === 0) return null;
-
   const progressPct = duration ? (current / duration) * 100 : 0;
 
   return (
-    <div ref={winRef} style={{
+    <>
+    <audio ref={audioRef} preload="metadata" playsInline style={{ display: "none" }} />
+    {tracks.length > 0 && <div ref={winRef} data-floating-audio style={{
       position: "fixed", left, width,
       ...(minimized
         ? { top: "auto", bottom: EDGE_MARGIN, height: MINI_HEIGHT }
@@ -165,8 +106,6 @@ export default function FloatingAudioPlayer({ tracks, startIndex, onClose }) {
       background: "var(--panel)", border: "1px solid var(--border)", borderRadius: "var(--radius-lg, 18px)",
       boxShadow: "0 16px 48px rgba(0,0,0,0.4)", overflow: "hidden",
     }}>
-      <style>{"@keyframes audioSpin { to { transform: rotate(360deg); } }"}</style>
-      <audio ref={audioRef} style={{ display: "none" }} />
 
       <div
         onPointerDown={onHeaderPointerDown}
@@ -187,7 +126,7 @@ export default function FloatingAudioPlayer({ tracks, startIndex, onClose }) {
             style={{ background: "none", border: "none", color: "var(--text-muted)", cursor: "pointer", fontSize: 15, padding: 6, lineHeight: 1, flexShrink: 0 }}>
             {minimized ? "⤢" : "─"}
           </button>
-          <button onClick={onClose} onPointerDown={e => e.stopPropagation()} aria-label="關閉"
+          <button onClick={close} onPointerDown={e => e.stopPropagation()} aria-label="關閉"
             style={{ background: "none", border: "none", color: "var(--text-muted)", cursor: "pointer", fontSize: 15, padding: 6, lineHeight: 1, flexShrink: 0 }}>✕</button>
         </div>
         {/* 縮小狀態下額外顯示的播放進度條——貼在小方塊底部一條細線，不用點的
@@ -206,7 +145,7 @@ export default function FloatingAudioPlayer({ tracks, startIndex, onClose }) {
           const isCurrent = currentIndex === i;
           const isPlayingThis = isCurrent && playing;
           return (
-            <button key={t.id} onClick={() => (isCurrent ? togglePlay() : setCurrentIndex(i))}
+            <button key={t.id} onClick={() => player.select(t, tracks, true)}
               style={{ display: "flex", alignItems: "center", gap: 10, background: isCurrent ? "var(--panel-hover)" : "var(--panel)", border: "1px solid var(--border)", borderRadius: 12, padding: "8px 10px", cursor: "pointer", textAlign: "left", flexShrink: 0 }}>
               {t.userAvatarImage
                 ? <img src={t.userAvatarImage} alt={t.userNickname} style={{ width: 32, height: 32, borderRadius: "50%", objectFit: "cover", flexShrink: 0 }} />
@@ -224,7 +163,6 @@ export default function FloatingAudioPlayer({ tracks, startIndex, onClose }) {
                 border: isCurrent ? "none" : "1px solid var(--border)",
                 display: "flex", alignItems: "center", justifyContent: "center",
                 fontSize: 12, color: isCurrent ? "var(--accent-text)" : "var(--text-muted)",
-                animation: isPlayingThis ? "audioSpin 3s linear infinite" : "none",
               }}>
                 {isPlayingThis ? "⏸" : "▶"}
               </div>
@@ -249,13 +187,14 @@ export default function FloatingAudioPlayer({ tracks, startIndex, onClose }) {
             <button onClick={playPrev} disabled={currentIndex === 0} aria-label="上一首" style={{ background: "none", border: "none", color: "var(--text-muted)", cursor: "pointer", fontSize: 16, opacity: currentIndex === 0 ? 0.4 : 1 }}>⏮</button>
             <button onClick={togglePlay} aria-label={playing ? "暫停" : "播放"} style={{ background: "var(--accent)", border: "none", borderRadius: "50%", width: 32, height: 32, color: "var(--accent-text)", cursor: "pointer", fontSize: 15, flexShrink: 0 }}>{playing ? "⏸" : "▶"}</button>
             <button onClick={playNext} disabled={currentIndex === tracks.length - 1} aria-label="下一首" style={{ background: "none", border: "none", color: "var(--text-muted)", cursor: "pointer", fontSize: 16, opacity: currentIndex === tracks.length - 1 ? 0.4 : 1 }}>⏭</button>
-            <button onClick={() => setRepeatOne(v => !v)} title="單曲循環" aria-pressed={repeatOne}
+            <button onClick={() => setMode(repeatOne ? "sequence" : "repeatOne")} title={repeatOne ? "單曲循環（點擊改為順序播放）" : "順序播放（點擊開啟單曲循環）"} aria-label="單曲循環" aria-pressed={repeatOne}
               style={{ background: repeatOne ? "var(--accent-active)" : "none", border: "1px solid var(--border)", borderRadius: "50%", width: 26, height: 26, color: repeatOne ? "var(--accent)" : "var(--text-faint)", cursor: "pointer", fontSize: 12, flexShrink: 0 }}>
-              🔁
+              🔂
             </button>
             <div style={{ flex: 1 }} />
             <span style={{ fontSize: 13 }}>{volume === 0 ? "🔇" : volume < 0.5 ? "🔉" : "🔊"}</span>
             <input type="range" min={0} max={1} step={0.01} value={volume}
+              aria-label="音量"
               onChange={e => setVolume(Number(e.target.value))}
               style={{ width: 70, accentColor: "var(--accent)", flexShrink: 0 }} />
           </div>
@@ -263,6 +202,9 @@ export default function FloatingAudioPlayer({ tracks, startIndex, onClose }) {
       )}
       </>
       )}
-    </div>
+      {player.error && <p role="alert" style={{ padding: "0 12px", fontSize: 12, color: "var(--text-muted)" }}>{player.error}</p>}
+    </div>}
+    </>
   );
-}
+});
+export default FloatingAudioPlayer;

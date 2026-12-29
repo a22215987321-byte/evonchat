@@ -1,0 +1,16 @@
+Wordloom English dictionary source
+
+This dictionary is a modified selection of SCOWL 2020.12.07
+(Spell Checker Oriented Word Lists), by Kevin Atkinson and contributors.
+Upstream: https://wordlist.aspell.net/
+Repository: https://github.com/en-wl/wordlist
+Release: https://sourceforge.net/projects/wordlist/files/SCOWL/2020.12.07/
+Commit: 5ef55f9c42730ebe4394a78b77855468a6f15dd2
+
+Selection: English, American, British and British -ize normal-word lists
+through SCOWL size 60; lowercase ASCII entries of at least four letters,
+converted to uppercase, deduplicated and sorted (78,914 words).
+Proper-name, uppercase, abbreviation and special-word categories are excluded.
+
+The complete upstream copyright and license notices are provided in
+WORDLIST-LICENSE.txt and must accompany redistributions of the dictionary.

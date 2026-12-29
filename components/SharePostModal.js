@@ -17,6 +17,20 @@ export default function SharePostModal({ post, onClose }) {
   const [loading, setLoading] = useState(true);
   const [sentTo, setSentTo] = useState(() => new Set());
   const [sending, setSending] = useState(null);
+  const [pendingTarget, setPendingTarget] = useState(null); // { type: "group" | "friend", target, id, name }
+
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if (e.key !== "Escape") return;
+      if (pendingTarget) {
+        if (!sending) setPendingTarget(null);
+      } else {
+        onClose();
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [pendingTarget, sending, onClose]);
 
   useEffect(() => {
     if (!myUid) { setLoading(false); return; }
@@ -90,8 +104,19 @@ export default function SharePostModal({ post, onClose }) {
     }
   };
 
+  const confirmShare = async () => {
+    if (!pendingTarget || sending) return;
+    const { type, target } = pendingTarget;
+    if (type === "group") await shareToGroup(target);
+    else await shareToFriend(target.uid);
+    setPendingTarget(null);
+  };
+
+  const previewText = (post.text || "").trim().slice(0, 60)
+    || (post.videoUrl ? "[影片貼文]" : (post.imageUrls?.[0] || post.imageUrl) ? "[圖片貼文]" : post.audioUrl ? "[音訊貼文]" : "[貼文]");
+
   return (
-    <div role="dialog" aria-modal="true" aria-label="分享貼文" onClick={onClose}
+    <div role="dialog" aria-modal="true" aria-label="分享貼文" onClick={() => { if (!sending) onClose(); }}
       style={{ position: "fixed", inset: 0, zIndex: 2000, background: "rgba(0,0,0,0.5)", display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }}>
       <div onClick={e => e.stopPropagation()}
         style={{ width: "100%", maxWidth: 380, maxHeight: "80vh", background: "var(--panel)", border: "1px solid var(--border)", borderRadius: 16, boxShadow: "var(--card-shadow)", display: "flex", flexDirection: "column", overflow: "hidden" }}>
@@ -109,7 +134,7 @@ export default function SharePostModal({ post, onClose }) {
             <>
               <div style={{ fontSize: 11, fontWeight: 700, color: "var(--text-dim)", padding: "6px 8px" }}>群組</div>
               {groups.map(g => (
-                <button key={g.id} onClick={() => shareToGroup(g)} disabled={sending === g.id}
+                <button key={g.id} type="button" onClick={() => setPendingTarget({ type: "group", target: g, id: g.id, name: g.name })} disabled={Boolean(sending)}
                   style={{ width: "100%", display: "flex", alignItems: "center", gap: 10, padding: 8, background: "none", border: "none", borderRadius: 10, cursor: "pointer", textAlign: "left" }}
                   onMouseEnter={e => e.currentTarget.style.background = "var(--panel-hover)"}
                   onMouseLeave={e => e.currentTarget.style.background = "none"}>
@@ -129,7 +154,7 @@ export default function SharePostModal({ post, onClose }) {
             <>
               <div style={{ fontSize: 11, fontWeight: 700, color: "var(--text-dim)", padding: "6px 8px" }}>好友</div>
               {friends.map(f => (
-                <button key={f.uid} onClick={() => shareToFriend(f.uid)} disabled={sending === f.uid}
+                <button key={f.uid} type="button" onClick={() => setPendingTarget({ type: "friend", target: f, id: f.uid, name: f.nickname })} disabled={Boolean(sending)}
                   style={{ width: "100%", display: "flex", alignItems: "center", gap: 10, padding: 8, background: "none", border: "none", borderRadius: 10, cursor: "pointer", textAlign: "left" }}
                   onMouseEnter={e => e.currentTarget.style.background = "var(--panel-hover)"}
                   onMouseLeave={e => e.currentTarget.style.background = "none"}>
@@ -143,6 +168,73 @@ export default function SharePostModal({ post, onClose }) {
           )}
         </div>
       </div>
+
+      {pendingTarget && (
+        <div
+          role="alertdialog"
+          aria-modal="true"
+          aria-label="確認分享貼文"
+          onClick={e => { e.stopPropagation(); if (!sending) setPendingTarget(null); }}
+          style={{
+            position: "fixed", inset: 0, zIndex: 2010, background: "rgba(0,0,0,0.45)",
+            display: "flex", alignItems: "center", justifyContent: "center", padding: 16,
+          }}
+        >
+          <div
+            onClick={e => e.stopPropagation()}
+            style={{
+              width: "100%", maxWidth: 340, background: "var(--panel)",
+              border: "1px solid var(--border)", borderRadius: 16,
+              boxShadow: "0 20px 50px rgba(0,0,0,0.28)", padding: "18px 20px",
+              display: "flex", flexDirection: "column", gap: 12,
+            }}
+          >
+            <div style={{ fontWeight: 700, fontSize: 15, color: "var(--text)" }}>確認分享貼文</div>
+            <div style={{ fontSize: 13, color: "var(--text-muted)", lineHeight: 1.6 }}>
+              確定要將這則貼文分享給
+              <strong style={{ color: "var(--text)" }}>「{pendingTarget.name}」</strong>
+              {pendingTarget.type === "group" ? "（群組）" : ""}嗎？
+              {sentTo.has(pendingTarget.id) && (
+                <div style={{ marginTop: 4, fontSize: 12, color: "var(--accent)" }}>你剛才已分享過給這個對象一次。</div>
+              )}
+            </div>
+            <div style={{
+              fontSize: 12, color: "var(--text-faint)", background: "var(--panel-alt)",
+              border: "1px solid var(--border-soft)", borderRadius: 10, padding: "8px 10px",
+              overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap",
+            }}>
+              {previewText}
+            </div>
+            <div style={{ display: "flex", justifyContent: "flex-end", gap: 8, marginTop: 4 }}>
+              <button
+                type="button"
+                disabled={Boolean(sending)}
+                onClick={() => setPendingTarget(null)}
+                style={{
+                  padding: "8px 14px", borderRadius: 10, border: "1px solid var(--border)",
+                  background: "var(--panel-alt)", color: "var(--text)", fontSize: 13, fontWeight: 600,
+                  cursor: sending ? "not-allowed" : "pointer",
+                }}
+              >
+                取消
+              </button>
+              <button
+                type="button"
+                disabled={Boolean(sending)}
+                onClick={confirmShare}
+                style={{
+                  padding: "8px 16px", borderRadius: 10, border: "none",
+                  background: "linear-gradient(135deg, var(--accent), var(--accent-2))",
+                  color: "var(--accent-text)", fontSize: 13, fontWeight: 700,
+                  cursor: sending ? "not-allowed" : "pointer", opacity: sending ? 0.7 : 1,
+                }}
+              >
+                {sending ? "傳送中..." : "確定分享"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -1,0 +1,43 @@
+{
+  "sceneId": "evonchat-background",
+  "canvas": {
+    "width": 1672,
+    "height": 941
+  },
+  "storyBasis": "背景素材的描繪順序：對話、傳遞想法、創作與成長、交流。沒有旁白字幕。",
+  "sceneDurationMs": 48000,
+  "elements": [
+    {
+      "id": "line-art",
+      "label": "EVONCHAT 周邊線稿",
+      "sequence": 1,
+      "narrativeRole": "聊天背景的外圍插圖",
+      "subtitle": "",
+      "type": "illustration",
+      "region": {
+        "x": 0,
+        "y": 0,
+        "width": 1672,
+        "height": 941
+      },
+      "reveal": {
+        "direction": "top_to_bottom",
+        "startMs": 600,
+        "durationMs": 44000,
+        "maskPaddingPx": 0,
+        "protectedRegions": []
+      },
+      "handPath": {
+        "start": [
+          70,
+          50
+        ],
+        "end": [
+          1600,
+          870
+        ],
+        "easing": "linear"
+      }
+    }
+  ]
+}

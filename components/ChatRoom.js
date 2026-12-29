@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect, useCallback, useMemo } from "react";
 import Link from "next/link";
 import ChatThreadSurface from "./ChatThreadSurface";
+import CollapsibleThreadHeader from "./CollapsibleThreadHeader";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/router";
 import { auth, db } from "../lib/firebase";
@@ -9,11 +10,20 @@ import { toast } from "../lib/toast";
 import { playNotificationSound } from "../lib/notificationSound";
 import AvatarCreator from "./AvatarCreator";
 import CalendarMemo from "./CalendarMemo";
+import CalendarMobileOverlay from "./CalendarMobileOverlay";
 import PageNotes from "./PageNotes";
 import ThemeToggle from "./ThemeToggle";
 import NavItem from "./nav/NavItem";
+import ScheduleNavItem from "./nav/ScheduleNavItem";
+import FavoritesNavItem from "./nav/FavoritesNavItem";
+import FormattingNavItem from "./nav/FormattingNavItem";
+import NoteProjectNavItem from "./nav/NoteProjectNavItem";
+import PhotoCraftNavItem from "./nav/PhotoCraftNavItem";
+import StockTableNavItem from "./nav/StockTableNavItem";
+import GuestModeNavItem from "./nav/GuestModeNavItem";
 import { TabBar, TabDragGhost, useTabDragController } from "./nav/TabbedBlock";
 import WorkspaceBlock from "./nav/WorkspaceBlock";
+import { migrateWorkspaceBlocks, visibleWorkspaceBlocks, chooseWorkspaceBlock, normalizeWorkspaceLayout } from "../lib/workspaceLayout";
 import ChatMoreMenu from "./ChatMoreMenu";
 import ChatMobileTabBar from "./ChatMobileTabBar";
 import VocabRoom from "./VocabRoom";
@@ -28,6 +38,7 @@ import VideoHub from "./VideoHub";
 import ChannelProfileView from "./ChannelProfileView";
 import GroupInfoView from "./GroupInfoView";
 import FriendInfoView from "./FriendInfoView";
+import { acceptFriendship } from "../lib/friendship";
 import { linkifyNodes } from "./LinkifiedText";
 import {
   bumpPrivateChatSummary as bumpPrivateChatSummaryLib,
@@ -37,9 +48,18 @@ import SpanishPronunciation from "./SpanishPronunciation";
 import SpanishGrammar from "./SpanishGrammar";
 import SpanishVerbConjugator from "./SpanishVerbConjugator";
 import SpanishMcqPractice from "./SpanishMcqPractice";
+const SpanishVerbLibrary = dynamic(() => import("./SpanishVerbLibrary"), { ssr: false });
+const SpanishB2CoreVerbs = dynamic(() => import("./SpanishB2CoreVerbs"), { ssr: false });
 import EnglishPronunciation from "./EnglishPronunciation";
 import EnglishMcqPractice from "./EnglishMcqPractice";
 import IeltsBand4 from "./IeltsBand4";
+import { captureLessonMedia, mediaErrorMessage, stopMedia } from "../lib/englishMedia";
+const EnglishMode = dynamic(() => import("./english/EnglishMode"), { ssr: false });
+const StockTableRoom = dynamic(() => import("./board-game/StockTableRoom"), { ssr: false });
+const PhotoCraftRoom = dynamic(() => import("./PhotoCraftRoom"), { ssr: false });
+const ZettlrRoom = dynamic(() => import("./ZettlrRoom"), { ssr: false });
+const TypeWordsRoom = dynamic(() => import("./TypeWordsRoom"), { ssr: false });
+const WorkerMode = dynamic(() => import("./worker/WorkerMode"), { ssr: false });
 import ImageEditorRoom from "./ImageEditorRoom";
 // react-markdown/remark-gfm (used to render AI 回覆的 markdown 格式) 加了
 // ~40KB 到打包後的 JS——大部分使用者一次 session 不一定會點開「AI 助手」，
@@ -48,6 +68,10 @@ import ImageEditorRoom from "./ImageEditorRoom";
 const AiChatRoom = dynamic(() => import("./AiChatRoom"), {
   ssr: false,
   loading: () => <LoadingState label="載入 AI 助手..." minHeight="100%" />,
+});
+const GuestChatRoom = dynamic(() => import("./GuestChatRoom"), {
+  ssr: false,
+  loading: () => <LoadingState label="載入訪客模式..." minHeight="100%" />,
 });
 import { DocConvertRoomLazy } from "./doc-convert";
 // 跟上面 AiChatRoom 同理：也吃到 react-markdown，而且是付費解鎖功能，多數
@@ -60,6 +84,7 @@ const AiCompanionRoom = dynamic(() => import("./AiCompanionRoom"), {
 // 而且是浮層、只有真的點開才需要，比照上面兩個延遲載入。沒給 loading 畫面是
 // 因為它整個就是一個 modal，還沒載好時不該先閃一個空框出來。
 const ProjectFilesPanel = dynamic(() => import("./ProjectFilesPanel"), { ssr: false });
+const FormattingLibrary = dynamic(() => import("./FormattingLibrary"), { ssr: false });
 // 分享文件的閱讀視窗。裡面帶 marked + DOMPurify，延後到真的要開才載入，
 // 不要讓沒收到分享文件的人也付這份下載成本。
 const DocReaderModal = dynamic(() => import("./DocReaderModal"), { ssr: false });
@@ -77,17 +102,24 @@ const OfficeMode = dynamic(() => import("./office/OfficeMode"), {
 // 相依，dynamic() 讓本檔沒有對它的靜態相依，環根本不會產生。
 // 不給 loading——這段是本來就即時顯示的清單，塞一個載入畫面會是行為變動。
 const MobileHomeList = dynamic(() => import("./MobileHomeList"), { ssr: false });
+const TownGame = dynamic(() => import("./board-game/GameHub"), {
+  ssr: false,
+  loading: () => <LoadingState label="載入遊戲..." minHeight="100%" />,
+});
 import AiCompanionCreator from "./AiCompanionCreator";
 import UpgradeMembership, { UpgradeHighlights } from "./UpgradeMembership";
 import EmojiStickerPicker from "./EmojiStickerPicker";
 import ChatComposerActions from "./ChatComposerActions";
+import SelfNotesComposer from "./SelfNotesComposer";
+import SelfNoteSaveStatus from "./SelfNoteSaveStatus";
+import { createSelfNotesContact, getSelfNoteSaveState, SELF_NOTES_LABEL } from "../lib/selfNotes";
 import ChatMessageList from "./ChatMessageList";
 import LoadingState from "./LoadingState";
 import PortalPopover from "./PortalPopover";
 import FloatingAiChat from "./FloatingAiChat";
 import FloatingAudioPlayer from "./FloatingAudioPlayer";
 import AudioRoom from "./AudioRoom";
-import useIsMobile from "../lib/useIsMobile";
+import useIsMobile, { MOBILE_BREAKPOINT } from "../lib/useIsMobile";
 import { QUICK_REACTIONS, STICKER_SRC_BY_ID } from "../data/chat/gesturePacks";
 import { ChevronLeft, ChevronRight, CalendarDays, Plus, Search, Newspaper, MessageCircle, FileText, Download, BookOpen, Bell } from "lucide-react";
 import {
@@ -366,6 +398,16 @@ function DragGhost({ controller, children }) {
 // （項目 key 或 "folder:<id>"），folders 另外存每個資料夾自己的名字／展開狀態／
 // 裡面的項目清單。同容器內拖曳＝即時交換位置（跟原本一樣），跨容器（拖進/拖出
 // 資料夾）則是放開滑鼠當下才真正搬過去，過程中只用 dropTarget 高亮顯示目標。
+function restoreSidebarItems(saved, missing, folders = {}) {
+  if (!missing.includes("stockTable")) return [...saved, ...missing];
+  const layout = [...saved, ...missing.filter(key => key !== "stockTable")];
+  const gameFolder = Object.entries(folders).find(([, folder]) => folder.items.includes("townGame"));
+  const anchor = gameFolder ? "folder:" + gameFolder[0] : "townGame";
+  const index = layout.indexOf(anchor);
+  layout.splice(index < 0 ? layout.length : index + 1, 0, "stockTable");
+  return layout;
+}
+
 function useSidebarLayout(storageKey, legacyKey, defaultOrder) {
   const [layout, setLayout] = useState(defaultOrder);
   const [folders, setFolders] = useState({});
@@ -393,7 +435,7 @@ function useSidebarLayout(storageKey, legacyKey, defaultOrder) {
           for (const [fid, f] of Object.entries(saved.folders)) {
             cleanedFolders[fid] = { name: f.name || "資料夾", open: !!f.open, items: Array.isArray(f.items) ? f.items.filter(k => defaultOrder.includes(k)) : [] };
           }
-          setLayout([...validLayout, ...missing]);
+          setLayout(restoreSidebarItems(validLayout, missing, cleanedFolders));
           setFolders(cleanedFolders);
           loadedRef.current = true;
           return;
@@ -406,7 +448,7 @@ function useSidebarLayout(storageKey, legacyKey, defaultOrder) {
           if (Array.isArray(savedLegacy)) {
             const cleaned = savedLegacy.filter(k => defaultOrder.includes(k));
             const missing = defaultOrder.filter(k => !cleaned.includes(k));
-            setLayout([...cleaned, ...missing]);
+            setLayout(restoreSidebarItems(cleaned, missing));
           }
         }
       }
@@ -764,7 +806,7 @@ export function isGroupAvatarImage(avatar) {
 
 // MessageBubble
 
-function MessageBubble({ msg, isMine, showSender, myUid, collectionPath, msgFontSize = 14, prevCreatedAt }) {
+function MessageBubble({ msg, isMine, showSender, myUid, collectionPath, msgFontSize = 14, prevCreatedAt, inlineTimestamp = true, selfNotes = false }) {
   const [docOpen, setDocOpen] = useState(false);
   const [showPicker, setShowPicker] = useState(false);
   const [hovered, setHovered] = useState(false);
@@ -772,6 +814,7 @@ function MessageBubble({ msg, isMine, showSender, myUid, collectionPath, msgFont
   const [preview, setPreview] = useState(false);
   const showActions = hovered || tapped;
   const longPressRef = useRef(null);
+  const noteSaveState = selfNotes ? getSelfNoteSaveState(msg, myUid, myUid) : null;
 
   // 每 5 分鐘才顯示一次發送時間，不是每則訊息底下都印一行——跟上一則訊息
   // （不是跟上一個「有顯示時間」的訊息比，單純比連續兩則）差距達 5 分鐘，
@@ -815,14 +858,14 @@ function MessageBubble({ msg, isMine, showSender, myUid, collectionPath, msgFont
 
   if (msg.recalled) {
     return (
-      <div style={{ display: "flex", flexDirection: "column", alignItems: isMine ? "flex-end" : "flex-start", marginBottom: 2 }}>
+      <div data-message-direction={isMine ? "outgoing" : "incoming"} style={{ display: "flex", flexDirection: "column", alignItems: isMine ? "flex-end" : "flex-start", marginBottom: 2 }}>
         <div style={{ display: "flex", alignItems: "flex-end", gap: 8, maxWidth: "72%" }}>
           {!isMine && <div style={{ width: 30, flexShrink: 0 }} />}
           <div style={{ padding: "8px 14px", borderRadius: 18, background: "var(--panel)", border: "1px solid var(--border)", color: "var(--text-dim)", fontSize: 13, fontStyle: "italic" }}>
             此訊息已撤回
           </div>
         </div>
-        {showTimestamp && <span style={{ fontSize: 10, color: "var(--border)", marginTop: 2, marginLeft: isMine ? 0 : 40 }}>{formatTime(msg.createdAt)}</span>}
+        {showTimestamp && <span className="cr-message-timestamp-outside" style={{ fontSize: 10, color: "var(--border)", marginTop: 2, marginLeft: isMine ? 0 : 40 }}>{formatTime(msg.createdAt)}</span>}
       </div>
     );
   }
@@ -846,7 +889,7 @@ function MessageBubble({ msg, isMine, showSender, myUid, collectionPath, msgFont
   const activeReactions = Object.entries(msg.reactions || {}).filter(([, uids]) => uids?.length > 0);
 
   return (
-    <div
+    <div data-message-direction={isMine ? "outgoing" : "incoming"}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       onClick={() => setTapped(v => !v)}
@@ -869,7 +912,7 @@ function MessageBubble({ msg, isMine, showSender, myUid, collectionPath, msgFont
           </button>
         </div>
       )}
-      <div style={{ display: "flex", alignItems: "flex-end", gap: 8, minWidth: 0, maxWidth: "72%", marginTop: showActions && isMine ? 22 : 0 }}>
+      <div className="cr-message-row" style={{ display: "flex", alignItems: "flex-end", gap: 8, minWidth: 0, maxWidth: "72%", marginTop: showActions && isMine ? 22 : 0 }}>
         {!isMine && showSender && (
           <div style={{ flexShrink: 0 }}>
             <AvatarImg avatarImage={msg.senderAvatarImage} avatar={msg.avatar || msg.sender?.[0]} color="var(--accent-2)" size={30} />
@@ -878,7 +921,7 @@ function MessageBubble({ msg, isMine, showSender, myUid, collectionPath, msgFont
         {!isMine && !showSender && <div style={{ width: 30, flexShrink: 0 }} />}
         <div style={{ display: "flex", flexDirection: "column", alignItems: isMine ? "flex-end" : "flex-start", minWidth: 0, maxWidth: "100%" }}>
           {!isMine && showSender && <span style={{ fontSize: 11, color: "var(--text-muted)", marginBottom: 3, marginLeft: 2 }}>{msg.sender}</span>}
-          <div className="cr-message-body" data-unframed={unframed ? "true" : undefined} onDoubleClick={() => setShowPicker(v => !v)} style={{
+          <div className="cr-message-body" data-message-direction={isMine ? "outgoing" : "incoming"} data-unframed={unframed ? "true" : undefined} onDoubleClick={() => setShowPicker(v => !v)} style={{
             padding: unframed ? 0 : (hasMedia && !msg.text ? "4px" : "9px 14px"),
             borderRadius: isEmojiMsg ? 0 : (isMine ? "18px 18px 4px 18px" : "18px 18px 18px 4px"),
             background: unframed ? "none" : (isMine ? "linear-gradient(135deg,var(--accent),var(--accent-2))" : "var(--panel)"),
@@ -972,9 +1015,10 @@ function MessageBubble({ msg, isMine, showSender, myUid, collectionPath, msgFont
                     </span>
                   </button>
                 )}
-                {renderMessageText(msg.text)}
+                {selfNotes ? <span style={{ whiteSpace: 'pre-wrap' }}>{renderMessageText(msg.text)}</span> : renderMessageText(msg.text)}
               </>
             )}
+            {!unframed && ((showTimestamp && inlineTimestamp) || noteSaveState) && <span className="cr-message-timestamp" style={{ display: "flex", alignItems: "center", justifyContent: "flex-end", gap: 5, marginTop: 3, textAlign: "right", fontSize: 11, color: "var(--text-muted)", whiteSpace: "nowrap" }}>{showTimestamp && inlineTimestamp && formatTime(msg.createdAt)}<SelfNoteSaveStatus state={noteSaveState} /></span>}
           </div>
           {docOpen && sharedDoc && (
             <DocReaderModal doc={sharedDoc} myUid={myUid} onClose={() => setDocOpen(false)} />
@@ -1000,7 +1044,7 @@ function MessageBubble({ msg, isMine, showSender, myUid, collectionPath, msgFont
           )}
         </div>
       </div>
-      {showTimestamp && <span style={{ fontSize: 10, color: "var(--text-dim)", marginTop: 3, marginLeft: isMine ? 0 : 40 }}>{formatTime(msg.createdAt)}</span>}
+      {(!inlineTimestamp || unframed) && (showTimestamp || noteSaveState) && <span className="cr-message-timestamp-outside" style={{ display: "inline-flex", alignItems: "center", gap: 5, fontSize: 10, color: "var(--text-dim)", marginTop: 3, marginLeft: isMine ? 0 : 40 }}>{showTimestamp && formatTime(msg.createdAt)}<SelfNoteSaveStatus state={noteSaveState} /></span>}
     </div>
   );
 }
@@ -1478,73 +1522,79 @@ function DonateModal({ myProfile, onClose }) {
 const AI_CHAT_OWNER_EMAIL = "a22215987321@gmail.com";
 
 // Each view has its own picker/details; parent-owned drafts survive tab moves.
+function SelfNotesIdentity({ profile, mobile = false, inline = false }) {
+  return <CollapsibleThreadHeader inline={inline} conversationKey={`self-notes:${profile.uid}`} label={SELF_NOTES_LABEL}
+    avatar={<AvatarImg avatarImage={profile.avatarImage} avatar={profile.avatar} color={profile.color} size={mobile ? 38 : 34} />}>
+    <div style={{ minWidth: 0 }}>
+      <div style={{ fontWeight: 700, fontSize: mobile ? 16 : 14, lineHeight: 1.3 }}>{SELF_NOTES_LABEL}</div>
+      <div style={{ fontSize: 12, lineHeight: 1.4, color: 'var(--text-muted)' }}>只有你可以查看</div>
+    </div>
+  </CollapsibleThreadHeader>;
+}
+
 function PrivateChatThread({ uid, activeFriendId, activeFriendProfile, myProfile, myGroups,
   privateMessages, privateInput, setPrivateInput, privateUploading, sendPrivate, sendPrivateMedia, sendPrivateItem,
-  msgFontSize, isMobile, centered, visible, mobileShowInfo, onMobileShowInfo }) {
+  msgFontSize, isMobile, centered, visible, mobileShowInfo, onMobileShowInfo, lesson = false }) {
+  const selfNotes = !lesson && activeFriendId === uid;
   const [localShowInfo, setLocalShowInfo] = useState(false);
-  const showFriendInfo = isMobile ? mobileShowInfo : localShowInfo;
+  const showFriendInfo = !selfNotes && (isMobile ? mobileShowInfo : localShowInfo);
   const setShowFriendInfo = isMobile ? onMobileShowInfo : setLocalShowInfo;
   const [emojiPickerOpen, setEmojiPickerOpen] = useState(null);
   useEffect(() => { if (!visible) setEmojiPickerOpen(null); }, [visible]);
   const privateFileRef = useRef(null);
   const privateEmojiBtnRef = useRef(null);
   const chatId = [uid, activeFriendId].sort().join('_');
-  const friendHeaderIdentity = activeFriendProfile && (
-    <button className="cr-friend-identity" onClick={() => setShowFriendInfo(true)}
-      title="查看好友資訊" aria-label="查看好友資訊"
-      style={{ display: "flex", alignItems: "center", gap: isMobile ? 8 : 12, minWidth: 0,
-        background: "none", border: "none", padding: 0, cursor: "pointer", textAlign: "left", fontFamily: "inherit", color: "var(--text)" }}>
-      <div style={{ position: "relative", flexShrink: 0 }}>
+  const friendHeaderIdentity = activeFriendProfile && (selfNotes ? <SelfNotesIdentity profile={activeFriendProfile} mobile={isMobile} /> : (
+    <CollapsibleThreadHeader conversationKey={`private:${activeFriendId}`} label={activeFriendProfile.nickname}
+      onAvatarClick={() => setShowFriendInfo(true)} avatar={<div style={{ position: "relative", flexShrink: 0 }}>
         <AvatarImg avatarImage={activeFriendProfile.avatarImage} avatar={activeFriendProfile.avatar} color={activeFriendProfile.color} size={isMobile ? 38 : 34} />
         <span style={{ position: "absolute", bottom: 0, right: 0, width: 10, height: 10, borderRadius: "50%", background: getStatus(activeFriendProfile.status).color, border: "2px solid var(--panel-alt)" }} />
-      </div>
-      <div style={{ minWidth: 0 }}>
+      </div>}>
+      <button className="cr-friend-identity" onClick={() => setShowFriendInfo(true)} title="查看好友資訊" aria-label="查看好友資訊"
+        style={{ background: "none", border: "none", padding: 0, cursor: "pointer", textAlign: "left", fontFamily: "inherit", color: "var(--text)", minWidth: 0 }}>
         <div style={{ fontWeight: 700, fontSize: isMobile ? 16 : 14, lineHeight: 1.3, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{activeFriendProfile.nickname}</div>
         <div style={{ fontSize: isMobile ? 12 : 11, lineHeight: 1.4, color: "var(--text-muted)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
           {activeFriendProfile.statusText || activeFriendProfile.signature || ""}
         </div>
-      </div>
-    </button>
-  );
+      </button>
+      <Link href={`/profile/${activeFriendProfile.uid}`} style={{ color: "var(--text-faint)", fontSize: 12, textDecoration: "none" }}
+        onMouseEnter={e => e.currentTarget.style.color = "var(--text-muted)"}
+        onMouseLeave={e => e.currentTarget.style.color = "var(--text-faint)"}>ℹ️ 個人檔案</Link>
+    </CollapsibleThreadHeader>
+  ));
+  const composerActions = visible && <ChatComposerActions anchorRef={privateEmojiBtnRef} isMobile={isMobile} uploading={privateUploading} zIndex={lesson ? 2200 : undefined}
+    onOpen={() => setEmojiPickerOpen(null)} onUpload={() => privateFileRef.current?.click()} onEmoji={() => setEmojiPickerOpen('private')} />;
 
 
-  return <ChatThreadSurface centered={centered} mobile={isMobile} conversationKey={activeFriendId} details={showFriendInfo}>
+  return <ChatThreadSurface centered={centered} mobile={isMobile && !lesson} conversationKey={activeFriendId} details={showFriendInfo} appearance={lesson ? "lesson" : "coastal-teal"} selfNotes={selfNotes}>
       {activeFriendId && activeFriendProfile && showFriendInfo && (
-        <FriendInfoView friend={activeFriendProfile} myUid={uid} myBlocked={myProfile?.blocked} messages={privateMessages} myGroups={myGroups} onClose={() => setShowFriendInfo(false)} showProfileLink={isMobile} />
+        <FriendInfoView friend={activeFriendProfile} myUid={uid} myProfile={myProfile} myBlocked={myProfile?.blocked} messages={privateMessages} myGroups={myGroups} onClose={() => setShowFriendInfo(false)} showProfileLink={isMobile} />
       )}
       {activeFriendId && activeFriendProfile && !showFriendInfo && (
         <>
-          {!isMobile && <div className="cr-chat-header" style={{ height: 56, borderBottom: "1px solid var(--panel)", display: "flex", alignItems: "center", padding: "0 20px", gap: 12, flexShrink: 0 }}>
-            {friendHeaderIdentity}
-            <Link href={`/profile/${activeFriendProfile.uid}`} style={{ marginLeft: "auto", color: "var(--text-faint)", fontSize: 12, textDecoration: "none" }}
-              onMouseEnter={e => e.currentTarget.style.color = "var(--text-muted)"}
-              onMouseLeave={e => e.currentTarget.style.color = "var(--text-faint)"}>
-              ℹ️ 個人檔案
-            </Link>
-          </div>}
+          {!isMobile && !lesson && friendHeaderIdentity}
           <ChatMessageList conversationKey={`private:${activeFriendId}`} messages={privateMessages} currentUserId={uid} style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: "20px 24px", display: "flex", flexDirection: "column", gap: 2, backgroundImage: "var(--chat-world-no-image, radial-gradient(circle at 1px 1px, var(--panel) 1px, transparent 0))", backgroundSize: "28px 28px" }}>
-            <div style={{ textAlign: "center", marginBottom: 16 }}>
+            {!lesson && <div style={{ textAlign: "center", marginBottom: 16 }}>
               <div style={{ marginTop: 8, fontWeight: 700, fontSize: 15 }}>{activeFriendProfile.nickname}</div>
               {activeFriendProfile.bio && <div style={{ fontSize: 12, color: "var(--text-faint)", marginTop: 4, maxWidth: 260, margin: "4px auto 0" }}>{activeFriendProfile.bio}</div>}
-              <div style={{ fontSize: 12, color: "var(--text-dim)", marginTop: 6 }}>你們已經是好友了</div>
-            </div>
+              <div style={{ fontSize: 12, color: "var(--text-dim)", marginTop: 6 }}>{selfNotes ? '記下想法、待辦和要留給自己的文字' : '你們已經是好友了'}</div>
+            </div>}
             {privateMessages.map((msg, i) => {
               const isMine = msg.senderId === uid;
-              return <MessageBubble key={msg.id} msg={msg} isMine={isMine} showSender={!isMine && privateMessages[i-1]?.senderId !== msg.senderId} myUid={uid} collectionPath={["private_chats", chatId, "messages", msg.id]} msgFontSize={msgFontSize} prevCreatedAt={privateMessages[i-1]?.createdAt} />;
+              return <MessageBubble key={msg.id} msg={msg} isMine={isMine} showSender={!isMine && privateMessages[i-1]?.senderId !== msg.senderId} myUid={uid} collectionPath={["private_chats", chatId, "messages", msg.id]} msgFontSize={msgFontSize} prevCreatedAt={privateMessages[i-1]?.createdAt} inlineTimestamp={!lesson} selfNotes={selfNotes} />;
             })}
           </ChatMessageList>
           <div className="cr-input-bar" style={{ padding: "10px 14px 14px", borderTop: "var(--toolbar-inner-divider, 1px solid var(--panel))", flexShrink: 0, position: "relative", boxSizing: "border-box" }}>
-            <div style={{ display: "flex", gap: 8, alignItems: "center", height: "var(--inputbar-field-h, auto)" }}>
+            <div style={{ display: selfNotes ? "block" : "flex", gap: 8, alignItems: "center", height: selfNotes ? "auto" : "var(--inputbar-field-h, auto)" }}>
               <input ref={privateFileRef} type="file" accept={CHAT_FILE_ACCEPT} style={{ display: "none" }} onChange={e => { const f = e.target.files?.[0]; if (f) { const bad = rejectChatFile(f); if (bad) toast(bad); else sendPrivateMedia(f); e.target.value = ""; } }} />
-              {visible && <ChatComposerActions anchorRef={privateEmojiBtnRef} isMobile={isMobile} uploading={privateUploading}
-                onOpen={() => setEmojiPickerOpen(null)}
-                onUpload={() => privateFileRef.current?.click()}
-                onEmoji={() => setEmojiPickerOpen('private')} />}
-              <input type="text" value={privateInput} onChange={e => setPrivateInput(e.target.value)} onKeyDown={e => e.key === "Enter" && sendPrivate()} placeholder={`傳送訊息給 ${activeFriendProfile.nickname}...`}
+              {selfNotes ? <SelfNotesComposer value={privateInput} onChange={setPrivateInput} onSend={sendPrivate} actions={composerActions} /> : <>
+              {composerActions}
+              <input type="text" value={privateInput} onChange={e => setPrivateInput(e.target.value)} onKeyDown={e => { if (e.key === "Enter" && (!lesson || (!e.nativeEvent.isComposing && e.keyCode !== 229))) sendPrivate(); }} placeholder={`傳送訊息給 ${activeFriendProfile.nickname}...`}
                 style={{ flex: 1, minWidth: 0, height: "var(--inputbar-field-h, auto)", boxSizing: "border-box", background: "var(--inputfield-bg, var(--panel))", border: "1px solid var(--border)", borderRadius: "var(--search-radius, var(--radius-md))", padding: "9px 14px", color: "var(--text)", fontSize: 16, outline: "none" }} />
               <button className="sb" onClick={sendPrivate} disabled={!privateInput.trim()}
                 style={{ background: privateInput.trim() ? "var(--sendbtn-bg, var(--accent))" : "var(--panel)", border: "none", borderRadius: "var(--toolbar-btn-radius, var(--radius-md))", width: "var(--sendbtn-width, auto)", height: "var(--sendbtn-height, auto)", boxSizing: "border-box", padding: "9px 16px", color: privateInput.trim() ? "var(--accent-text)" : "var(--text-dim)", cursor: privateInput.trim() ? "pointer" : "default", fontSize: 14, fontWeight: 600, transition: "all 0.15s", flexShrink: 0, whiteSpace: "nowrap" }}>
                 傳送              </button>
+              </>}
             </div>
             {visible && emojiPickerOpen === 'private' && (
               <EmojiStickerPicker isMobile={isMobile} anchorRef={privateEmojiBtnRef} uid={uid}
@@ -1552,7 +1602,6 @@ function PrivateChatThread({ uid, activeFriendId, activeFriendProfile, myProfile
                 onInsertEmoji={ch => setPrivateInput(v => v + ch)}
                 onSendItem={item => sendPrivateItem(item)} />
             )}
-            <div style={{ textAlign: "right", fontSize: 11, color: "var(--border)", marginTop: 4 }}>私訊只有你們兩人看得到 · 雙方都可以撤回訊息</div>
           </div>
         </>
       )}
@@ -1561,6 +1610,11 @@ function PrivateChatThread({ uid, activeFriendId, activeFriendProfile, myProfile
 }
 
 export default function ChatApp({ user }) {
+  // Never carry a previous account's notes, drafts or listeners into a new one.
+  return <ChatSession key={user.uid} user={user} />;
+}
+
+function ChatSession({ user }) {
   const router = useRouter();
   const uid = user.uid;
   const aiChatAllowed = user.email === AI_CHAT_OWNER_EMAIL;
@@ -1573,8 +1627,11 @@ export default function ChatApp({ user }) {
   // 誰觸發播放決定（目前只有 ProfileView 的「音頻收藏」會呼叫），不是
   // 開關布林值而是「有沒有東西在播」，所以用 null 代表沒在播、關掉。
   const [audioQueue, setAudioQueue] = useState(null); // { tracks, startIndex } | null
+  const audioPlayerRef = useRef(null);
   const playAudioQueue = useCallback((tracks, startIndex = 0) => {
     setAudioQueue({ tracks, startIndex });
+    // Keep native play() inside the user's tap, including the first selection.
+    audioPlayerRef.current?.playQueue(tracks, startIndex);
   }, []);
 
   const [myProfile,      setMyProfile]      = useState(null);
@@ -1631,7 +1688,13 @@ export default function ChatApp({ user }) {
   const [showCompanionCreator, setShowCompanionCreator] = useState(false);
   // 專案檔案庫浮層。跟其他功能不一樣，它不是分頁（tab）而是蓋在畫面上的
   // 單一浮層，所以走 showX 這條路，不進 openTab。
-  const [showProjectFiles, setShowProjectFiles] = useState(false);
+  const [fileLibrary, setFileLibrary] = useState(null);
+  const showProjectFiles = fileLibrary === "projects";
+  const showFavorites = fileLibrary === "favorites";
+  const showFormatting = fileLibrary === "formatting";
+  const setShowProjectFiles = value => setFileLibrary(value ? "projects" : null);
+  const setShowFavorites = value => setFileLibrary(value ? "favorites" : null);
+  const setShowFormatting = value => setFileLibrary(value ? "formatting" : null);
   // 影片瀏覽入口：搜尋/瀏覽頻道（VideoHub）跟打開某個頻道的個人頁面（沿用
   // ProfileView，直接跳到它的「影片」分頁）共用這一個 view，videoHubUid 是
   // null 時顯示搜尋/熱門頻道清單，有值時顯示那個人的頻道頁。
@@ -1643,6 +1706,9 @@ export default function ChatApp({ user }) {
   // resetAllViews() 機制，不是另外開一個路由/頁面。Phase 1 只有辦公室視覺
   // 場景（見 components/office/OfficeMode.js），任務/對話/行事曆之後才接上。
   const [showOffice,         setShowOffice]         = useState(false);
+  const [showEnglishMode, setShowEnglishMode] = useState(false);
+  const [showWorkerMode, setShowWorkerMode] = useState(false);
+  const [englishPeerId, setEnglishPeerId] = useState(null);
 
   // ===== 雙方塊分頁系統（桌面版）——取代下面 topItems 對應的功能頁互斥
   // 切換。A/B 兩塊大方塊各自有自己的分頁清單跟目前作用中的分頁；同一個
@@ -1650,21 +1716,44 @@ export default function ChatApp({ user }) {
   // 監聽或播放進度的功能，兩邊各開一份代表監聽/播放也重複一份。手機版
   // 沿用「一次只看一個功能」的舊體驗，用 mobileActiveKey 這個獨立字串
   // 狀態，跟桌面版雙方塊完全脫鉤（見下面 moreMenuState/moreMenuSetters）。
-  // A 是左塊、B 是右塊（JSX 裡 A 先渲染，兩塊都 flex:1 並排）。左塊固定放
-  // 「對話」、右塊放側欄那些一般功能（預設開 Feed）——不是誰先被點開誰就佔
-  // 哪塊，是每個 key 都有自己固定要去的塊（見下面 openTab 的分配判斷），
-  // 拖曳可以事後手動搬到另一塊，但預設一律照這個規則分配，不看使用者上一步
-  // 點的是哪一塊。
-  //
-  // 對話放左邊是因為它是這個 app 的主線：右邊那條好友/群組清單欄（.cr-cal）
-  // 點下去就是開對話，落點放在緊鄰的左塊比隔著一整塊功能頁更好找。
+  // 預設左右雙格：對話 A、一般功能 B。四格先點目標格，再從側欄開功能；
+  // 單格全部合併到 A。版面遷移保留所有分頁，手機仍使用獨立的單頁導覽。
   const [blocks, setBlocks] = useState({
     A: { tabs: ["conversations"], active: "conversations" },
     B: { tabs: ["feed"], active: "feed" },
+    C: { tabs: [], active: null },
+    D: { tabs: [], active: null },
   });
+  const [workspaceLayout, setWorkspaceLayout] = useState("split");
+  const [keepWorkspaceTabs, setKeepWorkspaceTabs] = useState(true);
+  const [focusedBlock, setFocusedBlock] = useState("A");
+  useEffect(() => {
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(`cr-workspace-view:${uid}`) || "{}"); } catch {}
+    const layout = normalizeWorkspaceLayout(saved?.layout);
+    setWorkspaceLayout(layout);
+    setKeepWorkspaceTabs(saved?.keepTabs !== false);
+    setBlocks(previous => migrateWorkspaceBlocks(previous, layout, "A"));
+    setFocusedBlock("A");
+    setMaximizedBlock(null);
+  }, [uid]);
+  const changeWorkspaceLayout = layout => {
+    const next = normalizeWorkspaceLayout(layout);
+    setBlocks(previous => migrateWorkspaceBlocks(previous, next, focusedBlock));
+    setWorkspaceLayout(next);
+    setFocusedBlock(next === "single" ? "A" : next === "split" && focusedBlock === "C" ? "A" : next === "split" && focusedBlock === "D" ? "B" : focusedBlock);
+    setMaximizedBlock(null);
+    try { localStorage.setItem(`cr-workspace-view:${uid}`, JSON.stringify({ layout: next, keepTabs: keepWorkspaceTabs })); } catch {}
+  };
+  const changeKeepWorkspaceTabs = keep => {
+    setKeepWorkspaceTabs(Boolean(keep));
+    try { localStorage.setItem(`cr-workspace-view:${uid}`, JSON.stringify({ layout: workspaceLayout, keepTabs: Boolean(keep) })); } catch {}
+  };
+  const workspaceSettings = { keepWorkspaceTabs, onKeepWorkspaceTabsChange: changeKeepWorkspaceTabs, workspaceLayout, onWorkspaceLayoutChange: changeWorkspaceLayout };
+  const workspaceBlockIds = visibleWorkspaceBlocks(workspaceLayout);
   // 雙擊任何分頁會讓它所在的那塊從半版變滿版（另一塊暫時隱藏），
   // 再雙擊一次復原——所有功能都能這樣放大看，沒有白名單限制。
-  const [maximizedBlock, setMaximizedBlock] = useState(null); // null | "A" | "B"
+  const [maximizedBlock, setMaximizedBlock] = useState(null); // null | "A" | "B" | "C" | "D"
   const toggleMaximizeBlock = (block) => {
     setMaximizedBlock((prev) => (prev === block ? null : block));
   };
@@ -1705,7 +1794,7 @@ export default function ChatApp({ user }) {
   // 對不上）。
   const keyBlock = useMemo(() => {
     const m = {};
-    for (const b of ["A", "B"]) for (const k of blocks[b].tabs) m[k] = b;
+    for (const b of ["A", "B", "C", "D"]) for (const k of blocks[b].tabs) m[k] = b;
     return m;
   }, [blocks]);
   const isTabActive = (key) => {
@@ -1713,9 +1802,9 @@ export default function ChatApp({ user }) {
     return b != null && blocks[b].active === key;
   };
   const openTab = (key) => {
-    // 已經開著就切過去；沒開過的話固定分配：「對話」去左塊（A），側欄那些
-    // 功能一律去右塊（B）——不是看哪塊「目前作用中」。
-    const target = keyBlock[key] || (key === "conversations" || key.startsWith("private:") ? "A" : "B");
+    // 已開功能回到原格；新功能依版面配置或四格選中的目標格開啟。
+    const target = chooseWorkspaceBlock(blocks, key, workspaceLayout, focusedBlock);
+    setFocusedBlock(target);
     setMaximizedBlock(prev => prev ? target : null);
     setBlocks((prev) => {
       const blk = prev[target];
@@ -1734,6 +1823,7 @@ export default function ChatApp({ user }) {
     });
   };
   const activateTab = (block, key) => {
+    setFocusedBlock(block);
     setBlocks((prev) => ({ ...prev, [block]: { ...prev[block], active: key } }));
     if (key.startsWith("private:")) setActiveFriendId(key.slice(8));
   };
@@ -1786,7 +1876,7 @@ export default function ChatApp({ user }) {
     if (isMobile || !activeFriendId) return;
     const key = "private:" + activeFriendId;
     setBlocks(prev => {
-      const block = ["A", "B"].find(b => prev[b].tabs.includes(key)) || "A";
+      const block = ["A", "B", "C", "D"].find(b => prev[b].tabs.includes(key)) || "A";
       const current = prev[block];
       return { ...prev, [block]: { tabs: current.tabs.includes(key) ? current.tabs : [...current.tabs, key], active: key } };
     });
@@ -1797,6 +1887,12 @@ export default function ChatApp({ user }) {
     if (!isMobile) openTab("private:" + friendId);
   };
   const [calendarOpen,   setCalendarOpen]   = useState(false);
+  useEffect(() => {
+    if (!router.isReady || router.query.calendar !== '1') return;
+    if (window.innerWidth < MOBILE_BREAKPOINT) setCalendarOpen(true);
+    else openTab('calendar');
+    router.replace('/', undefined, { shallow: true });
+  }, [router.isReady, router.query.calendar]);
   const [mobileView,     setMobileView]     = useState(null); // 'more' | null (content-driven; 'list' 已改用下面的 sidebarOpen 抽屜)
   // 手機版「首頁」分頁底下的兩種子畫面：'list'＝群組＋好友清單（首頁預設）、
   // 'hall'＝點了清單裡「# 公共大廳」之後看到的對話畫面。只有手機會用到，
@@ -1811,10 +1907,10 @@ export default function ChatApp({ user }) {
   // 載入時會算出 missing（defaultOrder 裡還沒被放進 layout 或任何資料夾的 key）
   // 補在最後面，已經存過排序的使用者不會漏掉新功能，也不會被重設既有順序。
   const sidebarLayout = useSidebarLayout("cr-sidebar-v1", "cr-order-top-v3", [
-    "leaderboard", "calendar", "projectFiles", "videoHub", "audio",
-    "upgrade", "cinema", "imageEditor", "aiChat", "docConvert", "aiCompanion",
-    "englishPron", "ieltsBand4", "englishMcq", "vocab",
-    "spanish", "spanishCourse", "spanishPron", "spanishGrammar", "spanishVerbs", "spanishMcq",
+    "townGame", "stockTable", "leaderboard", "calendar", "projectFiles", "favorites", "formatting", "zettlr", "joplin", "workerMode", "videoHub", "audio",
+    "upgrade", "cinema", "imageEditor", "photoCraft", "aiChat", "guestMode", "docConvert", "aiCompanion",
+    "englishMode", "typeWords", "englishPron", "ieltsBand4", "englishMcq", "vocab",
+    "spanish", "spanishCourse", "spanishPron", "spanishGrammar", "spanishVerbs", "spanishVerbLibrary", "spanishB2Core", "spanishMcq",
     "customVocab", "dict", "githubTrending",
   ]);
 
@@ -1927,6 +2023,8 @@ export default function ChatApp({ user }) {
     setMobileHomeSubview('list');
     setMobileActiveKey(null);
     setShowOffice(false);
+    setShowEnglishMode(false);
+    setShowWorkerMode(false);
   }, []);
 
   // Cinema states
@@ -1941,6 +2039,16 @@ export default function ChatApp({ user }) {
   const [cinemaTitleInput, setCinemaTitleInput] = useState('');
   const [showCreateCinema, setShowCreateCinema] = useState(false);
   const [cinemaViewerCount, setCinemaViewerCount] = useState(0);
+  const [cinemaMediaError, setCinemaMediaError] = useState("");
+  const [cinemaMediaBusy, setCinemaMediaBusy] = useState(false);
+  const cinemaStreamRef = useRef(null);
+  const cinemaExtraUnsubsRef = useRef([]);
+  const cinemaHostOffersRef = useRef({});
+  const cinemaHostIceUnsubsRef = useRef({});
+  const cinemaCaptureBusyRef = useRef(false);
+  const cinemaCaptureVersionRef = useRef(0);
+  const cinemaRoomBusyRef = useRef(false);
+  const cinemaSessionRef = useRef(null);
 
   const loadedFriendIds = useRef(new Set());
   const longPressTimerRef = useRef(null);
@@ -1965,6 +2073,24 @@ export default function ChatApp({ user }) {
   const signalUnsubRef = useRef(null);
   const commentsUnsubRef = useRef(null);
   const viewersUnsubRef = useRef(null);
+  useEffect(() => () => {
+    cinemaCaptureVersionRef.current++;
+    stopMedia(cinemaStreamRef.current);
+    myPeerRef.current?.close();
+    Object.values(peerConnectionsRef.current).forEach(peer => peer.close());
+    [signalUnsubRef, commentsUnsubRef, viewersUnsubRef].forEach(ref => ref.current?.());
+    cinemaExtraUnsubsRef.current.forEach(unsubscribe => unsubscribe());
+    Object.values(cinemaHostIceUnsubsRef.current).forEach(unsubscribe => unsubscribe());
+    const session = cinemaSessionRef.current;
+    if (session) {
+      deleteDoc(doc(db, "cinemaRooms", session.id, "viewers", uid)).catch(() => {});
+      if (session.hosting) deleteDoc(doc(db, "cinemaRooms", session.id)).catch(() => {});
+    }
+  }, [uid]);
+  useEffect(() => {
+    if (localVideoRef.current) localVideoRef.current.srcObject = screenStream;
+    if (remoteVideoRef.current) remoteVideoRef.current.srcObject = remoteStream;
+  }, [screenStream, remoteStream, showEnglishMode, cinemaView]);
 
 
 
@@ -1977,7 +2103,7 @@ export default function ChatApp({ user }) {
 
   useEffect(() => {
     return onSnapshot(doc(db, 'users', uid), snap => {
-      if (snap.exists()) setMyProfile({ uid, ...snap.data() });
+      if (snap.exists()) setMyProfile({ ...snap.data(), uid });
     }, (e) => {
       console.error('[ChatRoom] profile snapshot failed', e);
       setMyProfileError('無法載入你的個人資料，請檢查網路連線');
@@ -1998,7 +2124,7 @@ export default function ChatApp({ user }) {
   const friendsKey = myProfile?.friends?.join(',') || '';
   useEffect(() => {
     if (!myProfile?.friends?.length) return;
-    const missing = myProfile.friends.filter(fid => !loadedFriendIds.current.has(fid));
+    const missing = myProfile.friends.filter(fid => fid !== uid && !loadedFriendIds.current.has(fid));
     if (!missing.length) return;
     missing.forEach(fid => loadedFriendIds.current.add(fid));
     Promise.all(missing.map(fid => getDoc(doc(db, 'users', fid)))).then(snaps => {
@@ -2014,7 +2140,7 @@ export default function ChatApp({ user }) {
   // 自動補齊/收掉對應的監聽。
   const privateUnreadUnsubsRef = useRef(new Map());
   useEffect(() => {
-    const friends = myProfile?.friends || [];
+    const friends = (myProfile?.friends || []).filter(fid => fid !== uid);
     const unsubs = privateUnreadUnsubsRef.current;
     for (const [fid, unsub] of unsubs) {
       if (!friends.includes(fid)) {
@@ -2048,7 +2174,7 @@ export default function ChatApp({ user }) {
   const subscribedPrivateKey = JSON.stringify(isMobile ? (activeFriendId ? [activeFriendId] : []) : openPrivateIds.sort());
   const visiblePrivateKey = JSON.stringify(isMobile
     ? (!mobileActiveKey && !mobileView && activeFriendId ? [activeFriendId] : [])
-    : ["A", "B"].filter(block => !effectiveMaximizedBlock || effectiveMaximizedBlock === block)
+    : workspaceBlockIds.filter(block => !effectiveMaximizedBlock || effectiveMaximizedBlock === block)
       .map(block => blocks[block].active).filter(key => key?.startsWith("private:")).map(key => key.slice(8)));
   useEffect(() => {
     for (const friendId of JSON.parse(visiblePrivateKey)) {
@@ -2116,17 +2242,25 @@ export default function ChatApp({ user }) {
     for (const friendId of ids) {
       if (listeners.has(friendId)) continue;
       let ready = false;
+      let active = true;
       const cid = [uid, friendId].sort().join('_');
       const q = query(collection(db, 'private_chats', cid, 'messages'), orderBy('createdAt'), limitToLast(50));
-      listeners.set(friendId, onSnapshot(q, snap => {
+      const receive = snap => {
+        if (!active) return;
         if (ready && snap.docChanges().some(change => change.type === "added" && change.doc.data().senderId !== uid)) playNotificationSound();
         ready = true;
-        setPrivateMessagesByFriend(prev => ({ ...prev, [friendId]: snap.docs.map(d => ({ id: d.id, ...d.data() })) }));
-      }, error => {
+        setPrivateMessagesByFriend(prev => ({ ...prev, [friendId]: snap.docs.map(d => ({ id: d.id, ...d.data(), _hasPendingWrites: d.metadata?.hasPendingWrites })) }));
+      };
+      const failed = error => {
+        if (!active) return;
         console.error('[ChatRoom] private messages listener failed', { code: error?.code });
         setPrivateMessagesByFriend(prev => ({ ...prev, [friendId]: [] }));
-        toast("無法載入好友訊息，請稍後重新開啟對話");
-      }));
+        toast(friendId === uid ? "無法載入自己的筆記，請檢查權限後重試" : "無法載入好友訊息，請稍後重新開啟對話");
+      };
+      const unsubscribe = friendId === uid
+        ? onSnapshot(q, { includeMetadataChanges: true }, receive, failed)
+        : onSnapshot(q, receive, failed);
+      listeners.set(friendId, () => { active = false; unsubscribe(); });
     }
   }, [subscribedPrivateKey, uid]);
   useEffect(() => {
@@ -2194,7 +2328,8 @@ export default function ChatApp({ user }) {
     else if (v === "more") setMobileView("more");
     else if (v === "editProfile") setShowProfile(true);
     else if (v === "imageEditor") { resetAllViews(); setMobileActiveKey("imageEditor"); }
-    if (v === "list" || v === "ai" || v === "video" || v === "more" || v === "editProfile" || v === "imageEditor") router.replace("/", undefined, { shallow: true });
+    else if (v === "english") { resetAllViews(); setShowEnglishMode(true); }
+    if (v === "list" || v === "ai" || v === "video" || v === "more" || v === "editProfile" || v === "imageEditor" || v === "english") router.replace("/", undefined, { shallow: true });
   }, [router.isReady, router.query.view, resetAllViews, router]);
 
   // 個人頁「傳訊息」按鈕送過來的 /?chat=<uid>，直接開對應的私訊視窗
@@ -2202,9 +2337,9 @@ export default function ChatApp({ user }) {
   useEffect(() => {
     if (!router.isReady) return;
     const target = router.query.chat;
-    if (typeof target === "string" && target && target !== uid) {
-      resetAllViews();
-      setActiveFriendId(target);
+    if (typeof target === "string" && target) {
+      if (target === uid) openFriendTab(uid);
+      else { resetAllViews(); setActiveFriendId(target); }
       router.replace("/", undefined, { shallow: true });
     }
   }, [router.isReady, router.query.chat]);
@@ -2236,25 +2371,6 @@ export default function ChatApp({ user }) {
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
   }, []);
-
-  // Escape to close calendar overlay
-  useEffect(() => {
-    const onKey = (e) => {
-      if (e.key === "Escape") setCalendarOpen(false);
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, []);
-
-  // Lock body scroll when calendar open on mobile
-  useEffect(() => {
-    if (isMobile && calendarOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "";
-    }
-    return () => { document.body.style.overflow = ""; };
-  }, [isMobile, calendarOpen]);
 
   useEffect(() => {
     let timer;
@@ -2457,8 +2573,12 @@ export default function ChatApp({ user }) {
   }, [uid]);
 
   const handleAcceptFriend = useCallback(async (fromUid) => {
-    await updateDoc(doc(db, 'users', uid),     { friends: arrayUnion(fromUid), pendingIn:  arrayRemove(fromUid) });
-    await updateDoc(doc(db, 'users', fromUid), { friends: arrayUnion(uid),     pendingOut: arrayRemove(uid) });
+    try {
+      await acceptFriendship(uid, fromUid);
+    } catch (error) {
+      console.error('[ChatRoom] accept friendship failed', { code: error?.code });
+      toast('未能接受好友邀請，請重試');
+    }
   }, [uid]);
 
   const handleDeclineFriend = useCallback(async (fromUid) => {
@@ -2485,45 +2605,85 @@ export default function ChatApp({ user }) {
   const ICE_SERVERS = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
 
   const startHostSignaling = (roomId, stream) => {
+    const captureVersion = cinemaCaptureVersionRef.current;
     const q = query(collection(db, 'cinemaRooms', roomId, 'signals'), where('type', '==', 'offer'));
     signalUnsubRef.current = onSnapshot(q, async snap => {
-      for (const change of snap.docChanges()) {
-        if (change.type !== 'added') continue;
-        const { viewerId, data } = change.doc.data();
-        if (peerConnectionsRef.current[viewerId]) continue;
-        const pc = new RTCPeerConnection(ICE_SERVERS);
+      // A viewer may have left and rejoined before the host started capture.
+      // Only answer that viewer's most recent offer, never a historical session.
+      const latestOffers = new Map();
+      for (const offerDoc of snap.docs) {
+        const offer = offerDoc.data();
+        const offeredAt = offer.createdAt?.toMillis?.() || offer.offeredAt || 0;
+        const previous = latestOffers.get(offer.viewerId);
+        if (!previous || offeredAt > previous.offeredAt || (offeredAt === previous.offeredAt && offerDoc.id > previous.doc.id)) {
+          latestOffers.set(offer.viewerId, { doc: offerDoc, offeredAt });
+        }
+      }
+      for (const { doc: offerDoc } of latestOffers.values()) {
+        if (captureVersion !== cinemaCaptureVersionRef.current) return;
+        const { viewerId, data, offerId: taggedOfferId } = offerDoc.data();
+        const offerId = offerDoc.id;
+        if (typeof viewerId !== "string" || viewerId === uid || cinemaHostOffersRef.current[viewerId] === offerId) continue;
+        peerConnectionsRef.current[viewerId]?.close();
+        cinemaHostIceUnsubsRef.current[viewerId]?.();
+        delete cinemaHostIceUnsubsRef.current[viewerId];
+        cinemaHostOffersRef.current[viewerId] = offerId;
+        let pc;
+        try {
+        pc = new RTCPeerConnection(ICE_SERVERS);
         peerConnectionsRef.current[viewerId] = pc;
         stream.getTracks().forEach(track => pc.addTrack(track, stream));
         pc.onicecandidate = async ({ candidate }) => {
-          if (candidate) await addDoc(collection(db, 'cinemaRooms', roomId, 'signals'), {
-            type: 'host-ice', viewerId, data: candidate.toJSON(), createdAt: serverTimestamp(),
-          });
+          if (candidate && captureVersion === cinemaCaptureVersionRef.current && peerConnectionsRef.current[viewerId] === pc) {
+            try { await addDoc(collection(db, 'cinemaRooms', roomId, 'signals'), {
+            type: 'host-ice', viewerId, offerId, data: candidate.toJSON(), createdAt: serverTimestamp(),
+            }); } catch { setCinemaMediaError("直播網路協商失敗，請重新開課。"); }
+          }
         };
         await pc.setRemoteDescription(new RTCSessionDescription(data));
         const answer = await pc.createAnswer();
         await pc.setLocalDescription(answer);
+        if (captureVersion !== cinemaCaptureVersionRef.current || peerConnectionsRef.current[viewerId] !== pc) { pc.close(); continue; }
         await addDoc(collection(db, 'cinemaRooms', roomId, 'signals'), {
-          type: 'answer', viewerId, data: { type: answer.type, sdp: answer.sdp }, createdAt: serverTimestamp(),
+          type: 'answer', viewerId, offerId, data: { type: answer.type, sdp: answer.sdp }, createdAt: serverTimestamp(),
         });
+        if (captureVersion !== cinemaCaptureVersionRef.current || peerConnectionsRef.current[viewerId] !== pc) { pc.close(); continue; }
         const iceQ = query(collection(db, 'cinemaRooms', roomId, 'signals'),
           where('type', '==', 'viewer-ice'), where('viewerId', '==', viewerId));
-        onSnapshot(iceQ, iceSnap => {
+        cinemaHostIceUnsubsRef.current[viewerId] = onSnapshot(iceQ, iceSnap => {
+          if (captureVersion !== cinemaCaptureVersionRef.current || peerConnectionsRef.current[viewerId] !== pc) return;
           iceSnap.docChanges().forEach(async ch => {
-            if (ch.type === 'added') { try { await pc.addIceCandidate(new RTCIceCandidate(ch.doc.data().data)); } catch {} }
+            const signal = ch.doc.data();
+            const matchesOffer = signal.offerId === offerId || (taggedOfferId == null && signal.offerId == null);
+            if (ch.type === 'added' && matchesOffer) { try { await pc.addIceCandidate(new RTCIceCandidate(signal.data)); } catch {} }
           });
-        });
+        }, () => setCinemaMediaError("無法接收課堂連線資料，請重新開課。"));
+        } catch {
+          pc?.close();
+          if (captureVersion === cinemaCaptureVersionRef.current && peerConnectionsRef.current[viewerId] === pc) {
+            delete peerConnectionsRef.current[viewerId];
+            delete cinemaHostOffersRef.current[viewerId];
+            setCinemaMediaError("無法建立觀眾連線，請重新開課。");
+          }
+        }
       }
-    });
+    }, () => setCinemaMediaError("無法接收課堂連線資料，請重新開課。"));
   };
 
-  const createCinemaRoom = async () => {
-    if (!cinemaTitleInput.trim() || !myProfile) return;
+  const createCinemaRoom = async (titleOverride, category = "cinema") => {
+    const title = typeof titleOverride === "string" ? titleOverride.trim().slice(0, 80) : cinemaTitleInput.trim();
+    if (!title || !myProfile || cinemaRoomBusyRef.current) return;
+    if (activeCinemaRoom) throw new Error("請先離開目前的直播");
+    cinemaRoomBusyRef.current = true;
+    setCinemaMediaError("");
+    try {
     const roomRef = await addDoc(collection(db, 'cinemaRooms'), {
       hostId: uid, hostNickname: myProfile.nickname, hostAvatar: myProfile.avatar,
       hostColor: myProfile.color, hostAvatarImage: myProfile.avatarImage || '',
-      title: cinemaTitleInput.trim(), isLive: true, createdAt: serverTimestamp(),
+      title, ...(category === "english" ? { category } : {}), isLive: true, createdAt: serverTimestamp(),
     });
-    const room = { id: roomRef.id, hostId: uid, title: cinemaTitleInput.trim(), hostNickname: myProfile.nickname, hostAvatar: myProfile.avatar, hostColor: myProfile.color, hostAvatarImage: myProfile.avatarImage || '' };
+    const room = { id: roomRef.id, hostId: uid, title, category, isLive: true, hostNickname: myProfile.nickname, hostAvatar: myProfile.avatar, hostColor: myProfile.color, hostAvatarImage: myProfile.avatarImage || '' };
+    cinemaSessionRef.current = { id: room.id, hosting: true };
     setIsHosting(true);
     setActiveCinemaRoom(room);
     setCinemaView('room');
@@ -2538,20 +2698,39 @@ export default function ChatApp({ user }) {
       collection(db, 'cinemaRooms', roomRef.id, 'viewers'),
       snap => setCinemaViewerCount(snap.size)
     );
+    } catch (error) {
+      setCinemaMediaError(mediaErrorMessage(error));
+      if (cinemaSessionRef.current) await leaveCinemaRoom(cinemaSessionRef.current.id, true);
+      if (category === "english") throw error;
+      toast("無法建立直播，請稍後再試");
+    } finally { cinemaRoomBusyRef.current = false; }
   };
 
-  const startHostStream = async () => {
-    if (!activeCinemaRoom) return;
-    let stream;
-    try { stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true }); }
-    catch { return; }
-    setScreenStream(stream);
-    setTimeout(() => { if (localVideoRef.current) localVideoRef.current.srcObject = stream; }, 100);
-    stream.getVideoTracks()[0].onended = () => leaveCinemaRoom(activeCinemaRoom.id, true);
-    startHostSignaling(activeCinemaRoom.id, stream);
+  const startHostStream = async (source = "screen") => {
+    if (!activeCinemaRoom || !isHosting || cinemaCaptureBusyRef.current || cinemaStreamRef.current) return;
+    cinemaCaptureBusyRef.current = true; setCinemaMediaBusy(true); setCinemaMediaError("");
+    const version = cinemaCaptureVersionRef.current;
+    try {
+      const stream = await captureLessonMedia(typeof source === "string" ? source : "screen");
+      if (version !== cinemaCaptureVersionRef.current) { stopMedia(stream); return; }
+      cinemaStreamRef.current = stream;
+      setScreenStream(stream);
+      const videoTrack = stream.getVideoTracks()[0];
+      if (videoTrack) videoTrack.onended = () => leaveCinemaRoom(activeCinemaRoom.id, true);
+      startHostSignaling(activeCinemaRoom.id, stream);
+    } catch (error) { setCinemaMediaError(mediaErrorMessage(error)); }
+    finally { cinemaCaptureBusyRef.current = false; setCinemaMediaBusy(false); }
   };
 
   const joinCinemaRoom = async (room) => {
+    if (cinemaRoomBusyRef.current) return;
+    if (activeCinemaRoom?.id === room.id) return;
+    if (activeCinemaRoom) throw new Error("請先離開目前的直播");
+    cinemaRoomBusyRef.current = true; setCinemaMediaError("");
+    const sessionVersion = cinemaCaptureVersionRef.current;
+    try {
+    setIsHosting(room.hostId === uid);
+    cinemaSessionRef.current = { id: room.id, hosting: room.hostId === uid };
     setActiveCinemaRoom(room);
     setCinemaView('room');
     commentsUnsubRef.current = onSnapshot(
@@ -2559,48 +2738,89 @@ export default function ChatApp({ user }) {
       snap => setCinemaComments(snap.docs.map(d => ({ id: d.id, ...d.data() })))
     );
     await setDoc(doc(db, 'cinemaRooms', room.id, 'viewers', uid), { nickname: myProfile?.nickname || '', joinedAt: serverTimestamp() });
+    if (sessionVersion !== cinemaCaptureVersionRef.current) return;
     viewersUnsubRef.current = onSnapshot(
       collection(db, 'cinemaRooms', room.id, 'viewers'),
       snap => setCinemaViewerCount(snap.size)
     );
     if (room.hostId === uid) return;
+    const offerRef = doc(collection(db, 'cinemaRooms', room.id, 'signals'));
+    const offerId = offerRef.id;
     const pc = new RTCPeerConnection(ICE_SERVERS);
     myPeerRef.current = pc;
+    const pendingHostIce = [];
+    let answering = false;
+    const isCurrentViewer = () => sessionVersion === cinemaCaptureVersionRef.current && myPeerRef.current === pc;
     pc.ontrack = (e) => {
-      setRemoteStream(e.streams[0]);
-      setTimeout(() => { if (remoteVideoRef.current) remoteVideoRef.current.srcObject = e.streams[0]; }, 100);
+      if (isCurrentViewer()) setRemoteStream(e.streams[0]);
     };
     pc.onicecandidate = async ({ candidate }) => {
-      if (candidate) await addDoc(collection(db, 'cinemaRooms', room.id, 'signals'), {
-        type: 'viewer-ice', viewerId: uid, data: candidate.toJSON(), createdAt: serverTimestamp(),
-      });
+      if (candidate && isCurrentViewer()) {
+        try { await addDoc(collection(db, 'cinemaRooms', room.id, 'signals'), {
+        type: 'viewer-ice', viewerId: uid, offerId, data: candidate.toJSON(), createdAt: serverTimestamp(),
+        }); } catch { setCinemaMediaError("直播網路協商失敗，請重新加入課堂。"); }
+      }
     };
     const offer = await pc.createOffer({ offerToReceiveVideo: true, offerToReceiveAudio: true });
+    if (!isCurrentViewer()) return;
     await pc.setLocalDescription(offer);
-    await addDoc(collection(db, 'cinemaRooms', room.id, 'signals'), {
-      type: 'offer', viewerId: uid, data: { type: offer.type, sdp: offer.sdp }, createdAt: serverTimestamp(),
+    if (!isCurrentViewer()) return;
+    await setDoc(offerRef, {
+      type: 'offer', viewerId: uid, offerId, offeredAt: Date.now(), data: { type: offer.type, sdp: offer.sdp }, createdAt: serverTimestamp(),
     });
+    if (!isCurrentViewer()) return;
     const answerQ = query(collection(db, 'cinemaRooms', room.id, 'signals'),
       where('type', '==', 'answer'), where('viewerId', '==', uid));
     const answerUnsub = onSnapshot(answerQ, async snap => {
-      if (snap.empty || pc.remoteDescription) return;
-      await pc.setRemoteDescription(new RTCSessionDescription(snap.docs[0].data().data));
-      answerUnsub();
-    });
+      if (answering || pc.remoteDescription || !isCurrentViewer()) return;
+      const answerDoc = snap.docs.find(answer => answer.data().offerId === offerId)
+        || (room.category !== "english" && snap.docs.find(answer => answer.data().offerId == null));
+      if (!answerDoc) return;
+      answering = true;
+      try {
+      await pc.setRemoteDescription(new RTCSessionDescription(answerDoc.data().data));
+      if (!isCurrentViewer()) return;
+      for (const candidate of pendingHostIce.splice(0)) { try { await pc.addIceCandidate(candidate); } catch {} }
+      // Keep the listener owned by this session; leave/unmount tears it down.
+      } catch { if (isCurrentViewer()) setCinemaMediaError("無法建立課堂連線，請重新加入。"); }
+      finally { answering = false; }
+    }, () => setCinemaMediaError("無法接收課堂連線資料，請重新加入。"));
+    cinemaExtraUnsubsRef.current.push(answerUnsub);
     const hostIceQ = query(collection(db, 'cinemaRooms', room.id, 'signals'),
       where('type', '==', 'host-ice'), where('viewerId', '==', uid));
-    onSnapshot(hostIceQ, snap => {
+    cinemaExtraUnsubsRef.current.push(onSnapshot(hostIceQ, snap => {
+      if (!isCurrentViewer()) return;
       snap.docChanges().forEach(async ch => {
-        if (ch.type === 'added') { try { await pc.addIceCandidate(new RTCIceCandidate(ch.doc.data().data)); } catch {} }
+        const signal = ch.doc.data();
+        const matchesOffer = signal.offerId === offerId || (room.category !== "english" && signal.offerId == null);
+        if (ch.type === 'added' && matchesOffer) {
+          const candidate = new RTCIceCandidate(signal.data);
+          if (!pc.remoteDescription) pendingHostIce.push(candidate);
+          else { try { await pc.addIceCandidate(candidate); } catch {} }
+        }
       });
-    });
+    }));
+    } catch (error) {
+      await leaveCinemaRoom(room.id, false);
+      setCinemaMediaError(mediaErrorMessage(error));
+      if (showEnglishMode) throw error;
+      toast("無法加入直播，請稍後再試");
+    } finally { cinemaRoomBusyRef.current = false; }
   };
 
   const leaveCinemaRoom = async (roomId, asHost = false) => {
     if (myPeerRef.current) { myPeerRef.current.close(); myPeerRef.current = null; }
     Object.values(peerConnectionsRef.current).forEach(pc => pc.close());
     peerConnectionsRef.current = {};
-    if (screenStream) { screenStream.getTracks().forEach(t => t.stop()); }
+    cinemaCaptureVersionRef.current++;
+    cinemaSessionRef.current = null;
+    stopMedia(cinemaStreamRef.current);
+    cinemaStreamRef.current = null;
+    cinemaExtraUnsubsRef.current.forEach(unsubscribe => unsubscribe());
+    cinemaExtraUnsubsRef.current = [];
+    Object.values(cinemaHostIceUnsubsRef.current).forEach(unsubscribe => unsubscribe());
+    cinemaHostIceUnsubsRef.current = {};
+    cinemaHostOffersRef.current = {};
     setScreenStream(null);
     setRemoteStream(null);
     const rid = roomId || activeCinemaRoom?.id;
@@ -2619,14 +2839,17 @@ export default function ChatApp({ user }) {
     setCinemaView('list');
   };
 
-  const sendCinemaComment = async () => {
-    if (!cinemaInput.trim() || !activeCinemaRoom || !myProfile) return;
-    const text = cinemaInput.trim();
-    setCinemaInput('');
+  const sendCinemaComment = async (textOverride) => {
+    const text = typeof textOverride === "string" ? textOverride.trim().slice(0, 2000) : cinemaInput.trim();
+    if (!text || !activeCinemaRoom || !myProfile) return false;
+    try {
     await addDoc(collection(db, 'cinemaRooms', activeCinemaRoom.id, 'comments'), {
       userId: uid, userNickname: myProfile.nickname, userAvatar: myProfile.avatar,
       userColor: myProfile.color, text, createdAt: serverTimestamp(),
     });
+    if (typeof textOverride !== "string") setCinemaInput('');
+    return true;
+    } catch { setCinemaMediaError("留言未能送出，請重試。"); return false; }
   };
 
   if (!myProfile) {
@@ -2639,8 +2862,10 @@ export default function ChatApp({ user }) {
     );
   }
 
-  const activeFriendProfile = activeFriendId ? friendProfiles[activeFriendId] : null;
+  const selfNotesContact = createSelfNotesContact(uid, myProfile);
+  const activeFriendProfile = activeFriendId === uid ? selfNotesContact : activeFriendId ? friendProfiles[activeFriendId] : null;
   const myFriends = (myProfile.friends || [])
+    .filter(fid => fid !== uid)
     .map(fid => friendProfiles[fid])
     .filter(f => f && (!searchQuery || f.nickname.toLowerCase().includes(searchQuery.toLowerCase())));
   const pendingInCount = (myProfile.pendingIn || []).length;
@@ -2649,15 +2874,28 @@ export default function ChatApp({ user }) {
   // Mobile nav: which top-level destination is currently "drilled into".
   // mobileActiveKey === "imageEditor" is split out of inMoreTool since it now
   // has its own tab bar entry — reaching it should highlight "圖片編輯", not "更多".
-  const inMoreTool = ["leaderboard", "cinema", "vocab", "spanish", "spanishCourse",
-    "customVocab", "dict", "spanishPron", "spanishGrammar", "spanishVerbs",
-    "englishPron", "ieltsBand4", "aiChat", "docConvert", "aiCompanion", "upgrade"].includes(mobileActiveKey);
+  const inMoreTool = ["stockTable", "photoCraft", "zettlr", "leaderboard", "cinema", "vocab", "spanish", "spanishCourse",
+    "customVocab", "dict", "spanishPron", "spanishGrammar", "spanishVerbs", "spanishVerbLibrary", "spanishB2Core",
+    "typeWords", "englishPron", "ieltsBand4", "aiChat", "guestMode", "docConvert", "aiCompanion", "upgrade", "audio"].includes(mobileActiveKey);
   const inTool = inMoreTool || mobileActiveKey === "imageEditor";
   const inThread = !!activeFriendId || !!activeGroupId;
   const mobileAiActive = isMobile && mobileView === null && !inThread && mobileActiveKey === "aiChat";
+  const mobileGuestActive = isMobile && mobileView === null && !inThread && mobileActiveKey === "guestMode";
+  const mobileTownActive = isMobile && mobileView === null && !inThread && mobileActiveKey === "townGame";
+  const mobileStockTableActive = isMobile && mobileView === null && !inThread && mobileActiveKey === "stockTable";
+  const mobilePhotoCraftActive = isMobile && mobileView === null && !inThread && mobileActiveKey === "photoCraft";
+  const mobileZettlrActive = isMobile && mobileView === null && !inThread && mobileActiveKey === "zettlr";
+  const mobileSpanishLibraryActive = isMobile && mobileView === null && !inThread && mobileActiveKey === "spanishVerbLibrary";
+  const mobileSpanishB2Active = isMobile && mobileView === null && !inThread && mobileActiveKey === "spanishB2Core";
+  const mobileTypeWordsActive = isMobile && mobileView === null && !inThread && mobileActiveKey === "typeWords";
   const mobileProfileActive = isMobile && mobileView === null && !inThread && mobileActiveKey === "feed" && !!viewProfileUid;
-  const mobileThreadGlass = isMobile && mobileView === null && !showFriendInfo && !showGroupInfo
-    && (inThread || (!mobileActiveKey && mobileHomeSubview === 'hall'));
+  const mobileFeedActive = isMobile && mobileView === null && !inThread && mobileActiveKey === "feed" && !viewProfileUid;
+  const mobileHomeListActive = isMobile && mobileView === null && !inThread && !mobileActiveKey && mobileHomeSubview === "list";
+  const mobileFriendInfoActive = isMobile && mobileView === null && !showEnglishMode && Boolean(activeFriendProfile) && activeFriendId !== uid && showFriendInfo;
+  const mobileConversationVisible = isMobile && mobileView === null && !showEnglishMode && !showFriendInfo && !showGroupInfo
+    && (activeFriendId ? Boolean(activeFriendProfile)
+      : activeGroupId ? Boolean(activeGroup)
+      : !mobileActiveKey && mobileHomeSubview === 'hall');
 
   // 手機版側邊抽屜：從內容區「中間」開始跟手拖曳，不是邊緣手勢。
   // 這裡刻意不做「只有貼著螢幕左邊才觸發」的邊緣手勢——iPhone Safari 把貼著螢幕
@@ -2793,20 +3031,26 @@ export default function ChatApp({ user }) {
   // 分頁列只需要圖示+標籤，跟 topItems 的完整 NavItem 是兩份平行資料——
   // 兩邊的圖示/文字要保持一致，改一邊記得改另一邊。
   const TAB_META = {
+    townGame: { icon: "🎮", label: "遊戲" },
+    stockTable: { icon: "📈", label: "麻雀股票" },
     ...Object.fromEntries(openPrivateIds.map(friendId => ["private:" + friendId,
-      { icon: "💬", label: friendProfiles[friendId]?.nickname || "好友對話" }])),
+      { icon: "💬", label: friendId === uid ? SELF_NOTES_LABEL : friendProfiles[friendId]?.nickname || "好友對話" }])),
     feed: { icon: "📰", label: "動態消息" },
     conversations: { icon: "💬", label: "對話" },
     leaderboard: { icon: "🏆", label: "排行榜" },
-    calendar: { icon: "📅", label: "行事曆" },
+    calendar: { icon: "📅", label: "排程" },
     videoHub: { icon: "▶", label: "影片" },
     audio: { icon: "🎵", label: "音頻" },
     upgrade: { icon: "👑", label: "升級會員" },
     cinema: { icon: "🎬", label: "電影院" },
+    photoCraft: { icon: "🎨", label: "PhotoCraft" },
     imageEditor: { icon: "🖼️", label: "圖片編輯" },
     aiChat: { icon: "🤖", label: "AI 助手" },
+    guestMode: { icon: "💬", label: "訪客模式" },
     docConvert: { icon: "🔄", label: "文檔轉換" },
     aiCompanion: { icon: "💞", label: "AI 夥伴" },
+    zettlr: { icon: "📝", label: "Zettlr" },
+    typeWords: { icon: "⌨️", label: "TypeWords" },
     englishPron: { icon: "🔤", label: "英語發音" },
     ieltsBand4: { icon: "🎯", label: "IELTS 4.0" },
     englishMcq: { icon: "📝", label: "英文選擇題" },
@@ -2816,21 +3060,18 @@ export default function ChatApp({ user }) {
     spanishPron: { icon: "🔤", label: "西語發音" },
     spanishGrammar: { icon: "📐", label: "西語文法" },
     spanishVerbs: { icon: "🧩", label: "西語動詞" },
+    spanishVerbLibrary: { icon: "📘", label: "西語動詞庫" },
+    spanishB2Core: { icon: "📗", label: "西班牙語 B2 等級核心動詞清單" },
     spanishMcq: { icon: "📝", label: "西語選擇題" },
     customVocab: { icon: "✏️", label: "自定詞彙" },
     dict: { icon: "📖", label: "字典" },
     githubTrending: { icon: "🔥", label: "GitHub 熱門" },
   };
 
-  // ChatMoreMenu.js 吃的是 state.showX / setters.setShowX 這種形狀的 20 個
-  // prop（不能改它的檔案），這裡組一個相容層餵給它，底層還是同一份
-  // mobileActiveKey——20 個 key 全部機械性比照，用迴圈產生避免手key漏改。
-  // 注意：這裡刻意沒有 "audio"。ChatMoreMenu.js 是寫死的項目清單（那個檔案
-  // 不能改），加進來只會產生一組沒人讀的 showAudio/setShowAudio。音頻功能
-  // 目前是桌面版限定，手機版要另外處理。
-  const MORE_MENU_KEYS = ["leaderboard", "cinema", "imageEditor", "aiChat", "docConvert", "aiCompanion", "upgrade",
-    "englishPron", "ieltsBand4", "englishMcq", "vocab", "spanish", "spanishCourse", "spanishPron", "spanishGrammar",
-    "spanishVerbs", "spanishMcq", "customVocab", "dict", "githubTrending"];
+  // 手機功能選單沿用既有內容登記表與 mobileActiveKey，不另建音頻播放狀態。
+  const MORE_MENU_KEYS = ["photoCraft", "zettlr", "townGame", "stockTable", "leaderboard", "cinema", "audio", "imageEditor", "aiChat", "guestMode", "docConvert", "aiCompanion", "upgrade",
+    "typeWords", "englishPron", "ieltsBand4", "englishMcq", "vocab", "spanish", "spanishCourse", "spanishPron", "spanishGrammar",
+    "spanishVerbs", "spanishVerbLibrary", "spanishB2Core", "spanishMcq", "customVocab", "dict", "githubTrending"];
   const moreMenuState = {};
   const moreMenuSetters = {};
   for (const k of MORE_MENU_KEYS) {
@@ -2843,6 +3084,16 @@ export default function ChatApp({ user }) {
   // 產生 state/setter，這裡手動補進去，讓 ChatMoreMenu 用同一套介面叫它。
   moreMenuState.showProjectFiles = showProjectFiles;
   moreMenuSetters.setShowProjectFiles = setShowProjectFiles;
+  moreMenuState.showFavorites = showFavorites;
+  moreMenuSetters.setShowFavorites = setShowFavorites;
+  moreMenuState.showFormatting = showFormatting;
+  moreMenuSetters.setShowFormatting = setShowFormatting;
+  moreMenuState.showEnglishMode = showEnglishMode;
+  moreMenuSetters.setShowEnglishMode = setShowEnglishMode;
+  moreMenuState.showWorkerMode = showWorkerMode;
+  moreMenuSetters.setShowWorkerMode = setShowWorkerMode;
+  moreMenuState.calendarOpen = calendarOpen;
+  moreMenuSetters.setCalendarOpen = setCalendarOpen;
 
   // 原本分在「更多功能／英語學習／西班牙語」三個資料夾裡的項目全部攤平出來，
   // 跟排行榜/行事曆/自定詞彙/字典一起放進同一份可拖曳排序清單（key → JSX），
@@ -2850,16 +3101,33 @@ export default function ChatApp({ user }) {
   // IIFE 裡）是因為資料夾內容現在是獨立的浮動面板，跟側欄本身的清單不是
   // 同一個圖層，兩邊都要能用同一份 topItems。
   const topItems = {
+    workerMode: (
+      <NavItem icon="✓" iconBg="#4361ee" label="工作者模式" sublabel="專案・任務・行事曆"
+        active={showWorkerMode} onClick={() => { resetAllViews(); setShowWorkerMode(true); }} />
+    ),
+    englishMode: (
+      <NavItem icon="E" iconBg="linear-gradient(135deg,#f3b7ce,#d86f9d)" label="英語模式" sublabel="一對一教學・老師直播"
+        active={showEnglishMode} onClick={() => { resetAllViews(); setShowEnglishMode(true); }} />
+    ),
+    stockTable: <StockTableNavItem compact active={isTabActive("stockTable")} onClick={() => openTab("stockTable")} />,
+    townGame: (
+      <NavItem icon="🎮" iconBg="linear-gradient(135deg,#6e8e77,#52695f)" label="遊戲" sublabel="遊戲中心"
+        active={isTabActive("townGame")} onClick={() => openTab("townGame")} />
+    ),
     projectFiles: (
       <NavItem icon="📁" iconBg="linear-gradient(135deg,#475569,#1e293b)" label="專案檔案" sublabel="文件閱讀・編輯"
         active={showProjectFiles} onClick={() => setShowProjectFiles(true)} />
     ),
+    favorites: <FavoritesNavItem active={showFavorites} onClick={() => setShowFavorites(true)} />,
+    formatting: <FormattingNavItem active={showFormatting} onClick={() => setShowFormatting(true)} />,
+    zettlr: <NoteProjectNavItem project="zettlr" compact active={isTabActive("zettlr")} onClick={() => openTab("zettlr")} />,
+    joplin: <NoteProjectNavItem project="joplin" compact />,
     leaderboard: (
       <NavItem icon="🏆" iconImg="/icons/leaderboard.png" iconBg="linear-gradient(135deg,#f59e0b,#fbbf24,#d97706)" label="排行榜" sublabel="積分排名"
         active={isTabActive("leaderboard")} onClick={() => openTab("leaderboard")} />
     ),
     calendar: (
-      <NavItem icon="📅" iconImg="/icons/calendar.png" iconBg="linear-gradient(135deg,#0891b2,#0e7490)" label="行事曆" sublabel="日曆備忘錄"
+      <NavItem icon="📅" iconImg="/icons/calendar.png" iconBg="linear-gradient(135deg,#0891b2,#0e7490)" label="行事曆" sublabel="排程・休假"
         active={isTabActive("calendar")} onClick={() => openTab("calendar")} />
     ),
     videoHub: (
@@ -2878,6 +3146,7 @@ export default function ChatApp({ user }) {
       <NavItem icon="🎬" iconImg="/icons/cinema.png" iconBg="linear-gradient(135deg,var(--accent-hover),#2563eb)" label="電影院" sublabel="同步觀看影片"
         active={isTabActive("cinema")} onClick={() => openTab("cinema")} />
     ),
+    photoCraft: <PhotoCraftNavItem compact active={isTabActive("photoCraft")} onClick={() => openTab("photoCraft")} />,
     imageEditor: (
       <NavItem icon="🖼️" iconImg="/icons/imageEditor.png" iconBg="linear-gradient(135deg,#0891b2,#0e7490)" label="圖片編輯" sublabel="裁剪・濾鏡・貼圖"
         active={isTabActive("imageEditor")} onClick={() => openTab("imageEditor")} />
@@ -2886,6 +3155,7 @@ export default function ChatApp({ user }) {
       <NavItem icon="🤖" iconImg="/icons/aiChat.png" iconBg="linear-gradient(135deg,#4f46e5,#7c3aed)" label="AI 助手" sublabel={aiChatAllowed ? "有問題都可以問我" : "🔒 已鎖定"}
         active={isTabActive("aiChat")} onClick={() => openTab("aiChat")} />
     ),
+    guestMode: <GuestModeNavItem active={isTabActive("guestMode")} onClick={() => openTab("guestMode")} />,
     docConvert: (
       <NavItem icon="🔄" iconImg="/icons/docConvert.png" iconBg="linear-gradient(135deg,#0d9488,#0891b2)" label="文檔轉換" sublabel="圖片・影音格式互轉"
         active={isTabActive("docConvert")} onClick={() => openTab("docConvert")} />
@@ -2893,6 +3163,10 @@ export default function ChatApp({ user }) {
     aiCompanion: (
       <NavItem icon="💞" iconImg="/icons/aiCompanion.png" iconBg="linear-gradient(135deg,#db2777,#9333ea)" label="AI 夥伴" sublabel={myProfile?.hasAiCompanion ? "語音陪伴" : "付費解鎖"}
         active={isTabActive("aiCompanion")} onClick={() => openTab("aiCompanion")} />
+    ),
+    typeWords: (
+      <NavItem compact icon="⌨️" iconBg="var(--accent-active)" label="TypeWords" sublabel="單字・文章打字練習"
+        active={isTabActive("typeWords")} onClick={() => openTab("typeWords")} />
     ),
     englishPron: (
       <NavItem compact icon="🔤" iconImg="/icons/englishPron.png" iconBg="linear-gradient(135deg,#1e3a5f,#3b82f6)" label="英語發音" sublabel="音標・母音・子音"
@@ -2930,6 +3204,12 @@ export default function ChatApp({ user }) {
       <NavItem compact icon="🧩" iconImg="/icons/spanishVerbs.png" iconBg="linear-gradient(135deg,#7c2d12,#dc2626)" label="西語動詞變位" sublabel="完整變位查詢"
         active={isTabActive("spanishVerbs")} onClick={() => openTab("spanishVerbs")} />
     ),
+    spanishVerbLibrary: (
+      <NavItem compact icon="📘" iconBg="linear-gradient(135deg,#8d7be9,#6550bf)" label="西語動詞庫" sublabel="全庫搜尋・完整變位" active={isTabActive("spanishVerbLibrary")} onClick={() => openTab("spanishVerbLibrary")} />
+    ),
+    spanishB2Core: (
+      <NavItem compact icon="📗" iconBg="linear-gradient(135deg,#6c85ca,#5365ae)" label="西班牙語 B2 等級核心動詞清單" sublabel="論證・立場・讓步" active={isTabActive("spanishB2Core")} onClick={() => openTab("spanishB2Core")} />
+    ),
     spanishMcq: (
       <NavItem compact icon="📝" iconImg="/icons/spanishMcq.png" iconBg="linear-gradient(135deg,#7c1d1d,#dc2626)" label="西語選擇題練習" sublabel="短文理解・動詞變位填空"
         active={isTabActive("spanishMcq")} onClick={() => openTab("spanishMcq")} />
@@ -2947,7 +3227,7 @@ export default function ChatApp({ user }) {
         active={isTabActive("githubTrending")} onClick={() => openTab("githubTrending")} />
     ),
   };
-  const sidebarItemPadding = { padding: "0 10px 6px" };
+  const sidebarItemPadding = { padding: "0 4px 6px 10px" };
 
   // ===== 右欄固定清單（.cr-cal，桌面版永久顯示，不是分頁）=====
   // 跟手機版那份（在下面 isMobile 分支裡，維持原樣沒動）是分開 authored
@@ -2967,6 +3247,17 @@ export default function ChatApp({ user }) {
           </div>
         </button>
       </div>
+      {(!searchQuery || SELF_NOTES_LABEL.toLowerCase().includes(searchQuery.toLowerCase())) && <div style={{ padding: "0 8px 6px" }}>
+        <button type="button" data-self-notes-entry aria-label={SELF_NOTES_LABEL}
+          onClick={() => openFriendTab(uid)} className={`fb ${activeFriendId === uid ? 'act' : ''}`}>
+          <AvatarImg avatarImage={selfNotesContact.avatarImage} avatar={selfNotesContact.avatar} color={selfNotesContact.color} size={44} />
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <div className="cr-fb-name" style={{ fontSize: 14 }}>{SELF_NOTES_LABEL}</div>
+            <div className="cr-fb-sub">留給自己的筆記</div>
+          </div>
+          <BookOpen size={17} aria-hidden="true" />
+        </button>
+      </div>}
       <div className="cr-nav-hdr">
         <span className="cr-nav-hdr-label">群組 {myGroups.length}</span>
         <button onClick={() => setShowCreateGroup(true)} title="建立群組" className="cr-nav-icon-btn">+</button>
@@ -3034,23 +3325,21 @@ export default function ChatApp({ user }) {
     </div>
   );
 
-  const friendHeaderIdentity = activeFriendProfile && (
-    <button className="cr-friend-identity" onClick={() => setShowFriendInfo(true)}
-      title="查看好友資訊" aria-label="查看好友資訊"
-      style={{ display: "flex", alignItems: "center", gap: isMobile ? 8 : 12, minWidth: 0,
-        background: "none", border: "none", padding: 0, cursor: "pointer", textAlign: "left", fontFamily: "inherit", color: "var(--text)" }}>
-      <div style={{ position: "relative", flexShrink: 0 }}>
+  const friendHeaderIdentity = activeFriendProfile && (activeFriendId === uid ? <SelfNotesIdentity profile={selfNotesContact} mobile={isMobile} inline /> : (
+    <CollapsibleThreadHeader inline conversationKey={`private:${activeFriendId}`} label={activeFriendProfile.nickname}
+      onAvatarClick={() => setShowFriendInfo(true)} avatar={<div style={{ position: "relative", flexShrink: 0 }}>
         <AvatarImg avatarImage={activeFriendProfile.avatarImage} avatar={activeFriendProfile.avatar} color={activeFriendProfile.color} size={isMobile ? 38 : 34} />
         <span style={{ position: "absolute", bottom: 0, right: 0, width: 10, height: 10, borderRadius: "50%", background: getStatus(activeFriendProfile.status).color, border: "2px solid var(--panel-alt)" }} />
-      </div>
-      <div style={{ minWidth: 0 }}>
+      </div>}>
+      <button className="cr-friend-identity" onClick={() => setShowFriendInfo(true)} title="查看好友資訊" aria-label="查看好友資訊"
+        style={{ background: "none", border: "none", padding: 0, cursor: "pointer", textAlign: "left", fontFamily: "inherit", color: "var(--text)", minWidth: 0 }}>
         <div style={{ fontWeight: 700, fontSize: isMobile ? 16 : 14, lineHeight: 1.3, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{activeFriendProfile.nickname}</div>
         <div style={{ fontSize: isMobile ? 12 : 11, lineHeight: 1.4, color: "var(--text-muted)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
           {activeFriendProfile.statusText || activeFriendProfile.signature || ""}
         </div>
-      </div>
-    </button>
-  );
+      </button>
+    </CollapsibleThreadHeader>
+  ));
 
   // Reuse the same controls in the mobile topbar or desktop thread header,
   // never both: one file input/ref and the existing avatar/info actions.
@@ -3058,9 +3347,9 @@ export default function ChatApp({ user }) {
     <>
       <input ref={groupAvatarFileRef} type="file" accept="image/*" style={{ display: "none" }}
         onChange={e => { const f = e.target.files?.[0]; if (f) changeGroupAvatar(f); e.target.value = ""; }} />
-      <button className="cr-group-avatar" onClick={() => groupAvatarFileRef.current?.click()} disabled={groupAvatarUploading}
-        title="更換群組頭像" aria-label="更換群組頭像"
-        style={{
+      <CollapsibleThreadHeader inline={isMobile} conversationKey={`group:${activeGroupId}`} label={activeGroup.name} expandedAvatarLabel="更換群組頭像"
+        onAvatarClick={() => { if (!groupAvatarUploading) groupAvatarFileRef.current?.click(); }}
+        avatar={<span className="cr-group-avatar" style={{
           width: isMobile ? 38 : 34, height: isMobile ? 38 : 34, borderRadius: "50%", flexShrink: 0, padding: 0,
           border: "none", cursor: groupAvatarUploading ? "default" : "pointer",
           background: "linear-gradient(135deg,var(--text-dim),var(--border))",
@@ -3070,41 +3359,38 @@ export default function ChatApp({ user }) {
         {isGroupAvatarImage(activeGroup.avatar)
           ? <img src={activeGroup.avatar} alt={activeGroup.name} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
           : (activeGroup.avatar || (activeGroup.name ? activeGroup.name.slice(0, 1).toUpperCase() : "👥"))}
-      </button>
+      </span>}>
       <button className="cr-group-details" onClick={() => setShowGroupInfo(true)} title="查看群組資訊" aria-label="查看群組資訊"
         style={{ background: "none", border: "none", padding: 0, cursor: "pointer", textAlign: "left", minWidth: 0, fontFamily: "inherit" }}>
         <div style={{ fontWeight: 700, fontSize: isMobile ? 16 : 14, lineHeight: 1.3, color: "var(--text)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{activeGroup.name}</div>
         <div style={{ fontSize: isMobile ? 12 : 11, lineHeight: 1.4, color: "var(--text-faint)", whiteSpace: "nowrap" }}>{(activeGroup.members || []).length} 位成員</div>
       </button>
+      </CollapsibleThreadHeader>
     </>
   );
 
   // 好友/群組對話串——桌面版「對話」分頁跟手機版共用同一套（手機版原本
   // 就沒有 isMobile 分支，這段邏輯本來就是共用的，只是現在從 .cr-main
   // 搬出來獨立成一個變數）。
-  const renderPrivateThread = (friendId, mobile = false) => (
-    <PrivateChatThread key={friendId} uid={uid} activeFriendId={friendId} activeFriendProfile={friendProfiles[friendId]}
+  const renderPrivateThread = (friendId, mobile = false, lesson = false) => (!showEnglishMode || lesson) && (
+    <PrivateChatThread key={friendId} uid={uid} activeFriendId={friendId} activeFriendProfile={friendId === uid ? selfNotesContact : friendProfiles[friendId]}
       myProfile={myProfile} myGroups={myGroups} privateMessages={privateMessagesByFriend[friendId] || []}
       privateInput={privateDrafts[friendId] || ""} setPrivateInput={value => setPrivateDraft(friendId, value)}
       privateUploading={Boolean(privateUploads[friendId])} sendPrivate={() => sendPrivate(friendId)}
       sendPrivateMedia={file => sendPrivateMedia(file, friendId)} sendPrivateItem={item => sendPrivateItem(item, friendId)}
-      msgFontSize={msgFontSize} isMobile={mobile} centered={!mobile && Boolean(effectiveMaximizedBlock)}
-      visible={mobile || (blocks[keyBlock['private:' + friendId]]?.active === 'private:' + friendId && (!effectiveMaximizedBlock || keyBlock['private:' + friendId] === effectiveMaximizedBlock))}
+      msgFontSize={msgFontSize} isMobile={mobile} lesson={lesson} centered={!lesson && !mobile && (workspaceLayout === "single" || Boolean(effectiveMaximizedBlock))}
+      visible={lesson || mobile || (blocks[keyBlock['private:' + friendId]]?.active === 'private:' + friendId && (!effectiveMaximizedBlock || keyBlock['private:' + friendId] === effectiveMaximizedBlock))}
       mobileShowInfo={showFriendInfo} onMobileShowInfo={setShowFriendInfo} />
   );
   const conversationsThreadPane = isMobile && activeFriendId ? renderPrivateThread(activeFriendId, true) : (
-    <ChatThreadSurface centered={!isMobile && Boolean(effectiveMaximizedBlock)} mobile={isMobile}
+    <ChatThreadSurface centered={!isMobile && (workspaceLayout === "single" || Boolean(effectiveMaximizedBlock))} mobile={isMobile}
       conversationKey={activeGroupId || 'hall'} details={showGroupInfo}>
       {activeGroupId && activeGroup && showGroupInfo && (
         <GroupInfoView group={activeGroup} messages={groupMessages} myUid={uid} onClose={() => setShowGroupInfo(false)} onOpenProfile={(m) => { setShowGroupInfo(false); setViewProfileUid(m); }} />
       )}
       {activeGroupId && activeGroup && !showGroupInfo && (
         <>
-          {!isMobile && (
-            <div className="cr-chat-header" style={{ height: 56, borderBottom: "1px solid var(--panel)", display: "flex", alignItems: "center", padding: "0 20px", gap: 12, flexShrink: 0 }}>
-              {groupHeaderIdentity}
-            </div>
-          )}
+          {!isMobile && groupHeaderIdentity}
           <ChatMessageList conversationKey={`group:${activeGroupId}`} messages={groupMessages} currentUserId={uid} style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: "20px 24px", display: "flex", flexDirection: "column", gap: 2, background: "transparent" }}>
             {groupMessages.length === 0 && (
               <div style={{ textAlign: "center", padding: "40px 0", color: "var(--text-dim)" }}>
@@ -3146,15 +3432,14 @@ export default function ChatApp({ user }) {
           都沒選，這裡負責顯示對應的聊天內容。 */}
       {(!isMobile || !activeFriendId) && !activeGroupId && (
         <>
-          {!isMobile && <div className="cr-chat-header" style={{ height: 56, borderBottom: "1px solid var(--panel)", display: "flex", alignItems: "center", padding: "0 20px", gap: 12, flexShrink: 0 }}>
-            <span style={{ fontSize: 20 }}>💬</span>
+          {!isMobile && <CollapsibleThreadHeader conversationKey="hall" label="公共大廳" avatar={<span style={{ fontSize: 20 }}>💬</span>}>
             <div>
               <div style={{ fontWeight: 700, fontSize: 14, color: "var(--text)" }}># 公共大廳</div>
               <div style={{ fontSize: 11, color: "var(--text-faint)" }}>大家都可以看到這裡的訊息</div>
             </div>
-          </div>}
+          </CollapsibleThreadHeader>}
           <ChatMessageList conversationKey="hall" messages={hallMessages} currentUserId={uid} style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: "20px 24px", display: "flex", flexDirection: "column", gap: 2, background: "transparent" }}>
-            <div style={{ textAlign: "center", color: "var(--text-dim)", fontSize: 12, padding: "8px 0 16px" }}>
+            <div className="cr-chat-date" style={{ textAlign: "center", color: "var(--text-dim)", fontSize: 12, padding: "8px 0 16px" }}>
               今天 · {new Date().toLocaleDateString("zh-TW", { month: "long", day: "numeric" })}
             </div>
             {hallMessages.length === 0 && (
@@ -3203,13 +3488,29 @@ export default function ChatApp({ user }) {
   // isMobile 分支），只有「對話」是例外——手機版的清單/對話串不是從這裡
   // 讀，是它自己原本就有、沒動過的那份 JSX。 */
   const CONTENT_REGISTRY = {
+    guestMode: <GuestChatRoom user={user} embedded memberProfile={myProfile}
+      active={!showOffice && !showEnglishMode && (isMobile ? mobileView === null && mobileActiveKey === "guestMode" && !activeFriendId && !activeGroupId
+        : isTabActive("guestMode") && (!effectiveMaximizedBlock || effectiveMaximizedBlock === keyBlock.guestMode))}
+      onClose={() => { if (isMobile) resetAllViews(); else if (keyBlock.guestMode) closeTab(keyBlock.guestMode, "guestMode"); }} />,
+    stockTable: <StockTableRoom
+      active={!showOffice && !showEnglishMode && !showWorkerMode && (isMobile
+        ? mobileStockTableActive
+        : isTabActive("stockTable") && (!effectiveMaximizedBlock || effectiveMaximizedBlock === keyBlock.stockTable))}
+      onClose={() => {
+        if (isMobile) { resetAllViews(); setMobileView("more"); }
+        else if (keyBlock.stockTable) closeTab(keyBlock.stockTable, "stockTable");
+      }} />,
+    townGame: <TownGame user={user} profile={myProfile}
+      active={!showOffice && !showEnglishMode && (isMobile ? mobileActiveKey === "townGame" && !activeFriendId && !activeGroupId
+        : isTabActive("townGame") && (!effectiveMaximizedBlock || effectiveMaximizedBlock === keyBlock.townGame))}
+      onClose={() => { if (isMobile) resetAllViews(); else if (keyBlock.townGame) closeTab(keyBlock.townGame, "townGame"); }} />,
     ...Object.fromEntries(openPrivateIds.map(friendId => ["private:" + friendId, renderPrivateThread(friendId)])),
     feed: (
-      <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column", overflowY: viewProfileUid ? "hidden" : "auto" }}>
+      <div style={{ flex: 1, minWidth: 0, minHeight: 0, display: "flex", flexDirection: "column", overflowY: viewProfileUid ? "hidden" : "auto" }}>
         {viewProfileUid ? (
           <ProfileView uid={viewProfileUid} embedded onClose={() => setViewProfileUid(null)} onOpenProfile={setViewProfileUid} onPlayAudioQueue={playAudioQueue} />
         ) : (
-          <FeedApp user={user} embedded onOpenProfile={setViewProfileUid} />
+          <FeedApp user={user} embedded onOpenProfile={setViewProfileUid} onOpenSidebar={isMobile ? () => settleDrawer(true) : undefined} />
         )}
       </div>
     ),
@@ -3288,7 +3589,7 @@ export default function ChatApp({ user }) {
         </div>
       </>
     ),
-    cinema: (
+    cinema: !showEnglishMode && (
       <>
         {cinemaView === 'list' && (
           <>
@@ -3351,7 +3652,10 @@ export default function ChatApp({ user }) {
             </div>
             <div style={{ flex: 1, background: "#000", display: "flex", alignItems: "center", justifyContent: "center", minHeight: 0 }}>
               {isHosting && !screenStream ? (
-                <button onClick={startHostStream} style={{ background: "linear-gradient(135deg,#2563eb,var(--accent-active))", border: "none", borderRadius: 14, padding: "16px 32px", color: "#fff", fontSize: 16, fontWeight: 700, cursor: "pointer" }}>開始畫面分享</button>
+                <div style={{ display: "flex", gap: 12, flexWrap: "wrap", justifyContent: "center" }}>
+                  <button disabled={cinemaMediaBusy} onClick={() => startHostStream("camera")} style={{ background: "#2563eb", border: "none", borderRadius: 14, padding: "12px 20px", color: "#fff", fontSize: 15, cursor: "pointer" }}>攝影機與麥克風</button>
+                  <button disabled={cinemaMediaBusy} onClick={() => startHostStream("screen")} style={{ background: "#2563eb", border: "none", borderRadius: 14, padding: "12px 20px", color: "#fff", fontSize: 15, cursor: "pointer" }}>開始畫面分享</button>
+                </div>
               ) : isHosting ? (
                 <video ref={localVideoRef} autoPlay muted playsInline style={{ maxWidth: "100%", maxHeight: "100%", objectFit: "contain" }} />
               ) : remoteStream ? (
@@ -3363,6 +3667,7 @@ export default function ChatApp({ user }) {
                 </div>
               )}
             </div>
+            {cinemaMediaError && <div role="alert" style={{ padding: "8px 16px", color: "#e495a8", fontSize: 13 }}>{cinemaMediaError}</div>}
             <div style={{ height: 220, background: "var(--bg)", borderTop: "1px solid var(--panel)", display: "flex", flexDirection: "column", flexShrink: 0 }}>
               <div style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: "10px 16px", display: "flex", flexDirection: "column", gap: 6 }}>
                 {cinemaComments.length === 0 && (
@@ -3414,7 +3719,21 @@ export default function ChatApp({ user }) {
     spanishPron: <div style={{ flex: 1, minHeight: 0, overflow: "hidden" }}><SpanishPronunciation onNav={() => closeTab(keyBlock.spanishPron, "spanishPron")} /></div>,
     spanishGrammar: <div style={{ flex: 1, minHeight: 0, overflow: "hidden" }}><SpanishGrammar onNav={() => closeTab(keyBlock.spanishGrammar, "spanishGrammar")} /></div>,
     spanishVerbs: <div style={{ flex: 1, minHeight: 0, overflowY: "auto" }}><SpanishVerbConjugator onNav={() => closeTab(keyBlock.spanishVerbs, "spanishVerbs")} /></div>,
+    spanishVerbLibrary: <SpanishVerbLibrary user={user} db={db} onBack={() => isMobile ? setMobileView('more') : closeTab(keyBlock.spanishVerbLibrary, "spanishVerbLibrary")} />,
+    spanishB2Core: <SpanishB2CoreVerbs onBack={() => isMobile ? setMobileView('more') : closeTab(keyBlock.spanishB2Core, "spanishB2Core")} />,
     spanishMcq: <div style={{ flex: 1, minHeight: 0, overflow: "hidden" }}><SpanishMcqPractice onNav={() => closeTab(keyBlock.spanishMcq, "spanishMcq")} /></div>,
+    zettlr: <ZettlrRoom key={uid} ownerId={uid}
+      onClose={isMobile ? () => { resetAllViews(); setMobileView("more"); } : undefined} />,
+    photoCraft: <PhotoCraftRoom
+      active={!showOffice && !showEnglishMode && !showWorkerMode && (isMobile
+        ? mobilePhotoCraftActive
+        : isTabActive("photoCraft") && (!effectiveMaximizedBlock || effectiveMaximizedBlock === keyBlock.photoCraft))}
+      onClose={isMobile ? () => { resetAllViews(); setMobileView("more"); } : undefined} />,
+    typeWords: <TypeWordsRoom
+      active={!showOffice && !showEnglishMode && !showWorkerMode && (isMobile
+        ? mobileView === null && mobileActiveKey === "typeWords" && !activeFriendId && !activeGroupId
+        : isTabActive("typeWords") && (!effectiveMaximizedBlock || effectiveMaximizedBlock === keyBlock.typeWords))}
+      onClose={isMobile ? () => { resetAllViews(); setMobileView("more"); } : undefined} />,
     englishPron: <div style={{ flex: 1, minHeight: 0, overflow: "hidden" }}><EnglishPronunciation user={user} db={db} onNav={() => closeTab(keyBlock.englishPron, "englishPron")} /></div>,
     customVocab: <CustomVocabRoom user={myProfile || user} db={db} />,
     dict: <DictionaryRoom />,
@@ -3733,25 +4052,8 @@ export default function ChatApp({ user }) {
             display: flex; align-items: center; justify-content: center;
           }
 
-          /* Calendar: full-screen overlay */
-          .cr-cal {
-            position: fixed !important;
-            inset: 0 !important;
-            width: 100% !important;
-            height: 100dvh !important;
-            z-index: 350 !important;
-            transform: translateX(100%);
-            transition: transform 0.28s ease;
-            overflow: hidden !important;
-            display: flex;
-            flex-direction: column;
-          }
-          .cr-cal-open { transform: translateX(0) !important; }
-
-          /* Input areas: 手機版下面一定貼著 ChatMobileTabBar（一直都顯示，不會
-             被輸入列取代），tabbar 自己已經有 env(safe-area-inset-bottom) 的
-             留白了——這裡如果再疊加一次會讓輸入列跟 tabbar 之間空出一大截，
-             所以這裡只留一般的 10px，不用再另外扣安全區。 */
+          /* 一般手機輸入列保留 10px；聊天滿版時的底部安全區由
+             ChatThreadSurface 處理，底部導覽只在其他功能頁顯示。 */
           .cr-input-bar {
             padding-bottom: 10px !important;
           }
@@ -3762,9 +4064,9 @@ export default function ChatApp({ user }) {
           /* Calendar inner: full width on mobile overlay */
           .cal-inner {
             width: 100% !important;
-            height: 100% !important;
+            height: auto !important;
             border-left: none !important;
-            flex: 1 !important;
+            flex: 0 0 auto !important;
           }
 
           /* Comfortable ~44px touch target for icon-only close buttons */
@@ -3803,7 +4105,8 @@ export default function ChatApp({ user }) {
       {showCreateGroup && <CreateGroupModal friends={myFriends} onClose={() => setShowCreateGroup(false)} onCreate={handleCreateGroup} />}
       {showDonateModal && <DonateModal myProfile={myProfile} onClose={() => setShowDonateModal(false)} />}
       {showCompanionCreator && <AiCompanionCreator myProfile={myProfile} onClose={() => setShowCompanionCreator(false)} />}
-      {showProjectFiles && <ProjectFilesPanel user={user} onClose={() => setShowProjectFiles(false)} />}
+      {fileLibrary === "formatting" ? <FormattingLibrary key={user.uid} user={user} onClose={() => setFileLibrary(null)} />
+        : fileLibrary && <ProjectFilesPanel key={fileLibrary} user={user} library={fileLibrary} onClose={() => setFileLibrary(null)} />}
 
       {/* Right-click context menu */}
       {contextMenu && (
@@ -3859,6 +4162,8 @@ export default function ChatApp({ user }) {
       )}
 
       <div className={`cr-shell${mobileAiActive && aiChatAllowed ? " cr-ai-glass-active" : ""}`} ref={shellElRef}
+        data-mobile-conversation={mobileConversationVisible ? "true" : undefined}
+        data-mobile-typewords={mobileTypeWordsActive ? "true" : undefined}
         onPointerDown={handleShellPointerDown} onPointerMove={handleShellPointerMove}
         onPointerUp={handleShellPointerEnd} onPointerCancel={handleShellPointerCancel}
         style={{
@@ -3895,7 +4200,7 @@ export default function ChatApp({ user }) {
         {/* One mobile identity row with calendar/settings only on the right.
             Logout remains available inside the shared settings menu. */}
         {/* AI and profile views provide their own controls; avoid a duplicate global bar. */}
-        {!mobileAiActive && !mobileProfileActive && <header className="cr-mobile-topbar">
+        {!mobileAiActive && !mobileGuestActive && !mobileProfileActive && !mobileTownActive && !mobileTypeWordsActive && !mobileFeedActive && !mobileHomeListActive && !mobileFriendInfoActive && !mobileZettlrActive && !mobilePhotoCraftActive && !mobileStockTableActive && !mobileSpanishLibraryActive && !mobileSpanishB2Active && <header className="cr-mobile-topbar">
           {mobileView === null ? (
             <button onClick={() => {
               if (inTool) { setMobileView('more'); }
@@ -3912,12 +4217,16 @@ export default function ChatApp({ user }) {
             <div className="cr-mobile-group-identity">{groupHeaderIdentity}</div>
           ) : isMobile && mobileView === null && activeFriendProfile && !showFriendInfo ? (
             friendHeaderIdentity
+          ) : isMobile && mobileView === null && mobileHomeSubview === 'hall' ? (
+            <CollapsibleThreadHeader inline conversationKey="hall" label="公共大廳" avatar={<span style={{ fontSize: 20 }}>💬</span>}>
+              <span style={{ fontSize: 17, fontWeight: 700, whiteSpace: "nowrap" }}>公共大廳</span>
+            </CollapsibleThreadHeader>
           ) : (
             <div style={{ flex: 1, minWidth: 0, fontWeight: 700, fontSize: 17, color: "var(--text)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
               {mobileView === 'more' ? "更多" : activeGroup ? activeGroup.name : activeFriendProfile ? activeFriendProfile.nickname : mobileActiveKey === 'feed' && !viewProfileUid ? "動態消息" : mobileHomeSubview === 'hall' ? "公共大廳" : "Evonchat"}
             </div>
           )}
-          <div style={{ display: "flex", alignItems: "center", gap: 4, flexShrink: 0 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 4, flexShrink: 0, marginLeft: "auto" }}>
             <button onClick={() => setCalendarOpen(true)} aria-label="開啟日曆"
               style={{ background: "none", border: "none", color: "var(--text)", cursor: "pointer", padding: 6, lineHeight: 1, display: "flex" }}>
               <CalendarDays size={21} />
@@ -3926,7 +4235,7 @@ export default function ChatApp({ user }) {
                 !isMobile 分支（見下方 <ThemeToggle mode="inline">），手機版這裡
                 之前是另一顆按鈕、只會開個人資料編輯，選單本身在手機上完全打不開。
                 改成直接掛同一個 ThemeToggle，跟桌面版共用同一份選單內容。 */}
-            <ThemeToggle mode="inline" onOpenProfile={() => setShowProfile(true)}
+            <ThemeToggle {...workspaceSettings} mode="inline" onOpenProfile={() => setShowProfile(true)}
               msgFontSize={msgFontSize} onChangeMsgFontSize={setMsgFontSize}
               onResetMsgFontSize={() => { setMsgFontSize(DEFAULT_MSG_FONT_SIZE); resetPanelWidths(); }} />
           </div>
@@ -4054,7 +4363,7 @@ export default function ChatApp({ user }) {
                 onDelete={() => { if (confirm(`刪除資料夾「${folder.name}」？（裡面的功能會移回外層）`)) L.deleteFolder(L.activeFolderId); }}
               />
               <div style={{ flex: 1, overflowY: "auto", paddingBottom: 8 }}>
-                {folder.items.map(key => (
+                {folder.items.filter(key => key !== 'calendar').map(key => (
                   <LayoutDragWrap key={key} dragKey={key} sourceContainer={L.activeFolderId} controller={L} style={sidebarItemPadding}>
                     {topItems[key]}
                   </LayoutDragWrap>
@@ -4085,7 +4394,7 @@ export default function ChatApp({ user }) {
           transition: (isMobile || resizingPanel === "sidebar") ? undefined : "width 0.25s ease, border-color 0.25s ease",
         }}>
 
-          {/* My info — 手機版壓縮高度、拿掉桌面版才有的 ThemeToggle/登出（已移到手機版頂部列） */}
+          {/* 根頁不再有頂部設定列；設定保留在手機抽屜內。 */}
           {isMobile ? (
             <div style={{ padding: "12px 16px", display: "flex", alignItems: "center", gap: 10, borderBottom: "1px solid var(--border)" }}>
               <button onClick={() => setShowProfile(true)} style={{ background: "none", border: "none", padding: 0, cursor: "pointer", flexShrink: 0 }}>
@@ -4099,7 +4408,9 @@ export default function ChatApp({ user }) {
                   {myProfile.statusText || myProfile.signature || ""}
                 </div>
               </div>
-              <ChevronRight size={18} color="var(--text-dim)" style={{ flexShrink: 0 }} />
+              <ThemeToggle {...workspaceSettings} mode="inline" onOpenProfile={() => setShowProfile(true)}
+                msgFontSize={msgFontSize} onChangeMsgFontSize={setMsgFontSize}
+                onResetMsgFontSize={() => { setMsgFontSize(DEFAULT_MSG_FONT_SIZE); resetPanelWidths(); }} />
             </div>
           ) : (
             <div style={{ padding: "14px 14px 10px", borderBottom: "1px solid var(--panel)" }}>
@@ -4117,7 +4428,7 @@ export default function ChatApp({ user }) {
                   {myProfile.statusText && <div style={{ fontSize: 11, color: "var(--text-faint)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{myProfile.statusText}</div>}
                 </div>
                 <div style={{ display: "flex", gap: 4, alignItems: "center" }}>
-                  <ThemeToggle mode="inline" onOpenProfile={() => setShowProfile(true)}
+                  <ThemeToggle {...workspaceSettings} mode="inline" onOpenProfile={() => setShowProfile(true)}
                     msgFontSize={msgFontSize} onChangeMsgFontSize={setMsgFontSize}
                     onResetMsgFontSize={() => { setMsgFontSize(DEFAULT_MSG_FONT_SIZE); resetPanelWidths(); }} />
                 </div>
@@ -4126,7 +4437,7 @@ export default function ChatApp({ user }) {
           )}
 
           {/* Scrollable nav area */}
-          <div style={{ flex: 1, overflowY: "auto", minHeight: 0 }}>
+          <div className="cr-sidebar-scroll" style={{ flex: 1, overflowY: "auto", minHeight: 0 }}>
 
           {isMobile ? (
             /* 手機版：這條抽屜現在放「功能頁」（AI助手、字典、語言學習工具、
@@ -4137,7 +4448,7 @@ export default function ChatApp({ user }) {
             <ChatMoreMenu
               state={moreMenuState}
               setters={moreMenuSetters}
-              onOpen={(setter) => { resetAllViews(); setter(true); settleDrawer(false); }}
+              onOpen={(setter) => { resetAllViews(); setter(true); setMobileView(null); settleDrawer(false); }}
             />
           ) : (
             <>
@@ -4170,15 +4481,18 @@ export default function ChatApp({ user }) {
             </button>
           </div>
 
-          {/* Feed + 對話：跟資料夾拖拉排序清單是分開的資料來源，永遠釘在
+          {/* Feed + 對話 + 排程：跟資料夾拖拉排序清單是分開的資料來源，永遠釘在
               最上方（跟 topItems 不同，不能被拖進資料夾）。 */}
-          <div style={{ padding: "4px 10px 0" }}>
+          <div style={{ padding: "4px 4px 0 10px" }}>
             <NavItem icon="📰" iconImg="/icons/feed.png" iconBg="linear-gradient(135deg,#ec4899,#f59e0b)" label="動態消息" sublabel="查看好友動態"
               active={isTabActive("feed")} onClick={() => openTab("feed")} />
           </div>
-          <div style={{ padding: "4px 10px 0" }}>
+          <div style={{ padding: "4px 4px 0 10px" }}>
             <NavItem icon="💬" iconImg="/icons/conversations.png" iconBg="linear-gradient(135deg,var(--accent-2),#a855f7)" label="對話" sublabel="公共大廳・群組・好友"
               active={isTabActive("conversations")} onClick={() => openTab("conversations")} />
+          </div>
+          <div style={{ padding: "4px 4px 6px 10px" }} data-schedule-entry="desktop">
+            <ScheduleNavItem active={isTabActive("calendar")} onClick={() => openTab("calendar")} />
           </div>
 
 
@@ -4187,7 +4501,9 @@ export default function ChatApp({ user }) {
             // 跟這裡的主清單不是同一個圖層——這裡永遠只顯示「沒被收進資料夾」
             // 的功能方塊，不會因為選了某個資料夾就整個換掉內容。
             const L = sidebarLayout;
-            const visibleKeys = L.layout.filter(e => !e.startsWith("folder:"));
+            // Keep saved layouts intact, but never hide the pinned schedule in
+            // a legacy folder or repeat it in the reorderable list.
+            const visibleKeys = L.layout.filter(e => e !== 'calendar' && !e.startsWith("folder:"));
             return (
               <>
                 {visibleKeys.map(key => (
@@ -4226,7 +4542,9 @@ export default function ChatApp({ user }) {
             跟 sidebar 同步、零延遲；抽屜關閉時固定在 translateX(0)。 */}
         <main ref={mainElRef} className="cr-main"
           style={{
-            flex: 1, display: (isMobile && mobileView === 'more') ? "none" : "flex",
+            flex: 1, display: (isMobile && mobileView === 'more') ? "none" : isMobile ? "flex" : "grid",
+            gridTemplateColumns: !isMobile ? (workspaceLayout === "single" || effectiveMaximizedBlock ? "minmax(0, 1fr)" : "repeat(2, minmax(0, 1fr))") : undefined,
+            gridTemplateRows: !isMobile ? (workspaceLayout === "quad" && !effectiveMaximizedBlock ? "repeat(2, minmax(0, 1fr))" : "minmax(0, 1fr)") : undefined,
             // 手機版單欄直向堆疊；桌面版左右並排兩塊分頁大方塊（見下面 isMobile
             // 分支），所以這裡的 flexDirection 要跟著切。
             flexDirection: isMobile ? "column" : "row", minWidth: 0, minHeight: 0,
@@ -4257,11 +4575,13 @@ export default function ChatApp({ user }) {
                  # 公共大廳 入口）。這一整段 JSX 已抽到 components/MobileHomeList.js
                  做物理隔離（見檔案頂部 dynamic() 宣告），純搬移、行為未變。 */
               <MobileHomeList
+                onOpenSidebar={() => settleDrawer(true)}
                 pendingInCount={pendingInCount}
                 searchQuery={searchQuery}
                 setSearchQuery={setSearchQuery}
                 myGroups={myGroups}
                 myFriends={myFriends}
+                selfNotesContact={selfNotesContact}
                 activeGroupId={activeGroupId}
                 activeFriendId={activeFriendId}
                 uid={uid}
@@ -4294,8 +4614,10 @@ export default function ChatApp({ user }) {
               // 會指到那一塊，另一塊直接 display:none——沒有另外用寬度百分比
               // 計算，剩下唯一還顯示的那塊靠 flex:1 自動撐滿整列。
               <>
-                {["A", "B"].map(block => (
+                {workspaceBlockIds.map(block => (
                   <WorkspaceBlock key={block} block={block}
+                    showTabs={keepWorkspaceTabs}
+                    onFocusBlock={() => setFocusedBlock(block)}
                     maximized={effectiveMaximizedBlock === block}
                     hidden={Boolean(effectiveMaximizedBlock && effectiveMaximizedBlock !== block)}
                     active={blocks[block].active}
@@ -4344,7 +4666,7 @@ export default function ChatApp({ user }) {
             日曆備忘錄浮層（calendarOpen 控制的獨立疊層，跟雙方塊分頁系統
             完全脫鉤）。GitHub 熱門現在只是普通分頁，不再需要「開著就把
             整個右欄藏起來」那個特例，右欄一律顯示。 */}
-        <div className={`cr-cal${calendarOpen ? " cr-cal-open" : ""}`}
+        {!isMobile && <div className="cr-cal"
           style={{
           width: `var(--cal-w-override, ${calWidth}px)`, flexShrink: 0, display: "flex", flexDirection: "column", overflow: "hidden",
           border: "var(--col-border, none)",
@@ -4357,27 +4679,21 @@ export default function ChatApp({ user }) {
           backgroundImage: "var(--chat-world-transparent, var(--panel-gradient-img, none))",
           backdropFilter: "var(--force-panel-blur, none)", WebkitBackdropFilter: "var(--force-panel-blur, none)",
         }}>
-          {isMobile && (
-            <div style={{ padding: "calc(env(safe-area-inset-top) + 8px) 14px 8px", background: "var(--panel-alt)", borderBottom: "1px solid var(--panel)", display: "flex", alignItems: "center", gap: 10, flexShrink: 0 }}>
-              <span style={{ flex: 1, fontWeight: 700, fontSize: 14, color: "var(--text)" }}>📅 日曆備忘錄</span>
-              <button onClick={() => setCalendarOpen(false)} style={{ background: "none", border: "1px solid var(--border)", borderRadius: 8, padding: "5px 10px", color: "var(--text-muted)", cursor: "pointer", fontSize: 13 }}>✕ 關閉</button>
-            </div>
-          )}
-          {isMobile ? (
-            <>
-              {activeSpanishNotes && <PageNotes noteKey={activeSpanishNotes.key} pageTitle={activeSpanishNotes.title} />}
-              <CalendarMemo uid={uid} />
-            </>
-          ) : (blocks.A.active === "upgrade" || blocks.B.active === "upgrade") ? (
+          {(blocks.A.active === "upgrade" || blocks.B.active === "upgrade") ? (
             <UpgradeHighlights />
           ) : (
             conversationsListPane
           )}
-        </div>
+        </div>}
 
-        {isMobile && (
+        {isMobile && <CalendarMobileOverlay open={calendarOpen} onClose={() => setCalendarOpen(false)} unifiedHeader>
+          <CalendarMemo uid={uid} onClose={() => setCalendarOpen(false)} />
+          {activeSpanishNotes && <PageNotes noteKey={activeSpanishNotes.key} pageTitle={activeSpanishNotes.title} />}
+        </CalendarMobileOverlay>}
+
+        {isMobile && !mobileConversationVisible && !mobileTypeWordsActive && !mobileZettlrActive && !mobilePhotoCraftActive && !mobileStockTableActive && (
           <ChatMobileTabBar
-            glass={(mobileAiActive && aiChatAllowed) || mobileThreadGlass}
+            glass={mobileAiActive && aiChatAllowed}
             overlayRootRef={shellElRef}
             activeTab={
               mobileActiveKey === 'feed' ? 'feed'
@@ -4401,6 +4717,24 @@ export default function ChatApp({ user }) {
             <OfficeMode onClose={() => setShowOffice(false)} user={user} />
           </div>
         )}
+        {showWorkerMode && <WorkerMode key={uid} onClose={() => setShowWorkerMode(false)} />}
+        {showEnglishMode && (
+          <EnglishMode key={uid} user={user} db={db} privateCallsEnabled={false}
+            friends={(myProfile.friends || []).map(id => friendProfiles[id]).filter(friend => friend && !(myProfile.blocked || []).includes(friend.uid))}
+            selectedPeerId={englishPeerId}
+            onSelectPeer={id => { setEnglishPeerId(id); if (id) openFriendTab(id); }}
+            conversation={englishPeerId ? renderPrivateThread(englishPeerId, isMobile, true) : null}
+            onClose={() => setShowEnglishMode(false)}
+            onFindFriend={() => { setShowEnglishMode(false); setShowFriendSearch(true); }}
+            onPractice={key => { setShowEnglishMode(false); if (isMobile) { setActiveFriendId(null); setMobileActiveKey(key); } else openTab(key); }}
+            rooms={cinemaRooms}
+            onCreateLive={title => createCinemaRoom(title, "english")}
+            onJoinLive={joinCinemaRoom}
+            live={activeCinemaRoom ? { room: activeCinemaRoom, hosting: isHosting, localStream: screenStream, remoteStream,
+              viewerCount: cinemaViewerCount, comments: cinemaComments, error: cinemaMediaError, busy: cinemaMediaBusy,
+              onStart: startHostStream, onLeave: () => leaveCinemaRoom(activeCinemaRoom.id, isHosting),
+              onComment: text => sendCinemaComment(text) } : null} />
+        )}
       </div>
 
       {/* 分頁拖曳中跟著滑鼠跑的浮動複本——掛在 .cr-shell 外面，position:fixed
@@ -4419,13 +4753,9 @@ export default function ChatApp({ user }) {
         <FloatingAiChat user={user} db={db} open={aiFloatOpen} onOpenChange={setAiFloatOpen} showTrigger={false} />
       )}
 
-      {/* 浮動音頻播放器——貼右邊，一樣掛在 .cr-shell 外面，切到別的功能頁
-          播放不會中斷。audioQueue 是 null 就代表沒有東西在播，元件自己不
-          渲染任何東西（不像 FloatingAiChat 有一顆收合狀態的觸發鈕，這個
-          沒有東西在播的時候完全不需要佔任何畫面）。 */}
-      {audioQueue && (
-        <FloatingAudioPlayer tracks={audioQueue.tracks} startIndex={audioQueue.startIndex} onClose={() => setAudioQueue(null)} />
-      )}
+      {/* 音訊元素固定掛載在 shell 外；空佇列只隱藏介面，首次及再次點擊
+          都可直接呼叫同一個原生元素的 play()，切功能頁不會中斷。 */}
+      <FloatingAudioPlayer ref={audioPlayerRef} tracks={audioQueue?.tracks || []} onClose={() => setAudioQueue(null)} />
     </>
   );
 }

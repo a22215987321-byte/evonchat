@@ -2,13 +2,14 @@ import { useEffect, useState, useMemo } from "react";
 import { collection, doc, getDoc, getDocs, query, updateDoc, where } from "firebase/firestore";
 import { db } from "../lib/firebase";
 import { toast } from "../lib/toast";
-import { AudioQueuePlayer, PlaybackModeMenu } from "./ProfileView";
+import { AudioQueuePlayer, PlaybackModeMenu } from "./AudioQueuePlayer";
+import { usePlaybackMode } from "../lib/useAudioPlayback";
 
 // 側欄「🎵 音頻」功能頁——內容就是原本藏在「個人頁 → 收藏 → 捲到最下面」
 // 的音頻收藏，抽出來變成跟其他功能一樣的一級分頁，點側欄就直接打開。
 //
 // 刻意不自己寫一份播放器 UI：AudioQueuePlayer／PlaybackModeMenu 都是從
-// ProfileView.js import 進來的同一顆元件（那兩個為此改成 export）。使用者
+// AudioQueuePlayer.js import 進來的同一顆元件。使用者
 // 要的是「一模一樣」，複製一份 JSX 兩邊就會開始各自長歪，共用元件才保證
 // 拖曳排序、單曲循環、播放模式這些行為永遠一致。
 //
@@ -21,7 +22,7 @@ export default function AudioRoom({ uid, onPlayAudioQueue }) {
   const [posts, setPosts] = useState([]);
   const [loaded, setLoaded] = useState(false);
   const [order, setOrder] = useState([]);
-  const [playbackMode, setPlaybackMode] = useState("sequence");
+  const [playbackMode, setPlaybackMode] = usePlaybackMode();
 
   useEffect(() => {
     if (!uid) return;

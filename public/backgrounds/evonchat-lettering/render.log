@@ -1,0 +1,2 @@
+Tracing E → V → O → N → C → H → A → T: 18 strokes, no pen.
+{"text": "EVONCHAT", "tool": "geeklee/srt-whiteboard-animation", "renderer": "RegionStreamRenderer + LineRenderer no-tip adapter", "pathSource": "authored letter centreline paths; SRT arc-length resampling", "size": [1920, 1080], "fps": 30, "duration": 17.4, "strokeCount": 18, "pen": false, "hand": false, "blockReveal": false, "endImageSwap": false, "inkCoverage": 1.0}

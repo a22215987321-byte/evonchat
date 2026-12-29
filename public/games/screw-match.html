@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f4eadb">
+<title>擰螺絲・配對</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#ded4c4;font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif}body{display:grid;place-items:center}main{position:relative;width:min(100%,460px,64vh);width:min(100%,460px,64dvh);height:100%;height:100dvh;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);background:#f6efe3;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}canvas{display:block;width:100%;height:100%;outline:none;touch-action:none}canvas:focus-visible{outline:3px solid #907342;outline-offset:-3px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}@media(min-width:600px){main{box-shadow:0 12px 60px #624f4328}}
+</style>
+</head>
+<body>
+<main><canvas id="game" tabindex="0" aria-label="擰螺絲配對遊戲，點選木板上螺絲，三粒同色消除。"></canvas><p class="sr">共一百關。將同色螺絲三粒配對。暫存孔滿會失敗。畫面下方提供提示、撤回與重玩；上方可暫停。每個螺絲有顏色與獨特刻紋。</p></main>
+<script>
+'use strict';
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+const WIDTH=420;
+const profileToken=new URLSearchParams(location.search).get('save')||'';
+const KEY='screw-match-save-v1'+(/^[a-f0-9]{64}$/.test(profileToken)?':'+profileToken:'');
+const COLORS=[
+ {name:'珊瑚紅',fill:'#ef6c62',dark:'#b83f3c',mark:'●'},
+ {name:'海藍',fill:'#5b9fe2',dark:'#3266a5',mark:'▲'},
+ {name:'蜂蜜黃',fill:'#edbf4a',dark:'#a17b21',mark:'◆'},
+ {name:'薄荷綠',fill:'#62b994',dark:'#347d60',mark:'★'},
+ {name:'葡萄紫',fill:'#a38bdb',dark:'#69539d',mark:'✚'},
+ {name:'蜜桃橙',fill:'#ea9653',dark:'#aa602d',mark:'◈'},
+ {name:'玫瑰粉',fill:'#da7eb3',dark:'#9e4a80',mark:'♥'},
+ {name:'湖水青',fill:'#4fbfc4',dark:'#28888d',mark:'✦'}
+];
+const SKINS=[
+ {name:'原木工坊',stars:0,light:'#e8c18c',dark:'#bd8953',grain:'#93643e'},
+ {name:'奶油白樺',stars:15,light:'#f2e4be',dark:'#cdb98d',grain:'#a99267'},
+ {name:'櫻花木板',stars:45,light:'#f0c9cd',dark:'#c8959e',grain:'#a16c79'},
+ {name:'深色胡桃',stars:90,light:'#aa8469',dark:'#745240',grain:'#50372b'},
+ {name:'海岸漂木',stars:150,light:'#b7d7d0',dark:'#7da59e',grain:'#547c77'},
+ {name:'皇家紫檀',stars:220,light:'#bba0cf',dark:'#886b9e',grain:'#604776'},
+ {name:'百關金木',stars:300,light:'#f4d58b',dark:'#b9923d',grain:'#8e6829'}
+];
+let HEIGHT=800,scale=1,state='menu',game=null,modal=null,buttons=[],particles=[],flight=null,clearAnim=null,falling=[],lastMove=null,hintId=null,hintTime=0,toast='',toastTime=0,page=0,clock=0,lastFrame=0,winStars=0,embeddedActive=true;
+const emptySave=()=>({version:1,unlocked:1,stars:Array(100).fill(0),skin:0,sound:true,daily:{},checkpoint:null});
+let save=loadSave();
+function loadSave(){
+ try{
+  const s=JSON.parse(localStorage.getItem(KEY));
+  if(!s||s.version!==1)return emptySave();
+  const d=emptySave();d.unlocked=Math.max(1,Math.min(100,Math.floor(Number(s.unlocked)||1)));
+  d.stars=d.stars.map((_,i)=>Math.max(0,Math.min(3,Math.floor(Number(s.stars?.[i])||0))));
+  d.skin=Math.max(0,Math.min(SKINS.length-1,Math.floor(Number(s.skin)||0)));d.sound=s.sound!==false;
+  if(s.daily&&typeof s.daily==='object')for(const [date,v] of Object.entries(s.daily)){
+   if(/^\d{4}-\d{2}-\d{2}$/.test(date)&&v&&Number.isFinite(v.stars)&&Number.isFinite(v.moves)&&v.moves>=0)d.daily[date]={stars:Math.max(0,Math.min(3,Math.floor(v.stars))),moves:Math.min(1000000,Math.floor(v.moves)),score:Math.max(0,Math.min(1000000000,Number(v.score)||0))};
+  }
+  if(s.checkpoint&&typeof s.checkpoint==='object')d.checkpoint=s.checkpoint;
+  if(totalStars(d)<SKINS[d.skin].stars)d.skin=0;
+  return d;
+ }catch{return emptySave();}
+}
+function totalStars(s=save){return s.stars.reduce((a,b)=>a+b,0);}
+function store(){try{localStorage.setItem(KEY,JSON.stringify(save));}catch{notify('儲存空間無法使用，本局仍可遊玩。',4);}}
+function checkpoint(){if(game&&!busy()&&(state==='playing'||state==='paused'||state==='lost')){save.checkpoint={game:clone(game),state:state==='paused'?'playing':state};store();}}
+function clone(v){return JSON.parse(JSON.stringify(v));}
+function dayKey(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
+function hash(s){let n=2166136261;for(const ch of s){n^=ch.charCodeAt(0);n=Math.imul(n,16777619);}return n>>>0;}
+function random(seed){let a=(seed>>>0)||0x6d2b79f5;return()=>{a^=a<<13;a^=a>>>17;a^=a<<5;return(a>>>0)/4294967296;};}
+function shuffle(a,r){for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function spec(level){
+ const colors=level<=5?3:level<=10?4:level<=25?5:level<=40?6:level<=70?7:8;
+ const quota=Array(colors).fill(level>=91?4:level>=81?3:2);
+ if(level>=41&&level<=70){const n=Math.floor((level-41)*7/30);for(let i=0;i<n;i++)quota[i]+=2;}
+ const count=quota.reduce((a,b)=>a+b,0)*3;
+ const limited=level>=71||(level>=41&&(level%2===0||level>=61));
+ return{colors,quota,count,slots:level>=41?5:7,stacks:level<=5?3:level<=10?4:level<=25?3:4,limit:limited?count+Math.max(2,10-Math.floor((level-41)/7)):null};
+}
+function generate(level,seed,daily=false){
+ const r=random(seed),s=spec(level),q=s.quota.slice(),pairs=[];
+ while(q.some(n=>n>0)){
+  const ranked=q.map((n,c)=>({n,c,t:r()})).filter(v=>v.n>0).sort((a,b)=>b.n-a.n||a.t-b.t);
+  if(ranked.length<2)throw new Error('色組配額不能配成木板');
+  const a=ranked[0].c,b=ranked[1].c;q[a]--;q[b]--;pairs.push([a,b]);
+ }
+ shuffle(pairs,r);
+ const g={level,seed:seed>>>0,daily,date:daily?dayKey():null,spec:s,boards:[],screws:[],stacks:Array.from({length:s.stacks},()=>[]),tray:Array(s.slots).fill(null),vault:[],moves:0,score:0,combo:0,revives:0,limit:s.limit,total:s.count};
+ pairs.forEach((pair,i)=>{
+  const stack=i%s.stacks,b={id:i,stack,angle:(r()-.5)*.10,screws:[],gone:false};
+  g.boards.push(b);g.stacks[stack].push(i);
+  const colors=shuffle([...Array(3).fill(pair[0]),...Array(3).fill(pair[1])],r);
+  colors.forEach((color,j)=>{
+   const jitter=level>=71?7:level>10?3:0;
+   const id=g.screws.length;
+   g.screws.push({id,board:i,color,col:j%2,row:Math.floor(j/2),jx:(r()-.5)*jitter,jy:(r()-.5)*jitter,removed:false});b.screws.push(id);
+  });
+ });
+ const certificate=validate(g);
+ if(!certificate.valid)throw new Error('關卡驗證失敗：'+certificate.reason);
+ g.verified=true;g.proofPeak=certificate.peak;
+ return g;
+}
+function validate(g){
+ const remaining=g.boards.map(b=>b.screws.length),gone=g.boards.map(()=>false),taken=new Set(),tray=[];let peak=0;
+ for(const stack of g.stacks){
+  for(const bi of stack){
+   const b=g.boards[bi],colors=[...new Set(b.screws.map(id=>g.screws[id].color))];
+   if(colors.length!==2||colors.some(c=>b.screws.filter(id=>g.screws[id].color===c).length!==3))return{valid:false,reason:'木板不是兩組三釘'};
+   for(const c of colors)for(const id of b.screws.filter(id=>g.screws[id].color===c)){
+    if(stack.find(i=>!gone[i])!==bi||taken.has(id)||tray.length>=g.spec.slots)return{valid:false,reason:'遮擋或孔位不符'};
+    const n=g.screws[id];if(n.col<0||n.col>1||n.row<0||n.row>2||Math.abs(n.jx)>4||Math.abs(n.jy)>4)return{valid:false,reason:'釘位越界'};
+    taken.add(id);remaining[bi]--;tray.push(c);peak=Math.max(peak,tray.length);
+    if(tray.filter(x=>x===c).length===3){for(let k=tray.length-1;k>=0;k--)if(tray[k]===c)tray.splice(k,1);}
+    if(remaining[bi]===0)gone[bi]=true;
+   }
+  }
+ }
+ return{valid:taken.size===g.total&&tray.length===0&&gone.every(Boolean),peak,reason:'結尾殘留'};
+}
+function topBoard(stack,g=game){return g.stacks[stack].find(id=>!g.boards[id].gone);}
+function accessible(g=game){if(!g)return[];return g.stacks.flatMap((_,i)=>{const id=topBoard(i,g);return id===undefined?[]:g.boards[id].screws.filter(n=>!g.screws[n].removed).map(n=>g.screws[n]);});}
+function busy(){return!!flight||!!clearAnim||falling.length>0;}
+function notify(s,time=2.7){toast=s;toastTime=time;}
+function resetEffects(){flight=null;clearAnim=null;falling=[];particles=[];lastMove=null;hintId=null;hintTime=0;modal=null;toastTime=0;}
+function begin(level,daily=false,seed){
+ try{
+  const key=dayKey(),base=seed??(daily?hash(key):((Date.now()^Math.floor(Math.random()*0xffffffff))>>>0));
+  game=generate(Math.max(1,Math.min(100,level)),base,daily);resetEffects();state='playing';checkpoint();
+  if(level<=2)notify('同色連取三粒！上層清空後，下層才會露出。',5);
+  else if(level===41)notify('挑戰升級：暫存孔只剩五個。',4);
+ }catch(e){state='menu';game=null;resetEffects();notify('無法生成關卡，請重新開始。',4);console.error(e);}
+}
+function replay(){
+ if(!game)return;
+ if(game.daily){const key=dayKey();begin(71+hash(key)%30,true,hash(key));}
+ else begin(game.level,false,game.seed);
+}
+function restore(){
+ const cp=save.checkpoint;
+ try{
+  if(!cp?.game)throw new Error('沒有紀錄');const g=cp.game;
+  if(!Number.isInteger(g.level)||g.level<1||g.level>100||!Number.isInteger(g.seed)||g.seed<0||g.seed>0xffffffff||!Array.isArray(g.screws)||!Array.isArray(g.boards)||!Array.isArray(g.tray)||!Array.isArray(g.vault)||g.tray.length!==spec(g.level).slots||g.screws.length!==spec(g.level).count)throw new Error('紀錄格式錯誤');
+  const pristine=generate(g.level,g.seed,!!g.daily);
+  if(g.screws.some((n,i)=>!n||n.id!==i||n.color!==pristine.screws[i].color||n.board!==pristine.screws[i].board||typeof n.removed!=='boolean')||g.boards.length!==pristine.boards.length||!Number.isInteger(g.moves)||g.moves<0||g.moves>1000000)throw new Error('紀錄資料錯誤');
+  const held=[...g.tray.filter(n=>n!==null),...g.vault];
+  if(held.some(id=>!Number.isInteger(id)||!g.screws[id]?.removed)||new Set(held).size!==held.length||g.boards.some((b,i)=>!b||b.id!==i||typeof b.gone!=='boolean'||b.gone!==pristine.boards[i].screws.every(id=>g.screws[id].removed)))throw new Error('孔位資料錯誤');
+  for(let c=0;c<pristine.spec.colors;c++){const heldCount=held.filter(id=>g.screws[id].color===c).length,n=g.screws.filter(s=>s.removed&&s.color===c).length-heldCount;if(heldCount>=3||n<0||n%3)throw new Error('三消資料錯誤');}
+  for(const stack of pristine.stacks){let covered=false;for(const id of stack){if(covered&&pristine.boards[id].screws.some(n=>g.screws[n].removed))throw new Error('遮擋資料錯誤');if(!g.boards[id].gone)covered=true;}}
+  if(g.screws.every(s=>s.removed))throw new Error('已完成的紀錄');
+  pristine.screws.forEach((s,i)=>s.removed=g.screws[i].removed);pristine.boards.forEach((b,i)=>b.gone=g.boards[i].gone);
+  pristine.tray=g.tray.slice();pristine.vault=g.vault.slice();pristine.moves=g.moves;
+  for(const k of ['score','combo','revives'])pristine[k]=Math.max(0,Math.min(1000000000,Math.floor(Number(g[k])||0)));
+  if(pristine.limit!==null&&Number.isInteger(g.limit)&&g.limit>=pristine.spec.limit&&g.limit<=1000000)pristine.limit=g.limit;
+  if(pristine.daily&&typeof g.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(g.date))pristine.date=g.date;
+  if(['步數已用完','暫存孔已滿','配對未完成，請重玩'].includes(g.reason))pristine.reason=g.reason;
+  game=pristine;resetEffects();state=cp.state==='lost'?'lost':'playing';
+  if(game.daily&&game.date!==dayKey())notify('這是上次未完成的每日挑戰。',3);
+ }catch{save.checkpoint=null;store();notify('未完成紀錄不可用，請開新一局。');}
+}
+let audio=null;
+function wakeAudio(){try{if(!save.sound)return;const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return;if(!audio)audio=new Audio();if(audio.state==='suspended')audio.resume().catch(()=>{});}catch{}}
+function tone(freq,start,len,type='sine',volume=.055){
+ if(!save.sound||!audio||audio.state!=='running')return;
+ try{const o=audio.createOscillator(),gain=audio.createGain(),t=audio.currentTime+start;o.type=type;o.frequency.setValueAtTime(freq,t);gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(volume,t+.008);gain.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(gain);gain.connect(audio.destination);o.start(t);o.stop(t+len+.01);o.onended=()=>{o.disconnect();gain.disconnect();};}catch{}
+}
+function sound(kind){if(kind==='pick'){tone(540,0,.055,'triangle');tone(760,.035,.08,'triangle');}else if(kind==='match'){[523,659,784].forEach((n,i)=>tone(n,i*.055,.18));}else if(kind==='win'){[523,659,784,1047].forEach((n,i)=>tone(n,i*.12,.3));}else if(kind==='fail'){tone(220,0,.18,'triangle');tone(147,.16,.3,'triangle');}else tone(440,0,.06);}
+function pick(id){
+ if(state!=='playing'||modal||busy()||!game)return false;
+ const screw=game.screws[id],slot=game.tray.indexOf(null);
+ if(!screw||screw.removed||topBoard(game.boards[screw.board].stack)!==screw.board||slot<0)return false;
+ if(game.limit!==null&&game.moves>=game.limit){lose('步數已用完');return false;}
+ lastMove=clone(game);screw.removed=true;game.moves++;hintId=null;hintTime=0;
+ flight={id,slot,t:0,duration:.53};sound('pick');return true;
+}
+function burst(x,y,color,n=22){for(let i=0;i<n&&particles.length<240;i++){const a=Math.random()*Math.PI*2,v=50+Math.random()*145;particles.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-45,t:0,life:.42+Math.random()*.32,size:2+Math.random()*4,color});}}
+function land(){
+ const f=flight;game.tray[f.slot]=f.id;flight=null;
+ const color=game.screws[f.id].color,slots=game.tray.map((id,i)=>id!==null&&game.screws[id].color===color?i:-1).filter(i=>i>=0),vault=game.vault.filter(id=>game.screws[id].color===color);
+ if(slots.length+vault.length>=3){
+  let need=3;const vaultIds=vault.slice(0,need);need-=vaultIds.length;const matchSlots=slots.slice(0,need);
+  clearAnim={t:0,slots:matchSlots,vaultIds,color};game.combo++;game.score+=100+Math.min(10,game.combo)*10;sound('match');
+ }else game.combo=0;
+ const b=game.boards[game.screws[f.id].board];
+ if(b.screws.every(id=>game.screws[id].removed)&&!b.gone)falling.push({id:b.id,t:0});
+}
+function finishClear(){
+ const a=clearAnim;
+ for(const i of a.slots){const p=trayPoint(i);burst(p.x,p.y,COLORS[a.color].fill);game.tray[i]=null;}
+ if(a.vaultIds.length){burst(WIDTH/2,HEIGHT-220,COLORS[a.color].fill,12);const ids=new Set(a.vaultIds);game.vault=game.vault.filter(id=>!ids.has(id));}
+ clearAnim=null;
+}
+function settle(){
+ if(state!=='playing'||busy())return;
+ if(game.screws.every(s=>s.removed)){if(game.tray.some(n=>n!==null)||game.vault.length){lose('配對未完成，請重玩');return;}win();return;}
+ if(game.tray.every(n=>n!==null)){lose('暫存孔已滿');return;}
+ if(game.limit!==null&&game.moves>=game.limit){lose('步數已用完');return;}
+ checkpoint();
+}
+function lose(reason){state='lost';game.reason=reason;sound('fail');checkpoint();}
+function starRating(g=game){return g.moves<=g.total?3:g.moves<=g.total+Math.max(3,Math.floor(g.total*.15))?2:1;}
+function win(){
+ state='won';winStars=starRating();sound('win');
+ for(let i=0;i<6;i++)burst(50+Math.random()*320,130+Math.random()*220,COLORS[i].fill,20);
+ const before=totalStars();
+ if(game.daily){const old=save.daily[game.date];if(!old||winStars>old.stars||(winStars===old.stars&&game.moves<old.moves))save.daily[game.date]={stars:winStars,moves:game.moves,score:game.score};const keys=Object.keys(save.daily).sort();while(keys.length>45)delete save.daily[keys.shift()];}
+ else{save.stars[game.level-1]=Math.max(save.stars[game.level-1],winStars);save.unlocked=Math.max(save.unlocked,Math.min(100,game.level+1));}
+ save.checkpoint=null;store();const unlocked=SKINS.filter(s=>s.stars>before&&s.stars<=totalStars());if(unlocked.length)notify('解鎖木板：'+unlocked.map(s=>s.name).join('、'),5);
+}
+function undo(){
+ if(state!=='playing'||modal||busy())return;
+ if(!lastMove){notify('還沒有可以撤回的螺絲。');return;}
+ const moves=game.moves+1,revives=game.revives,limit=game.limit;
+ game=clone(lastMove);game.moves=moves;game.revives=revives;game.limit=limit;lastMove=null;hintId=null;hintTime=0;sound('tap');notify('已撤回，撤回也計一步。');settle();
+}
+function revive(){
+ if(state!=='lost')return;
+ const occupied=game.tray.map((id,i)=>id===null?-1:i).filter(i=>i>=0),count=Math.min(occupied.length,Math.ceil(game.spec.slots/2));
+ occupied.slice(0,count).forEach(i=>{game.vault.push(game.tray[i]);game.tray[i]=null;});game.revives++;game.moves+=3;
+ const remaining=game.screws.filter(s=>!s.removed).length;if(game.limit!==null)game.limit=Math.max(game.limit,game.moves+remaining+2);
+ lastMove=null;modal=null;state='playing';notify('復活成功！保管盒螺絲仍會參與三消。',4);checkpoint();
+}
+function findHint(){
+ const choices=accessible(),held=[...game.tray.filter(id=>id!==null),...game.vault],used=game.tray.filter(id=>id!==null).length,free=game.spec.slots-used;
+ const options=Array.from({length:game.spec.colors},(_,color)=>{
+  const pool=held.filter(id=>game.screws[id].color===color).length,slotCount=game.tray.filter(id=>id!==null&&game.screws[id].color===color).length;
+  const screws=choices.filter(s=>s.color===color);return{color,pool,slotCount,screws,need:3-pool};
+ }).filter(o=>o.screws.length>=o.need&&free>=o.need);
+ const safe=options.filter(o=>free!==1||(o.pool===2&&o.slotCount>0));
+ safe.sort((a,b)=>(b.pool===2)-(a.pool===2)||b.slotCount-a.slotCount||b.pool-a.pool);
+ if(!safe.length)return null;
+ const o=safe[0];o.screws.sort((a,b)=>game.boards[a.board].screws.filter(id=>!game.screws[id].removed).length-game.boards[b.board].screws.filter(id=>!game.screws[id].removed).length);
+ return{id:o.screws[0].id,name:COLORS[o.color].name,need:o.need};
+}
+function showHint(){
+ modal=null;if(state!=='playing'||busy())return;const h=findHint();
+ if(!h){notify(lastMove?'暫存顏色太散，請先撤回一步。':'暫存顏色太散，重玩或失敗後復活。',4);return;}
+ hintId=h.id;hintTime=7;notify(`先取${h.name}，再連取同色，湊齊三粒。`,4);
+}
+function openReward(kind){
+ if(kind==='hint'&&(state!=='playing'||busy()))return;
+ modal={type:'reward',kind};
+}
+function menu(){checkpoint();state='menu';modal=null;game=null;resetEffects();}
+function askRestart(){if(!busy())modal={type:'restart'};}
+function layout(){
+ const top=125,bottom=HEIGHT-263,area=Math.max(240,bottom-top),boardH=Math.min(180,(area-28)/2),boardW=139;
+ const rows=game?.spec.stacks===3?[[124,top+boardH/2],[296,top+boardH/2],[210,bottom-boardH/2]]:[[124,top+boardH/2],[296,top+boardH/2],[124,bottom-boardH/2],[296,bottom-boardH/2]];
+ return{boardW,boardH,centers:rows};
+}
+function boardPose(id){const b=game.boards[id],l=layout(),p=l.centers[b.stack],layer=game.stacks[b.stack].filter(n=>!game.boards[n].gone).indexOf(id);return{x:p[0]+Math.min(layer,4)*2,y:p[1]+Math.min(layer,4)*7,w:l.boardW,h:l.boardH,angle:b.angle};}
+function screwPoint(s){const b=boardPose(s.board),x=(s.col===0?-30:30)+s.jx,y=(s.row-1)*b.h*.285+s.jy;return{x:b.x+x*Math.cos(b.angle)-y*Math.sin(b.angle),y:b.y+x*Math.sin(b.angle)+y*Math.cos(b.angle)};}
+function trayPoint(i){const n=game?.spec.slots||7,gap=n===7?50:61;return{x:WIDTH/2+(i-(n-1)/2)*gap,y:HEIGHT-166};}
+function round(x,y,w,h,r=12){r=Math.max(0,Math.min(r,w/2,h/2));ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+function box(x,y,w,h,fill,r=12,stroke){round(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke();}}
+function label(s,x,y,size=16,color='#40382e',align='left',weight=500,maxWidth){ctx.font=`${weight} ${size}px system-ui,-apple-system,sans-serif`;ctx.fillStyle=color;ctx.textAlign=align;ctx.textBaseline='middle';if(maxWidth)ctx.fillText(s,x,y,maxWidth);else ctx.fillText(s,x,y);}
+function lines(s,x,y,width,size=14,color='#776957',line=23,align='left'){
+ ctx.font=`500 ${size}px system-ui,-apple-system,sans-serif`;const out=[];let row='';
+ for(const ch of s){if(ch==='\n'){out.push(row);row='';continue;}if(ctx.measureText(row+ch).width>width&&row){out.push(row);row=ch;}else row+=ch;}if(row)out.push(row);
+ out.forEach((v,i)=>label(v,x,y+i*line,size,color,align));return out.length*line;
+}
+function button(text,x,y,w,h,fn,opts={}){
+ const disabled=!!opts.disabled,fill=disabled?'#e4ded2':opts.primary?'#687a57':opts.danger?'#c26556':opts.fill||'#fffaf2';
+ box(x,y,w,h,fill,opts.radius||14,opts.primary||opts.danger?undefined:'#d7ccba');label(text,x+w/2,y+h/2,opts.size||15,disabled?'#a49a8b':opts.primary||opts.danger?'#fffef8':opts.color||'#514535','center',650,w-12);
+ buttons.push({x,y,w,h,fn,disabled});
+}
+function bolt(x,y,color,r=19,rotation=0,alpha=1){
+ const c=COLORS[color];ctx.save();ctx.translate(x,y);ctx.rotate(rotation);ctx.globalAlpha=alpha;
+ ctx.beginPath();ctx.ellipse(1,4,r+2,r+1,0,0,Math.PI*2);ctx.fillStyle='#49332426';ctx.fill();
+ ctx.beginPath();for(let i=0;i<6;i++){const a=i*Math.PI/3-Math.PI/6;const px=Math.cos(a)*r,py=Math.sin(a)*r;if(i)ctx.lineTo(px,py);else ctx.moveTo(px,py);}ctx.closePath();
+ const grad=ctx.createLinearGradient(-r,-r,r,r);grad.addColorStop(0,'#fff6');grad.addColorStop(.16,c.fill);grad.addColorStop(1,c.dark);ctx.fillStyle=grad;ctx.fill();ctx.strokeStyle=c.dark;ctx.lineWidth=1.5;ctx.stroke();
+ ctx.beginPath();ctx.arc(0,0,r*.69,0,Math.PI*2);ctx.strokeStyle='#ffffff55';ctx.lineWidth=1.3;ctx.stroke();
+ ctx.beginPath();ctx.moveTo(-r*.46,-r*.12);ctx.lineTo(r*.46,r*.12);ctx.strokeStyle='#45352966';ctx.lineWidth=3;ctx.lineCap='round';ctx.stroke();
+ label(c.mark,0,1,r*.55,'#fffaf0','center',800);ctx.restore();
+}
+function wood(x,y,w,h,angle=0,alpha=1,skin=save.skin){
+ const s=SKINS[skin];ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.globalAlpha=alpha;
+ box(-w/2+2,-h/2+6,w,h,'#69432122',17);
+ const g=ctx.createLinearGradient(-w/2,0,w/2,0);g.addColorStop(0,s.dark);g.addColorStop(.16,s.light);g.addColorStop(.85,s.light);g.addColorStop(1,s.dark);box(-w/2,-h/2,w,h,g,16,s.dark);
+ ctx.save();round(-w/2+3,-h/2+3,w-6,h-6,14);ctx.clip();ctx.strokeStyle=s.grain+'38';ctx.lineWidth=1;
+ for(let i=0;i<7;i++){ctx.beginPath();const px=-w/2+12+i*20;ctx.moveTo(px,-h/2);ctx.bezierCurveTo(px+8,-h*.1,px-10,h*.2,px+3,h/2);ctx.stroke();}
+ ctx.beginPath();ctx.ellipse(w*.28,h*.25,6,15,-.2,0,Math.PI*2);ctx.stroke();ctx.restore();
+ round(-w/2+5,-h/2+5,w-10,h-10,12);ctx.strokeStyle='#ffffff45';ctx.stroke();ctx.restore();
+}
+function background(){
+ const g=ctx.createLinearGradient(0,0,0,HEIGHT);g.addColorStop(0,'#fbf5e9');g.addColorStop(1,'#eee2cd');ctx.fillStyle=g;ctx.fillRect(0,0,WIDTH,HEIGHT);
+ ctx.fillStyle='#b59b7330';for(let x=18;x<WIDTH;x+=24)for(let y=116;y<HEIGHT-260;y+=24){ctx.beginPath();ctx.arc(x,y,.7,0,Math.PI*2);ctx.fill();}
+}
+function drawMenu(){
+ const titleY=Math.max(48,HEIGHT*.10);
+ label('擰螺絲・配對',WIDTH/2,titleY,31,'#493c2b','center',850);label('三粒同色，清出你的好手感',WIDTH/2,titleY+37,14,'#8a785f','center');
+ const artY=titleY+116;wood(211,artY,210,104,-.08);[0,1,2].forEach((c,i)=>bolt(152+i*58,artY+(i%2?-5:5),c,23,.1));
+ const y=Math.min(HEIGHT*.48,HEIGHT-370),has=!!save.checkpoint;
+ label(`共 100 關  ·  已獲 ${totalStars()} / 300 星`,WIDTH/2,y-26,14,'#7c6d59','center');
+ button(has?'繼續未完成對局':`開始第 ${save.unlocked} 關`,48,y,324,54,()=>has?restore():begin(save.unlocked),{primary:true,size:18});
+ button('選擇關卡',48,y+67,155,48,()=>{page=Math.floor((save.unlocked-1)/20);modal={type:'levels'};});
+ button('每日挑戰',217,y+67,155,48,()=>{const key=dayKey();begin(71+hash(key)%30,true,hash(key));});
+ const today=save.daily[dayKey()];label(today?`今日最佳 ${'★'.repeat(today.stars)} · ${today.moves} 步`:'每日一局固定題目，獨立紀錄最佳成績',WIDTH/2,y+134,12,'#8b7b64','center');
+ button('木板收藏',48,y+157,155,46,()=>modal={type:'skins'});
+ button(save.sound?'音效：開啟':'音效：關閉',217,y+157,155,46,()=>{save.sound=!save.sound;store();wakeAudio();});
+ button('去廣告 · 內購說明',88,y+216,244,42,()=>modal={type:'purchase'},{size:13});
+ label('連取三粒同色 · 清上層才露下層',WIDTH/2,HEIGHT-57,13,'#8b7c67','center');label('進度自動儲存於這部裝置',WIDTH/2,HEIGHT-34,12,'#a19380','center');
+}
+function drawGame(){
+ label(game.daily?'每日挑戰':`第 ${game.level} / 100 關`,22,31,21,'#473c2f','left',800);
+ button('Ⅱ',354,12,44,41,()=>{if(!busy()){state='paused';checkpoint();}},{size:19});
+ label(`分數 ${game.score}`,22,65,14,'#796952');
+ label(game.limit===null?`已用 ${game.moves} 步`:`剩餘 ${Math.max(0,game.limit-game.moves)} 步`,334,65,14,game.limit!==null&&game.limit-game.moves<5?'#bd624f':'#796952','right',600);
+ const left=game.screws.filter(s=>!s.removed).length;box(22,85,376,7,'#ddcfb8',4);if(left<game.total)box(22,85,376*(1-left/game.total),7,'#839465',4);
+ label(`${game.spec.colors} 色 · ${game.spec.slots} 個暫存孔`,22,109,12,'#8d7c63');label(`剩 ${left} 粒`,398,109,12,'#8d7c63','right');
+ game.stacks.forEach((stack,si)=>{
+  const top=topBoard(si);if(top===undefined){const p=layout().centers[si];ctx.beginPath();ctx.arc(p[0],p[1],23,0,Math.PI*2);ctx.strokeStyle='#b7a78355';ctx.lineWidth=2;ctx.stroke();label('✓',p[0],p[1],24,'#99a383','center');return;}
+  [...stack].reverse().forEach(id=>{
+   const b=game.boards[id];if(b.gone)return;const p=boardPose(id),fall=falling.find(v=>v.id===id),t=fall?fall.t/.37:0;
+   const y=p.y+t*t*155,angle=p.angle+t*.5;wood(p.x,y,p.w,p.h,angle,1-t);
+   if(id===top&&!fall){b.screws.forEach(sid=>{const s=game.screws[sid];if(s.removed)return;const q=screwPoint(s);
+    ctx.beginPath();ctx.arc(q.x,q.y,21,0,Math.PI*2);ctx.fillStyle='#80533455';ctx.fill();
+    if(hintId===sid&&hintTime>0){ctx.beginPath();ctx.arc(q.x,q.y,26+Math.sin(clock*7)*2,0,Math.PI*2);ctx.strokeStyle='#fffceb';ctx.lineWidth=4;ctx.stroke();ctx.strokeStyle='#6b8749';ctx.lineWidth=2;ctx.stroke();}
+    bolt(q.x,q.y,s.color,19);
+   });}
+  });
+  const depth=stack.filter(id=>!game.boards[id].gone).length;if(depth>1){const p=boardPose(top);label(`${depth} 層`,p.x,p.y-p.h/2+13,10,'#785435','center',650);}
+ });
+ const trayY=HEIGHT-218;box(15,trayY,390,109,'#e7dac3',22,'#d6c5a8');
+ label('暫存孔 · 三粒同色自動消除',WIDTH/2,trayY+18,12,'#8c7757','center',600);
+ game.tray.forEach((id,i)=>{const p=trayPoint(i);ctx.beginPath();ctx.arc(p.x,p.y,21,0,Math.PI*2);ctx.fillStyle='#bdac8c';ctx.fill();ctx.beginPath();ctx.arc(p.x,p.y+2,17,0,Math.PI*2);ctx.fillStyle='#ccbda2';ctx.fill();
+  if(id!==null){let size=18,alpha=1;if(clearAnim?.slots.includes(i)){const t=clearAnim.t/.24;size*=1+.2*Math.sin(t*Math.PI);alpha=1-t*.5;}bolt(p.x,p.y,game.screws[id].color,size,0,alpha);}
+ });
+ if(game.vault.length){const groups=Array.from({length:game.spec.colors},(_,c)=>({c,n:game.vault.filter(id=>game.screws[id].color===c).length})).filter(o=>o.n);label('保管',27,trayY+92,11,'#8c7757');groups.forEach((o,i)=>{bolt(77+i*35,trayY+91,o.c,10);label(String(o.n),89+i*35,trayY+91,10,'#63543c');});}
+ else label('空孔是你的退路，別把顏色取散了',WIDTH/2,trayY+90,11,'#9d8868','center');
+ const locked=busy();button('提示',18,HEIGHT-89,120,44,()=>openReward('hint'),{disabled:locked});button('撤回',150,HEIGHT-89,120,44,undo,{disabled:locked||!lastMove});button('重玩',282,HEIGHT-89,120,44,askRestart,{disabled:locked});
+ label('取釘 1 步 · 撤回另計 1 步 · 復活另計 3 步',WIDTH/2,HEIGHT-25,11,'#9a886d','center');
+ if(flight){const s=game.screws[flight.id],from=screwPoint(s),to=trayPoint(flight.slot),t=flight.t/flight.duration;let x=from.x,y=from.y,size=19;
+  if(t<.32){y-=Math.sin(t/.32*Math.PI)*8;size+=Math.sin(t/.32*Math.PI)*3;}
+  else{const u=(t-.32)/.68,e=1-(1-u)*(1-u);x=from.x+(to.x-from.x)*e;y=from.y+(to.y-from.y)*e-Math.sin(u*Math.PI)*70;size=19-u;}
+  bolt(x,y,s.color,size,t*Math.PI*7);
+ }
+}
+function shade(){ctx.fillStyle='#30291f86';ctx.fillRect(0,0,WIDTH,HEIGHT);buttons=[];}
+function panel(h){const y=(HEIGHT-h)/2;box(20,y,380,h,'#fffaf1',25,'#ded0ba');return y;}
+function drawResult(){
+ shade();const won=state==='won',h=won?366:391,y=panel(h);
+ label(won?'漂亮，全部清空！':'差一點，再試一次',WIDTH/2,y+39,25,'#4e4231','center',800);
+ if(won){
+  label('★'.repeat(winStars)+'☆'.repeat(3-winStars),WIDTH/2,y+93,46,'#e4ac37','center',800);
+  label(`${game.moves} 步 · ${game.score} 分`,WIDTH/2,y+142,16,'#817056','center');
+  label(game.daily?'每日最佳紀錄已儲存':game.level===100?'恭喜完成全部 100 關！':`第 ${game.level} 關紀錄已儲存`,WIDTH/2,y+175,14,'#7b8963','center',650);
+  label(`三星 ≤ ${game.total} 步 · 二星 ≤ ${game.total+Math.max(3,Math.floor(game.total*.15))} 步`,WIDTH/2,y+204,12,'#9a886b','center');
+  button(game.daily?(game.date===dayKey()?'再挑戰一次':'挑戰今日題目'):game.level===100?'回主選單':'下一關',49,y+233,322,49,()=>game.daily?replay():game.level===100?menu():begin(game.level+1),{primary:true,size:17});
+  button('主選單',49,y+297,153,43,menu);button('木板收藏',218,y+297,153,43,()=>modal={type:'skins'});
+ }else{
+  label(game.reason||'暫存孔已滿',WIDTH/2,y+88,19,'#b76a54','center',650);
+  lines('復活會移出一半暫存孔的螺絲至保管盒，保管盒仍參與三消。限步關也會補足剩餘取釘步數。',WIDTH/2,y+128,304,14,'#89785f',23,'center');
+  button('獎勵廣告復活',49,y+231,322,49,()=>openReward('revive'),{primary:true,size:17});
+  button('重新挑戰',49,y+297,153,45,replay);button('主選單',218,y+297,153,45,menu);
+  label('單機版可免費試用，尚未串接廣告',WIDTH/2,y+368,11,'#a18e70','center');
+ }
+}
+function drawPaused(){
+ shade();const y=panel(326);label('休息一下',WIDTH/2,y+45,27,'#4b4030','center',800);
+ label('木板與動畫已暫停',WIDTH/2,y+87,14,'#907e63','center');
+ button('繼續遊戲',49,y+123,322,49,()=>{state='playing';},{primary:true,size:17});
+ button(save.sound?'關閉音效':'開啟音效',49,y+186,153,45,()=>{save.sound=!save.sound;store();wakeAudio();});button('木板收藏',218,y+186,153,45,()=>modal={type:'skins'});
+ button('儲存並回主選單',49,y+249,322,45,menu);
+}
+function drawModal(){
+ const m=modal;shade();
+ if(m.type==='levels'){
+  const y=panel(467);label('選擇關卡',WIDTH/2,y+33,23,'#4b4030','center',800);button('✕',347,y+16,35,35,()=>modal=null,{size:16});
+  label(`已解鎖 ${save.unlocked} 關 · ${totalStars()} 星`,WIDTH/2,y+71,13,'#8d7a60','center');
+  for(let i=0;i<20;i++){const n=page*20+i+1,col=i%5,row=Math.floor(i/5),x=40+col*69,yy=y+103+row*67;
+   button(n<=save.unlocked?String(n):'鎖',x,yy,62,49,()=>begin(n),{disabled:n>save.unlocked,primary:n===save.unlocked,size:18,radius:12});label(save.stars[n-1]?'★'.repeat(save.stars[n-1]):'·',x+31,yy+57,10,'#c29a49','center');
+  }
+  button('上一頁',45,y+392,100,43,()=>page--,{disabled:page===0});label(`${page+1} / 5`,WIDTH/2,y+414,14,'#8a775e','center');button('下一頁',275,y+392,100,43,()=>page++,{disabled:page===4});
+ }else if(m.type==='skins'){
+  const y=panel(452);label('木板收藏',WIDTH/2,y+32,24,'#4b4030','center',800);button('✕',347,y+15,35,35,()=>modal=null,{size:16});label(`總星數 ${totalStars()} / 300`,WIDTH/2,y+67,14,'#8d7a60','center');
+  SKINS.forEach((s,i)=>{const yy=y+91+i*46,ok=totalStars()>=s.stars;wood(67,yy+19,39,29,0,ok?1:.45,i);label(s.name,98,yy+19,14,ok?'#62523c':'#a99a84');button(save.skin===i?'使用中':ok?'使用':`${s.stars} 星`,278,yy+1,94,37,()=>{save.skin=i;store();sound('tap');},{disabled:!ok,primary:save.skin===i,size:12});});
+  label('重玩只保留最高星數，不會重複累加',WIDTH/2,y+428,11,'#a18e70','center');
+ }else if(m.type==='reward'){
+  const y=panel(319);label(m.kind==='hint'?'獎勵式廣告 · 提示':'獎勵式廣告 · 復活',WIDTH/2,y+39,23,'#4b4030','center',800);
+  lines('這是零外部依賴的單機版本，尚未串接廣告平台。此處不播放廣告、不收費，現在可免費試用獎勵功能。',WIDTH/2,y+89,303,15,'#8c795c',26,'center');
+  button(m.kind==='hint'?'免費試用提示':'免費試用復活',49,y+209,322,46,()=>m.kind==='hint'?showHint():revive(),{primary:true});button('取消',129,y+267,162,35,()=>modal=null,{size:13});
+ }else if(m.type==='purchase'){
+  const y=panel(280);label('去廣告 · 內購',WIDTH/2,y+39,24,'#4b4030','center',800);
+  lines('本版本沒有第三方廣告，也未接入付款服務，因此不會購買或收費。正式發佈時可在此接入去廣告內購。',WIDTH/2,y+91,300,15,'#8c795c',26,'center');button('知道了',49,y+211,322,44,()=>modal=null,{primary:true});
+ }else if(m.type==='restart'){
+  const y=panel(238);label('重新挑戰這一關？',WIDTH/2,y+40,22,'#4b4030','center',800);label('會清除本局步數與分數，保留已獲星數。',WIDTH/2,y+87,13,'#8e7b61','center');button('重新開始',49,y+127,322,44,replay,{primary:true});button('繼續這局',129,y+183,162,34,()=>modal=null,{size:13});
+ }
+}
+function draw(){
+ ctx.setTransform(scale,0,0,scale,0,0);ctx.clearRect(0,0,WIDTH,HEIGHT);buttons=[];background();
+ if(state==='menu')drawMenu();else if(game){drawGame();if(state==='paused')drawPaused();else if(state==='won'||state==='lost')drawResult();}
+ for(const p of particles){ctx.globalAlpha=1-p.t/p.life;ctx.fillStyle=p.color;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.t*6);ctx.fillRect(-p.size/2,-p.size/2,p.size,p.size);ctx.restore();}ctx.globalAlpha=1;
+ if(modal)drawModal();
+ if(toastTime>0){ctx.font='600 13px system-ui';const w=Math.min(384,ctx.measureText(toast).width+26),y=modal||['paused','won','lost'].includes(state)?12:state==='menu'?HEIGHT-105:HEIGHT-271;box((WIDTH-w)/2,y,w,48,'#4c4933ec',14);lines(toast,WIDTH/2,y+15,w-20,12,'#fff7df',18,'center');}
+}
+function update(dt){
+ clock+=dt;toastTime=Math.max(0,toastTime-dt);
+ if(state==='playing'&&!modal){
+  hintTime=Math.max(0,hintTime-dt);
+  const wasBusy=busy();
+  if(flight){flight.t+=dt;if(flight.t>=flight.duration)land();}
+  if(clearAnim){clearAnim.t+=dt;if(clearAnim.t>=.24)finishClear();}
+  for(const f of falling)f.t+=dt;
+  falling=falling.filter(f=>{if(f.t>=.37){game.boards[f.id].gone=true;return false;}return true;});
+  if(wasBusy&&!busy())settle();
+ }
+ if(state!=='paused'&&!modal){particles.forEach(p=>{p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=320*dt;});particles=particles.filter(p=>p.t<p.life);}
+}
+function frame(ms){const dt=lastFrame?Math.min(.05,Math.max(0,(ms-lastFrame)/1000)):0;lastFrame=ms;if(embeddedActive){update(dt);draw();}requestAnimationFrame(frame);}
+function resize(){
+ const r=canvas.getBoundingClientRect(),dpr=Math.min(2.5,window.devicePixelRatio||1);canvas.width=Math.round(r.width*dpr);canvas.height=Math.round(r.height*dpr);HEIGHT=r.height*WIDTH/r.width;scale=canvas.width/WIDTH;lastFrame=0;draw();
+}
+function input(e){
+ e.preventDefault();wakeAudio();const r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)*WIDTH/r.width,y=(e.clientY-r.top)*HEIGHT/r.height;
+ for(let i=buttons.length-1;i>=0;i--){const b=buttons[i];if(x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h){if(!b.disabled)b.fn();draw();return;}}
+ if(state!=='playing'||modal||busy())return;
+ const hits=accessible().map(s=>({s,p:screwPoint(s)})).map(v=>({...v,d:Math.hypot(x-v.p.x,y-v.p.y)})).filter(v=>v.d<=25).sort((a,b)=>a.d-b.d);if(hits.length){pick(hits[0].s.id);draw();}
+}
+canvas.addEventListener('pointerdown',input,{passive:false});
+canvas.addEventListener('contextmenu',e=>e.preventDefault());
+window.addEventListener('resize',resize);
+window.addEventListener('keydown',e=>{if(e.key==='Escape'){if(modal){modal=null;}else if(state==='playing'&&!busy()){state='paused';checkpoint();}else if(state==='paused')state='playing';draw();}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(state==='playing'){state='paused';}checkpoint();lastFrame=0;}else lastFrame=0;});
+window.addEventListener('pagehide',checkpoint);
+window.addEventListener('message',event=>{
+ if(event.origin!==location.origin||event.source!==window.parent||event.data?.type!=='EVON_SCREW_ACTIVE'||typeof event.data.active!=='boolean')return;
+ embeddedActive=event.data.active;lastFrame=0;
+ if(!embeddedActive){if(state==='playing')state='paused';checkpoint();if(audio?.state==='running')audio.suspend().catch(()=>{});}
+ draw();
+});
+resize();requestAnimationFrame(frame);
+</script>
+</body>
+</html>

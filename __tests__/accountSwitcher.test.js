@@ -1,5 +1,6 @@
 import { JSDOM } from "jsdom";
 import { getSavedAccounts, saveAccount } from "../lib/accountSwitcher";
+import { loginAccountToEmail } from '../lib/usernameAuth';
 
 let dom;
 beforeEach(() => {
@@ -23,4 +24,15 @@ test("legacy metadata remains readable without guessing Google from the email ad
   expect(getSavedAccounts()[0].providerIds).toBeUndefined();
   saveAccount({ uid: "old", email: "old@gmail.com" });
   expect(getSavedAccounts()[0].providerIds).toEqual([]);
+});
+
+test('retains a username account identifier for display and the real SDK login route without storing a password', () => {
+  const email = loginAccountToEmail('123');
+  saveAccount({ uid: 'account-one', email, nickname: '123', providerIds: ['password'], password: 'never-store' });
+  saveAccount({ uid: 'account-one', nickname: 'Updated' });
+  const [account] = getSavedAccounts();
+  expect(account.email).toBe(email);
+  expect(account.loginAccount).toBe('123');
+  expect(account.providerIds).toEqual(['password']);
+  expect(account).not.toHaveProperty('password');
 });

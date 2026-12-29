@@ -1,0 +1,14 @@
+.panel { min-width: 0; color: #293743; background: #fff; }
+.heading { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; min-width: 0; }
+.heading h3 { flex: 1; margin: 0; font-size: 19px; font-weight: 800; white-space: nowrap; }
+.heading select { max-width: 100%; min-width: 0; min-height: 44px; padding: 8px 12px; border: 1px solid #d7e1e8; border-radius: 9px; color: #293743; background: #fff; font: inherit; font-size: 14px; }
+.note { margin: 8px 0 10px; color: #596976; font-size: 12px; line-height: 1.6; }
+.list { max-height: min(340px, 45dvh); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #a4afb8 transparent; margin: 0; padding: 2px; list-style: none; }
+.holiday { display: grid; grid-template-columns: minmax(0, 86px) minmax(0, 1fr); align-items: start; gap: 10px; min-width: 0; padding: 14px 4px; border-bottom: 1px solid #d7e1e8; }
+.holiday:last-child { border-bottom: 0; }
+.date, .description { display: flex; flex-direction: column; min-width: 0; gap: 4px; overflow-wrap: anywhere; }
+.date { color: #243b6b; font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.weekday, .description > span { color: #596976; font-size: 12px; font-weight: 400; }
+.description strong { color: #293743; font-size: 15px; font-weight: 700; line-height: 1.5; }
+.source { display: inline-flex; align-items: center; min-height: 44px; margin-top: 4px; color: #496fa5; font-size: 12px; text-underline-offset: 3px; }
+.list:focus-visible, .heading select:focus-visible, .source:focus-visible { outline: 2px solid #496fa5; outline-offset: -2px; }

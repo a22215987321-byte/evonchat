@@ -15,10 +15,12 @@ import useIsMobile from "../lib/useIsMobile";
 import { uploadToR2 } from "../lib/uploadToR2";
 import { formatDate } from "../lib/format";
 import { toast } from "../lib/toast";
+import { acceptFriendship } from "../lib/friendship";
 import { useMediaAttachments } from "../lib/useMediaAttachments";
 import MediaAttachPreview from "./media-editor/MediaAttachPreview";
 import { getNotificationVolume, setNotificationVolume, playNotificationSound } from "../lib/notificationSound";
-import PortalPopover from "./PortalPopover";
+import { AudioQueuePlayer, PlaybackModeMenu } from "./AudioQueuePlayer";
+import { usePlaybackMode } from "../lib/useAudioPlayback";
 import styles from "./ProfileView.module.css";
 import { MediaBookmarkMenu } from "./Feed";
 import {
@@ -330,7 +332,7 @@ function PostItem({ post, profile, isOwner, onTogglePin, onOpenMedia }) {
   const visInfo = VISIBILITY_OPTS.find(o => o.id === (post.visibility || "public"));
 
   return (
-    <div id={`post-${post.id}`} style={{ borderBottom: "1px solid var(--panel)", background: post.pinned ? "var(--panel-alt)" : "transparent" }}>
+    <div id={`post-${post.id}`} className={styles.profilePost} style={{ background: post.pinned ? "var(--panel-alt)" : "transparent" }}>
       <div style={{ padding: "16px 16px 12px" }}>
         <div style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
           {profile.avatarImage
@@ -389,7 +391,7 @@ function PostItem({ post, profile, isOwner, onTogglePin, onOpenMedia }) {
             )}
             <div style={{ display: "flex", gap: 20, marginTop: 12 }}>
               <span style={{ fontSize: 13, color: "var(--text-faint)", display: "flex", alignItems: "center", gap: 4 }}>
-                ❤️ {(post.likes || []).length}
+                <img src="/icons/like-heart.png" alt="" aria-hidden="true" style={{ width: 16, height: 16, objectFit: "contain", display: "block", flexShrink: 0 }} /> {(post.likes || []).length}
               </span>
             </div>
           </div>
@@ -446,8 +448,8 @@ function VideoThumb({ post, onOpen }) {
         <div style={{ fontSize: 13, fontWeight: 600, color: "var(--text)", overflow: "hidden", textOverflow: "ellipsis", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", lineHeight: 1.35, minHeight: "2.7em" }}>
           {post.text?.trim() || "（無標題）"}
         </div>
-        <div style={{ fontSize: 12, color: "var(--text-faint)", marginTop: 3 }}>
-          ❤️ {(post.likes || []).length} · {formatDate(post.createdAt)}
+        <div style={{ fontSize: 12, color: "var(--text-faint)", marginTop: 3, display: "flex", alignItems: "center", gap: 4 }}>
+          <img src="/icons/like-heart.png" alt="" aria-hidden="true" style={{ width: 14, height: 14, objectFit: "contain", display: "block", flexShrink: 0 }} /> {(post.likes || []).length} · {formatDate(post.createdAt)}
         </div>
       </div>
     </button>
@@ -473,299 +475,15 @@ function VideosTab({ videoPosts, isMobile, onOpen }) {
   );
 }
 
-function formatAudioTime(sec) {
-  if (!isFinite(sec) || sec < 0) return "0:00";
-  const m = Math.floor(sec / 60);
-  const s = Math.floor(sec % 60);
-  return `${m}:${String(s).padStart(2, "0")}`;
-}
-
-const AUDIO_ROW_HEIGHT = 60; // 60px 高的列（36px 頭像 + 上下 10px padding + 邊框）+ 8px 間距，拖曳排序用固定值算位置，不用量測 DOM。
-const AUDIO_ROW_GAP = 8;
-
-// 音頻收藏的播放器——收藏清單裡任一首開始播放後，播完自動接下一首（順序
-// 播放），可以切「單曲循環」讓目前這首重複播放。只用一個共用的 <audio>
-// 元素切換 src，不是每首歌各自一個 <audio>。
-// onPlayAudioQueue 有傳進來的時候（嵌在 ChatRoom 裡的情境），點清單裡任何
-// 一首直接交給 ChatRoom.js 的全域浮動播放器（FloatingAudioPlayer，貼右邊、
-// 高度拉滿、切功能頁不中斷），這個元件自己底下那顆 <audio> 跟播放列完全不
-// 啟用，避免兩邊同時出聲音。沒有傳進來（/profile/[uid] 那個獨立頁面，沒有
-// ChatRoom 可以掛全域播放器）才會走本來就有的內建播放邏輯當 fallback。
-//
-// 清單本身可以按住拖曳重新排序——每一列都是絕對定位、top 用 index 算出來，
-// 拖曳中的那一列直接跟著游標的 top 走（沒有 transition，即時跟手），其他
-// 列被擠過去時走 200ms 的 top transition，看起來是慢慢被推下去，不是瞬間
-// 跳位。用 track id（不是 index）記目前排序跟目前播放中的是哪一首，這樣
-// 拖曳重排的時候不會因為 index 對不上而播錯歌。放開手才會呼叫 onReorder
-// 把最終順序存回 Firestore（只有本人查看自己收藏時才會傳這個 prop）。
-// export 出去讓側欄的「音頻」功能頁（components/AudioRoom.js）直接重用同一份
-// 元件——使用者要的是「跟收藏分頁裡一模一樣」，複製一份 UI 會立刻開始各自
-// 長歪，共用同一個元件才保證兩邊行為永遠一致。
-export function AudioQueuePlayer({ tracks, onPlayAudioQueue, onReorder }) {
-  const audioRef = useRef(null);
-  const [order, setOrder] = useState(() => tracks.map(t => t.id));
-  const orderRef = useRef(order);
-  const [currentId, setCurrentId] = useState(null);
-  const [playing, setPlaying] = useState(false);
-  const [repeatOne, setRepeatOne] = useState(false);
-  const [current, setCurrent] = useState(0);
-  const [duration, setDuration] = useState(0);
-  const [dragId, setDragId] = useState(null);
-  const [dragTop, setDragTop] = useState(0);
-  const dragInfo = useRef({ dragging: false, moved: false, grabOffsetY: 0, index: 0 });
-  const containerRef = useRef(null);
-
-  // 外面重新丟一份新的 tracks 進來（收藏了新的一首、取消收藏、或第一次載入）
-  // ——保留使用者已經手動排過的順序，新進來的補在最後面，被移除的直接濾掉。
-  useEffect(() => {
-    setOrder(prev => {
-      const incomingIds = tracks.map(t => t.id);
-      const incomingSet = new Set(incomingIds);
-      const kept = prev.filter(id => incomingSet.has(id));
-      const keptSet = new Set(kept);
-      const added = incomingIds.filter(id => !keptSet.has(id));
-      const next = [...kept, ...added];
-      orderRef.current = next;
-      return next;
-    });
-  }, [tracks]);
-
-  const byId = useMemo(() => new Map(tracks.map(t => [t.id, t])), [tracks]);
-  const orderedTracks = order.map(id => byId.get(id)).filter(Boolean);
-  const currentTrack = currentId != null ? (byId.get(currentId) || null) : null;
-
-  useEffect(() => {
-    const a = audioRef.current;
-    if (!a || currentId == null || !currentTrack) return;
-    // 影片來源的音頻收藏沒有 audioUrl，直接把 videoUrl 餵給 <audio> 元素——
-    // 瀏覽器本來就支援用 <audio> 播放影片檔案，只拿聲音軌、不理會畫面。
-    a.src = currentTrack.audioUrl || currentTrack.videoUrl;
-    a.play().catch(() => {});
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentId]);
-
-  useEffect(() => {
-    const a = audioRef.current;
-    if (!a) return;
-    const onPlay = () => setPlaying(true);
-    const onPause = () => setPlaying(false);
-    const onTime = () => setCurrent(a.currentTime);
-    const onLoaded = () => setDuration(a.duration || 0);
-    const onEnded = () => {
-      if (repeatOne) {
-        a.currentTime = 0;
-        a.play().catch(() => {});
-        return;
-      }
-      setCurrentId(id => {
-        if (id == null) return id;
-        const idx = orderRef.current.indexOf(id);
-        const nextId = idx >= 0 ? orderRef.current[idx + 1] : undefined;
-        return nextId ?? null;
-      });
-    };
-    a.addEventListener("play", onPlay);
-    a.addEventListener("pause", onPause);
-    a.addEventListener("timeupdate", onTime);
-    a.addEventListener("loadedmetadata", onLoaded);
-    a.addEventListener("ended", onEnded);
-    return () => {
-      a.removeEventListener("play", onPlay);
-      a.removeEventListener("pause", onPause);
-      a.removeEventListener("timeupdate", onTime);
-      a.removeEventListener("loadedmetadata", onLoaded);
-      a.removeEventListener("ended", onEnded);
-    };
-  }, [repeatOne]);
-
-  const togglePlay = () => {
-    const a = audioRef.current;
-    if (!a || currentId == null) return;
-    if (a.paused) a.play().catch(() => {}); else a.pause();
-  };
-  const playPrev = () => setCurrentId(id => {
-    const idx = id == null ? -1 : orderRef.current.indexOf(id);
-    return orderRef.current[Math.max(idx - 1, 0)] ?? id;
-  });
-  const playNext = () => setCurrentId(id => {
-    const idx = id == null ? -1 : orderRef.current.indexOf(id);
-    return orderRef.current[Math.min(idx + 1, orderRef.current.length - 1)] ?? id;
-  });
-
-  const commitReorder = () => {
-    if (onReorder) onReorder(orderRef.current.map(id => byId.get(id)).filter(Boolean));
-  };
-
-  const onRowPointerDown = (e, id, index) => {
-    if (e.pointerType === "mouse" && e.button !== 0) return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    dragInfo.current = { dragging: false, moved: false, grabOffsetY: e.clientY - rect.top, index };
-    setDragId(id);
-    try { e.currentTarget.setPointerCapture(e.pointerId); } catch (_) {}
-  };
-  const onRowPointerMove = (e, id) => {
-    if (dragId !== id || !containerRef.current) return;
-    const info = dragInfo.current;
-    const containerTop = containerRef.current.getBoundingClientRect().top;
-    const rowStep = AUDIO_ROW_HEIGHT + AUDIO_ROW_GAP;
-    const wantedTop = e.clientY - containerTop - info.grabOffsetY;
-    if (!info.dragging) {
-      if (Math.abs(wantedTop - info.index * rowStep) < 6) return;
-      info.dragging = true;
-    }
-    info.moved = true;
-    e.preventDefault();
-    const maxTop = (orderedTracks.length - 1) * rowStep;
-    setDragTop(Math.max(0, Math.min(maxTop, wantedTop)));
-    const targetIndex = Math.max(0, Math.min(orderedTracks.length - 1, Math.round(wantedTop / rowStep)));
-    if (targetIndex !== info.index) {
-      setOrder(prev => {
-        const next = [...prev];
-        const [moved] = next.splice(info.index, 1);
-        next.splice(targetIndex, 0, moved);
-        orderRef.current = next;
-        return next;
-      });
-      info.index = targetIndex;
-    }
-  };
-  const onRowPointerUp = (e, id, track) => {
-    if (dragId !== id) return;
-    const info = dragInfo.current;
-    setDragId(null);
-    if (info.moved) {
-      commitReorder();
-    } else {
-      if (onPlayAudioQueue) { onPlayAudioQueue(orderedTracks, info.index); }
-      else { currentId === id ? togglePlay() : setCurrentId(id); }
-    }
-  };
-
-  return (
-    <div>
-      <style>{"@keyframes audioSpin { to { transform: rotate(360deg); } }"}</style>
-      <audio ref={audioRef} style={{ display: "none" }} />
-      <div ref={containerRef} style={{
-        position: "relative",
-        height: orderedTracks.length ? orderedTracks.length * (AUDIO_ROW_HEIGHT + AUDIO_ROW_GAP) - AUDIO_ROW_GAP : 0,
-      }}>
-        {orderedTracks.map((t, i) => {
-          const isCurrent = currentId === t.id;
-          const isPlayingThis = isCurrent && playing;
-          const isDragging = dragId === t.id;
-          const top = isDragging ? dragTop : i * (AUDIO_ROW_HEIGHT + AUDIO_ROW_GAP);
-          return (
-            <div key={t.id}
-              onPointerDown={e => onRowPointerDown(e, t.id, i)}
-              onPointerMove={e => onRowPointerMove(e, t.id)}
-              onPointerUp={e => onRowPointerUp(e, t.id, t)}
-              onPointerCancel={() => setDragId(null)}
-              style={{
-                position: "absolute", left: 0, right: 0, top, height: AUDIO_ROW_HEIGHT,
-                display: "flex", alignItems: "center", gap: 12,
-                background: isCurrent ? "var(--panel-hover)" : "var(--panel)",
-                border: "1px solid var(--border)", borderRadius: 12, padding: "0 12px",
-                cursor: isDragging ? "grabbing" : "grab", boxSizing: "border-box",
-                touchAction: "none", userSelect: "none",
-                transition: isDragging ? "none" : "top 200ms ease",
-                boxShadow: isDragging ? "0 10px 24px rgba(0,0,0,0.25)" : "none",
-                zIndex: isDragging ? 10 : 1,
-              }}>
-              {t.userAvatarImage
-                ? <img src={t.userAvatarImage} alt={t.userNickname} style={{ width: 36, height: 36, borderRadius: "50%", objectFit: "cover", flexShrink: 0 }} draggable={false} />
-                : <div style={{ width: 36, height: 36, borderRadius: "50%", background: t.userColor || "var(--accent)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 16, color: "#fff", flexShrink: 0 }}>{t.userAvatar || "🎵"}</div>
-              }
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontSize: 13, fontWeight: 600, color: isCurrent ? "var(--accent)" : "var(--text)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                  {t.text?.trim() || "（未命名音樂）"}
-                </div>
-                <div style={{ fontSize: 11, color: "var(--text-faint)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{t.userNickname}</div>
-              </div>
-              {/* 音頻自己的圓形圖示——播放中會順時針轉動（跟黑膠唱片一樣的視覺
-                  語言），圖示本身在播放/暫停之間切換，不是「用戶頭像」那顆。 */}
-              <div style={{
-                width: 36, height: 36, borderRadius: "50%", flexShrink: 0,
-                background: isCurrent ? "var(--accent)" : "var(--panel-alt)",
-                border: isCurrent ? "none" : "1px solid var(--border)",
-                display: "flex", alignItems: "center", justifyContent: "center",
-                fontSize: 14, color: isCurrent ? "var(--accent-text)" : "var(--text-muted)",
-                animation: isPlayingThis ? "audioSpin 3s linear infinite" : "none",
-              }}>
-                {isPlayingThis ? "⏸" : "▶"}
-              </div>
-            </div>
-          );
-        })}
-      </div>
-
-      {currentTrack && (
-        <div style={{ position: "sticky", bottom: 8, marginTop: 12, background: "var(--panel)", border: "1px solid var(--border)", borderRadius: 12, padding: "8px 12px", display: "flex", alignItems: "center", gap: 10, boxShadow: "var(--card-shadow)" }}>
-          <button onClick={playPrev} disabled={order.indexOf(currentId) === 0} aria-label="上一首" style={{ background: "none", border: "none", color: "var(--text-muted)", cursor: "pointer", fontSize: 16, opacity: order.indexOf(currentId) === 0 ? 0.4 : 1 }}>⏮</button>
-          <button onClick={togglePlay} aria-label={playing ? "暫停" : "播放"} style={{ background: "var(--accent)", border: "none", borderRadius: "50%", width: 30, height: 30, color: "var(--accent-text)", cursor: "pointer", fontSize: 14, flexShrink: 0 }}>{playing ? "⏸" : "▶"}</button>
-          <button onClick={playNext} disabled={order.indexOf(currentId) === order.length - 1} aria-label="下一首" style={{ background: "none", border: "none", color: "var(--text-muted)", cursor: "pointer", fontSize: 16, opacity: order.indexOf(currentId) === order.length - 1 ? 0.4 : 1 }}>⏭</button>
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ fontSize: 12, fontWeight: 700, color: "var(--text)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{currentTrack.text?.trim() || "（未命名音樂）"}</div>
-            <div style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 3 }}>
-              <span style={{ fontSize: 10, color: "var(--text-faint)" }}>{formatAudioTime(current)}</span>
-              <div style={{ flex: 1, height: 3, background: "var(--border)", borderRadius: 2 }}>
-                <div style={{ width: duration ? `${(current / duration) * 100}%` : "0%", height: "100%", background: "var(--accent)", borderRadius: 2 }} />
-              </div>
-              <span style={{ fontSize: 10, color: "var(--text-faint)" }}>{formatAudioTime(duration)}</span>
-            </div>
-          </div>
-          <button onClick={() => setRepeatOne(v => !v)} title="單曲循環" aria-pressed={repeatOne}
-            style={{ background: repeatOne ? "var(--accent-active)" : "none", border: "1px solid var(--border)", borderRadius: "50%", width: 28, height: 28, color: repeatOne ? "var(--accent)" : "var(--text-faint)", cursor: "pointer", fontSize: 13, flexShrink: 0 }}>
-            🔁
-          </button>
-        </div>
-      )}
-    </div>
-  );
-}
-
-// 播放順序選單——目前只有「順序播放」是真的做出來的模式（AudioQueuePlayer
-// 本來就是這樣播的：按完一首自動接下一首），隨機播放/單曲循環清單這些
-// 之後再做，先做版面讓使用者知道以後這裡會有更多選項可選。
-const PLAYBACK_MODES = [
-  { id: "sequence", label: "順序播放", icon: "➡️", ready: true },
-  { id: "shuffle", label: "隨機播放", icon: "🔀", ready: false },
-  { id: "repeatAll", label: "整份收藏循環", icon: "🔁", ready: false },
-];
-// 同 AudioQueuePlayer：export 給 AudioRoom.js 重用，兩邊共用同一顆播放模式選單。
-export function PlaybackModeMenu({ value, onChange }) {
-  const [open, setOpen] = useState(false);
-  const btnRef = useRef(null);
-  const current = PLAYBACK_MODES.find(m => m.id === value) || PLAYBACK_MODES[0];
-  return (
-    <div style={{ position: "relative" }}>
-      <button ref={btnRef} onClick={() => setOpen(v => !v)} type="button"
-        style={{ display: "flex", alignItems: "center", gap: 5, background: "var(--panel-alt)", border: "1px solid var(--border)", borderRadius: 20, padding: "5px 12px", color: "var(--text-muted)", cursor: "pointer", fontSize: 12, fontWeight: 600 }}>
-        {current.icon} {current.label} <span style={{ fontSize: 9 }}>▾</span>
-      </button>
-      <PortalPopover anchorRef={btnRef} open={open} onClose={() => setOpen(false)} placement="bottom-right" minWidth={170}>
-        <div style={{ background: "var(--panel)", border: "1px solid var(--border)", borderRadius: 10, boxShadow: "var(--card-shadow)", overflow: "hidden" }}>
-          {PLAYBACK_MODES.map(m => (
-            <button key={m.id} disabled={!m.ready}
-              onClick={() => { if (m.ready) { onChange(m.id); setOpen(false); } }}
-              style={{ display: "flex", alignItems: "center", gap: 8, width: "100%", textAlign: "left", background: m.id === value ? "var(--panel-hover)" : "none", border: "none", padding: "9px 12px", color: m.ready ? "var(--text)" : "var(--text-dim)", cursor: m.ready ? "pointer" : "default", fontSize: 13 }}>
-              <span>{m.icon}</span>
-              <span style={{ flex: 1 }}>{m.label}</span>
-              {!m.ready && <span style={{ fontSize: 10, color: "var(--text-faint)" }}>即將推出</span>}
-              {m.id === value && <span style={{ color: "var(--accent)" }}>✓</span>}
-            </button>
-          ))}
-        </div>
-      </PortalPopover>
-    </div>
-  );
-}
+// Shared audio UI keeps mobile tap, sorting, and playback behavior consistent.
+export { AudioQueuePlayer, PlaybackModeMenu } from "./AudioQueuePlayer";
 
 // 收藏分頁：影片收藏、音頻收藏都是真資料（收藏貼文裡分別帶 videoUrl／
 // audioUrl 的），影片縮圖沿用 VideosTab 的 VideoThumb，音頻是上面那個
 // AudioQueuePlayer（順序播放＋單曲循環）。
 function FavoritesTab({ profile, isOwner, favoritePosts, favoritesLoaded, onOpen, onPlayAudioQueue }) {
   const [saving, setSaving] = useState(false);
-  const [playbackMode, setPlaybackMode] = useState("sequence");
+  const [playbackMode, setPlaybackMode] = usePlaybackMode();
   const isPublic = profile.favoritesPublic !== false; // 沒設過欄位 = 預設公開
 
   const togglePublic = async () => {
@@ -1132,7 +850,8 @@ function MediaLightbox({ mediaList, index, profile, viewerUid, myProfile, isMobi
             <div style={{ display: "flex", alignItems: "center", gap: 18, marginTop: 12 }}>
               <button onClick={toggleLike} disabled={likeBusy}
                 style={{ display: "flex", alignItems: "center", gap: 5, background: "none", border: "none", cursor: "pointer", color: liked ? "#ef4444" : "var(--text-faint)", fontSize: 13, fontWeight: 600, padding: 0 }}>
-                <span style={{ fontSize: 17 }}>{liked ? "❤️" : "🤍"}</span> {(post.likes || []).length}
+                <img src="/icons/like-heart.png" alt="" aria-hidden="true"
+                  style={{ width: 19, height: 19, objectFit: "contain", display: "block", flexShrink: 0, filter: liked ? "none" : "grayscale(1) opacity(0.42)", transition: "filter 0.15s ease" }} /> {(post.likes || []).length}
               </button>
               <span style={{ display: "flex", alignItems: "center", gap: 5, color: "var(--text-faint)", fontSize: 13, fontWeight: 600 }}>
                 <span style={{ fontSize: 17 }}>💬</span> {comments.length}
@@ -1203,7 +922,7 @@ function MediaLightbox({ mediaList, index, profile, viewerUid, myProfile, isMobi
 // page, direct/shareable link) and embedded inline inside ChatRoom's Feed
 // pane (see ChatRoom.js's viewProfileUid state) so clicking a post author
 // never leaves the chat SPA. `embedded`/`onClose` only affect page chrome
-// (header back-vs-close button, root sizing, global CSS resets, bottom tab
+// (error-state navigation, root sizing, global CSS resets, bottom tab
 // bar) — every Firebase query/write below is identical either way.
 export default function ProfileView({ uid, embedded = false, onClose, onOpenProfile, initialTab = "posts", onPlayAudioQueue }) {
   const router = useRouter();
@@ -1404,8 +1123,7 @@ export default function ProfileView({ uid, embedded = false, onClose, onOpenProf
   const acceptFriendRequest = async () => {
     if (!viewerUid || !profile) return;
     try {
-      await updateDoc(doc(db, "users", viewerUid), { friends: arrayUnion(profile.uid), pendingIn: arrayRemove(profile.uid) });
-      await updateDoc(doc(db, "users", profile.uid), { friends: arrayUnion(viewerUid), pendingOut: arrayRemove(viewerUid) });
+      await acceptFriendship(viewerUid, profile.uid);
       toast("已成為好友", "success");
     } catch (e) {
       console.error("[ProfileView] acceptFriendRequest failed", e);
@@ -1529,16 +1247,6 @@ export default function ProfileView({ uid, embedded = false, onClose, onOpenProf
     if (idx >= 0) { setLightboxList(list); setMediaLightboxIndex(idx); }
   };
 
-  // 浮在封面上的返回鍵——只有圖示，沒有方塊背景也沒有邊框。drop-shadow 是
-  // 為了讓它在任何一張使用者自訂封面照片上都還看得見，不是背景色塊。
-  const backBtnStyle = {
-    display: "flex", alignItems: "center", justifyContent: "center",
-    width: 34, height: 34, background: "none", border: "none", padding: 0,
-    color: "var(--text)", fontSize: 22, lineHeight: 1, cursor: "pointer",
-    textDecoration: "none", pointerEvents: "auto",
-    filter: "drop-shadow(0 1px 3px rgba(0,0,0,0.45))",
-  };
-
   return (
     <>
       {embedded ? (
@@ -1555,7 +1263,6 @@ export default function ProfileView({ uid, embedded = false, onClose, onOpenProf
             .pv-embedded input, .pv-embedded textarea, .pv-embedded select { font-size: 16px !important; }
             .pv-embedded .pp-banner { height: 140px !important; }
             .pv-embedded .pp-avatar { width: 84px !important; height: 84px !important; }
-            .pv-embedded .pp-avatar-row { margin-top: -42px !important; }
           }
         `}</style>
       ) : (
@@ -1574,7 +1281,6 @@ export default function ProfileView({ uid, embedded = false, onClose, onOpenProf
 
             .pp-banner { height: 140px !important; }
             .pp-avatar { width: 84px !important; height: 84px !important; }
-            .pp-avatar-row { margin-top: -42px !important; }
             .pp-root { padding-bottom: calc(var(--mobile-tabbar-h) + env(safe-area-inset-bottom)); }
           }
         `}</style>
@@ -1624,16 +1330,6 @@ export default function ProfileView({ uid, embedded = false, onClose, onOpenProf
 
       <div className={embedded ? "pp-root pv-embedded" : "pp-root"} style={{ minHeight: embedded ? 0 : "100vh", minWidth: 0, flex: embedded ? 1 : undefined, display: "flex", flexDirection: "column", position: "relative", background: "var(--panel-alt)", color: "var(--text)", fontFamily: "var(--font-body)", boxSizing: "border-box" }}>
 
-        {/* Keep the back control outside the scrolling content. Embedded profiles
-            anchor to their pane, standalone profiles anchor to the viewport. */}
-        <header data-profile-back style={{ position: embedded ? "absolute" : "fixed", top: embedded ? 10 : "max(10px, env(safe-area-inset-top))", left: 10, zIndex: 50, pointerEvents: "none" }}>
-          {embedded ? (
-            <button className={styles.backControl} onClick={onClose} aria-label="返回動態消息" style={backBtnStyle}>←</button>
-          ) : (
-            <Link className={styles.backControl} href="/" aria-label="返回聊天室" style={backBtnStyle}>←</Link>
-          )}
-        </header>
-
         <main data-profile-content style={embedded ? { flex: 1, minHeight: 0, minWidth: 0, overflowY: "auto" } : undefined}>
         {/* Banner */}
         <div className="pp-banner" style={{ height: 200, position: "relative", overflow: "hidden", ...bannerStyle }}>
@@ -1670,7 +1366,7 @@ export default function ProfileView({ uid, embedded = false, onClose, onOpenProf
 
         {/* Avatar + actions row */}
         <div className={styles.headerContent} style={{ maxWidth: 600, margin: "0 auto", padding: "0 16px" }}>
-          <div className={`pp-avatar-row ${styles.avatarRow}`} style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", marginTop: -52, marginBottom: 12 }}>
+          <div className={`pp-avatar-row ${styles.avatarRow}`} style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 12 }}>
             <ProfileAvatar profile={profile} isOwner={isOwner} status={st} onRequestChange={() => avatarFileRef.current?.click()} />
             {isOwner && <input ref={avatarFileRef} type="file" accept="image/*" style={{ display: "none" }} onChange={openCrop("avatar")} />}
 

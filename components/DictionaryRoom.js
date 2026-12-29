@@ -6,6 +6,12 @@ import { lookupDeep } from "../lib/spanishDeepDict";
 import { getFrenchShard, normalizeFrench } from "../lib/frenchDictionary";
 import GrammarLearningCard from "./GrammarLearningCard";
 import { toast } from "../lib/toast";
+import { resolveSpanishEntry, resolveConfirmedSpanishVerbEntry, applySpanishEntryEdit } from "../lib/spanishDictionaryEntries";
+import useSpanishDictionaryVerb from "../lib/useSpanishDictionaryVerb";
+import useSpanishConjugationPreferences from "../lib/useSpanishConjugationPreferences";
+import SpanishConjugationSettings from "./SpanishConjugationSettings";
+import SpanishDictionaryConjugation, { SpanishVerbCandidates, SpanishConjugationStatus } from "./SpanishDictionaryConjugation";
+import dictionaryStyles from "./DictionaryRoom.module.css";
 
 const EN_LETTERS = "abcdefghijklmnopqrstuvwxyz".split("");
 const ES_LETTERS = [...EN_LETTERS, "ñ"];
@@ -136,10 +142,10 @@ function speak(word, lang, audioUrl = "") {
   window.speechSynthesis.speak(utter);
 }
 
-function WordCard({ word, data, lang, onWordClick, onEdit, onAddToVocab }) {
+function WordCard({ word, data, lang, onWordClick, onEdit, onAddToVocab, children }) {
   const translation = data.t || data.en;
   return (
-    <div style={{ background: "var(--panel)", border: "1px solid var(--border)", borderRadius: 10,
+    <div data-dictionary-word={word} style={{ background: "var(--panel)", border: "1px solid var(--border)", borderRadius: 14,
       padding: "12px 14px", marginBottom: 8, display: "flex", flexDirection: "column" }}>
       <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between" }}>
       <div style={{ flex: 1, minWidth: 0 }}>
@@ -168,10 +174,10 @@ function WordCard({ word, data, lang, onWordClick, onEdit, onAddToVocab }) {
             </span>
           )}
         </div>
-        {translation && (
+        {!data.senses?.length && translation && (
           <div style={{ fontSize: 14, color: "var(--text)", lineHeight: 1.5 }}>{translation}</div>
         )}
-        {lang !== "en" && data.t && data.en && (
+        {!data.senses?.length && lang !== "en" && data.t && data.en && (
           <div style={{ fontSize: 12, color: "var(--text-faint)", marginTop: 2 }}>{data.en}</div>
         )}
       </div>
@@ -190,12 +196,20 @@ function WordCard({ word, data, lang, onWordClick, onEdit, onAddToVocab }) {
             fontWeight: 700, lineHeight: 1.6, letterSpacing: 1 }}>＋</button>
       </div>
       </div>
+      {data.senses?.map(sense => <div key={sense.id} className={dictionaryStyles.sense} data-dictionary-sense={sense.pos}>
+        <span className={dictionaryStyles.pos}>{sense.label || sense.pos}</span>
+        <p>{sense.zh || sense.en || "暫無釋義"}</p>
+        {sense.zh && sense.en && <small lang="en">{sense.en}</small>}
+        {sense.id === data.verbSenseId && children}
+      </div>)}
+      {(!data.senses?.length || !data.verbSenseId) && children}
     </div>
   );
 }
 
-export default function DictionaryRoom() {
+export default function DictionaryRoom({ initialLang, initialQuery = "" } = {}) {
   const [lang, setLang] = useState(() => {
+    if (DICTIONARY_META[initialLang]) return initialLang;
     if (typeof window === "undefined") return "en";
     const saved = localStorage.getItem("dictLang");
     return DICTIONARY_META[saved] ? saved : "en";
@@ -204,8 +218,16 @@ export default function DictionaryRoom() {
   const [search, setSearch] = useState("");
   const [shardData, setShardData] = useState({});
   const [loading, setLoading] = useState(false);
+  const [searchError, setSearchError] = useState(false);
   const [page, setPage] = useState(1);
   const shardCache = useRef({});
+  const searchRequest = useRef(0);
+  const initialSearchDone = useRef(false);
+  const [lemmaEntry, setLemmaEntry] = useState({ lemma: "", data: null });
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [, setEditsRevision] = useState(0);
+  const preferences = useSpanishConjugationPreferences();
+  const verbResult = useSpanishDictionaryVerb(search, lang === "es");
 
   const [popup, setPopup] = useState(null); // { word, data, deepData, x, y }
   const [deepModal, setDeepModal] = useState(null); // { entry, basicData, word }
@@ -220,7 +242,11 @@ export default function DictionaryRoom() {
   const [addingList, setAddingList] = useState(null);
   const [addSuccess, setAddSuccess] = useState(null);
 
-  useEffect(() => { loadAllEdits(); }, []);
+  useEffect(() => {
+    let active = true;
+    loadAllEdits().then(() => { if (active) setEditsRevision(value => value + 1); });
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
     const uid = auth.currentUser?.uid;
@@ -252,38 +278,71 @@ export default function DictionaryRoom() {
     }
     const dir = langKey === "es" ? "dict-es" : "dict";
     const res = await fetch(`/${dir}/${letter}.json`);
-    const data = res.ok ? await res.json() : {};
+    if (!res.ok) throw new Error("Dictionary shard unavailable");
+    const raw = await res.json();
+    const data = langKey === "es" ? Object.fromEntries(Object.entries(raw).map(([word, entry]) => [word.normalize("NFC"), resolveSpanishEntry(word, entry)])) : raw;
     shardCache.current[key] = data;
     return data;
   }, []);
 
   const selectLetter = useCallback(async (letter) => {
+    const request = ++searchRequest.current;
     setSearch("");
     setActiveLetter(letter);
     setPage(1);
     setLoading(true);
-    const data = await loadShard(lang, letter);
-    setShardData(data);
-    setLoading(false);
+    setSearchError(false);
+    setShardData({});
+    try {
+      const data = await loadShard(lang, letter);
+      if (request === searchRequest.current) setShardData(data);
+    } catch { if (request === searchRequest.current) setSearchError(true); }
+    finally { if (request === searchRequest.current) setLoading(false); }
   }, [lang, loadShard]);
 
   const handleSearch = useCallback(async (val) => {
+    const request = ++searchRequest.current;
     setSearch(val);
     setPage(1);
-    if (!val) return;
-    const rawFirst = val[0].toLowerCase();
-    if (!/[a-zàâæçéèêëîïôœùûüÿáíóúñ]/i.test(rawFirst)) return;
-    const first = lang === "es" && /^ñ/i.test(rawFirst) ? "ñ"
+    setShardData({});
+    setSearchError(false);
+    setActiveLetter(null);
+    const normalized = val.trim().normalize("NFC").toLocaleLowerCase(lang === "es" ? "es" : "en");
+    const rawFirst = normalized[0];
+    if (!normalized || !/[a-zàâæçéèêëîïôœùûüÿáíóúñ]/i.test(rawFirst)) { setLoading(false); return; }
+    const first = lang === "es" ? rawFirst
       : lang === "fr" ? normalizeFrench(rawFirst).charAt(0)
       : rawFirst.normalize("NFD").replace(/[̀-ͯ]/g, "");
     setLoading(true);
-    const data = await loadShard(lang, first);
-    setShardData(data);
     setActiveLetter(first);
-    setLoading(false);
+    try {
+      const data = await loadShard(lang, first);
+      if (request === searchRequest.current) setShardData(data);
+    } catch { if (request === searchRequest.current) setSearchError(true); }
+    finally { if (request === searchRequest.current) setLoading(false); }
   }, [lang, loadShard]);
 
+  useEffect(() => {
+    if (initialSearchDone.current) return;
+    initialSearchDone.current = true;
+    if (initialQuery) handleSearch(initialQuery);
+  }, [initialQuery, handleSearch]);
+
+  useEffect(() => {
+    const lemma = verbResult.lemma;
+    if (!lemma) return;
+    let current = true;
+    const letter = lemma[0];
+    loadShard("es", letter).then(shard => {
+      if (current) setLemmaEntry({ lemma, data: resolveSpanishEntry(lemma, shard[lemma] || {}) });
+    }).catch(() => { if (current) setLemmaEntry({ lemma, data: resolveSpanishEntry(lemma, {}) }); });
+    return () => { current = false; };
+  }, [verbResult.lemma, loadShard]);
+
   const switchLang = useCallback((newLang) => {
+    ++searchRequest.current;
+    setLoading(false);
+    setSearchError(false);
     setLang(newLang);
     if (typeof window !== "undefined") localStorage.setItem("dictLang", newLang);
     setActiveLetter(null);
@@ -310,7 +369,7 @@ export default function DictionaryRoom() {
     let x = rect.left;
     let y = rect.bottom + 6;
     const edit = getEdit(lang, word);
-    const mergedData = edit ? { ...wordData, ...edit } : wordData;
+    const mergedData = edit ? (lang === "es" ? applySpanishEntryEdit(wordData, edit) : { ...wordData, ...edit }) : wordData;
     const deepData = lang === "es" ? lookupDeep(word) : null;
     const pw = deepData ? 340 : (mergedData?.src || mergedData?.etymologyText || mergedData?.coreImage) ? 392 : 320;
     if (x + pw > window.innerWidth) x = Math.max(8, window.innerWidth - pw - 8);
@@ -330,7 +389,9 @@ export default function DictionaryRoom() {
     setSaving(true);
     try {
       const saved = await saveEdit(editModal.lang, editModal.word, editForm);
-      setShardData(prev => ({ ...prev, [editModal.word]: { ...(prev[editModal.word] || {}), ...saved } }));
+      setShardData(prev => ({ ...prev, [editModal.word]: editModal.lang === "es"
+        ? applySpanishEntryEdit(resolveSpanishEntry(editModal.word, prev[editModal.word] || {}), saved)
+        : { ...(prev[editModal.word] || {}), ...saved } }));
       setEditModal(null);
     } catch {
       toast("儲存失敗。請到 Firebase Console → Firestore → 規則，確認 dictEdits 集合允許寫入。");
@@ -372,29 +433,39 @@ export default function DictionaryRoom() {
 
   const stripAccents = s => lang === "fr"
     ? normalizeFrench(s)
-    : s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+    : lang === "es" ? s.normalize("NFC").toLocaleLowerCase("es") : s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
   const filtered = (() => {
     const entries = Object.entries(shardData);
     if (!entries.length) return [];
-    const q = search.toLowerCase();
+    const q = search.trim().normalize("NFC").toLowerCase();
     const qStripped = stripAccents(q);
     const matched = q ? entries.filter(([w]) => {
       return w.toLowerCase().includes(q) || stripAccents(w).includes(qStripped);
     }) : entries;
-    return matched.sort(([a], [b]) => a.localeCompare(b, DICTIONARY_META[lang].locale));
+    return matched.sort(([a], [b]) => Number(stripAccents(b) === qStripped) - Number(stripAccents(a) === qStripped) || a.localeCompare(b, DICTIONARY_META[lang].locale));
   })();
 
   const visible = filtered.slice(0, page * PAGE_SIZE);
   const hasMore = visible.length < filtered.length;
+  const exact = visible.find(([word]) => word.normalize("NFC").toLowerCase() === search.trim().normalize("NFC").toLowerCase());
+  const lemma = verbResult.lemma;
+  const verbData = lemma ? resolveConfirmedSpanishVerbEntry(lemma, shardData[lemma] || (lemmaEntry.lemma === lemma ? lemmaEntry.data : null)) : null;
+  const table = lemma ? <SpanishDictionaryConjugation result={verbResult} selectedIds={preferences.selectedIds} onSettings={() => setSettingsOpen(true)} /> : null;
+  const renderCard = (word, data, child = null) => {
+    const edit = getEdit(lang, word);
+    const displayData = edit ? (lang === "es" ? applySpanishEntryEdit(data, edit) : { ...data, ...edit }) : data;
+    return <WordCard key={word} word={word} data={displayData} lang={lang}
+      onWordClick={handleWordClick} onEdit={openEdit} onAddToVocab={(w, d) => setVocabModal({ word: w, data: d })}>{child}</WordCard>;
+  };
 
   return (
-    <div style={{ flex: 1, minHeight: 0, background: "var(--bg)", display: "flex", flexDirection: "column", height: "100%", overflow: "hidden", color: "var(--text)" }}>
+    <div className={dictionaryStyles.root} style={{ flex: 1, minHeight: 0, background: "var(--bg)", display: "flex", flexDirection: "column", height: "100%", overflow: "hidden", color: "var(--text)" }}>
 
       {/* Header */}
       <div style={{ padding: "16px 20px 0", background: "var(--panel-alt)", borderBottom: "1px solid var(--panel)", flexShrink: 0 }}>
 
         {/* Title row + lang toggle */}
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
+        <div className={dictionaryStyles.titleRow}>
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
             <span style={{ fontSize: 22 }}>📖</span>
             <div>
@@ -404,12 +475,12 @@ export default function DictionaryRoom() {
               </div>
             </div>
           </div>
-          <div style={{ display: "flex", gap: 4, background: "var(--panel)", borderRadius: 8, padding: 3 }}>
+          <div className={dictionaryStyles.languages}>
             {Object.entries(DICTIONARY_META).map(([k, meta]) => (
               <button key={k} onClick={() => switchLang(k)}
                 style={{ padding: "5px 14px", borderRadius: 6, border: "none", cursor: "pointer", fontSize: 13, fontWeight: 700,
                   background: lang === k ? "var(--accent-active)" : "transparent",
-                  color: lang === k ? "#fff" : "var(--text-faint)", transition: "all 0.15s" }}>
+                  color: lang === k ? "var(--accent)" : "var(--text-faint)", transition: "all 0.15s" }}>
                 {meta.label}
               </button>
             ))}
@@ -420,6 +491,7 @@ export default function DictionaryRoom() {
         <div style={{ marginBottom: 12, position: "relative" }}>
           <span style={{ position: "absolute", left: 10, top: "50%", transform: "translateY(-50%)", color: "var(--text-dim)", fontSize: 14, pointerEvents: "none" }}>🔍</span>
           <input
+            aria-label="字典搜尋" autoCapitalize="none" autoCorrect="off" spellCheck={false}
             value={search}
             onChange={e => handleSearch(e.target.value)}
             placeholder={DICTIONARY_META[lang].placeholder}
@@ -456,7 +528,7 @@ export default function DictionaryRoom() {
       />
 
       {/* Word list */}
-      <div style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: 16 }}>
+      <div data-dictionary-results className={dictionaryStyles.results}>
 
         {!activeLetter && !search && (
           <div style={{ textAlign: "center", color: "var(--text-faint)", padding: 60 }}>
@@ -470,16 +542,19 @@ export default function DictionaryRoom() {
           <div style={{ textAlign: "center", color: "var(--text-faint)", padding: 40, fontSize: 14 }}>載入中...</div>
         )}
 
-        {!loading && activeLetter && filtered.length === 0 && (
+        {searchError && <div role="alert" className={dictionaryStyles.notice}>字典載入失敗 <button onClick={() => search.trim() ? handleSearch(search) : selectLetter(activeLetter)}>重試</button></div>}
+        {!loading && !searchError && activeLetter && filtered.length === 0 && !lemma && verbResult.status !== "loading" && verbResult.candidates.length === 0 && (
           <div style={{ textAlign: "center", color: "var(--text-faint)", padding: 40 }}>找不到符合的單字</div>
         )}
 
-        {!loading && visible.map(([word, data]) => (
-          <WordCard key={word} word={word} data={data} lang={lang}
-            onWordClick={handleWordClick}
-            onEdit={(w, d) => openEdit(w, d)}
-            onAddToVocab={(w, d) => setVocabModal({ word: w, data: d })} />
-        ))}
+        {!loading && exact && exact[0] !== lemma && renderCard(...exact)}
+        {lang === "es" && <SpanishVerbCandidates result={verbResult} />}
+        {lemma && <>
+          {lemma !== verbResult.query && <p className={dictionaryStyles.mapping} lang="es">{verbResult.query} → {lemma}</p>}
+          {renderCard(lemma, verbData, table)}
+        </>}
+        {lang === "es" && search.trim() && !lemma && <SpanishConjugationStatus status={verbResult.status === "ready" ? "idle" : verbResult.status} onRetry={verbResult.retry} />}
+        {!loading && visible.filter(([word]) => word !== lemma && word !== exact?.[0]).map(([word, data]) => renderCard(word, data))}
 
         {!loading && hasMore && (
           <div style={{ textAlign: "center", padding: "12px 0 24px" }}>
@@ -497,12 +572,15 @@ export default function DictionaryRoom() {
             <button onClick={() => setDeepModal({ word: search.trim().toLowerCase() })}
               style={{ padding: "10px 20px", borderRadius: 10, border: "1px solid rgba(99,102,241,0.4)",
                 background: "rgba(99,102,241,0.1)", color: "#a78bfa", fontWeight: 700, cursor: "pointer", fontSize: 13 }}>
-              🧠 用 Grammar Learning Card 查看「{search.trim()}」（含動詞變位・代名詞・介系詞解釋）
+              Grammar Learning Card · 詳細用法
             </button>
           </div>
         )}
 
+        {lang === "es" && search.trim() && <a href="/dict-es/SOURCE.md" target="_blank" rel="noreferrer" className={dictionaryStyles.source}>詞義來源與授權</a>}
+
       </div>
+      <SpanishConjugationSettings open={settingsOpen} onClose={() => setSettingsOpen(false)} />
 
       {/* Small popup */}
       {popup && (

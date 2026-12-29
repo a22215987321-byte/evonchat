@@ -1,0 +1,112 @@
+.overlay {
+  --panel: #fff;
+  --panel-alt: #fff;
+  --text: #293743;
+  --text-muted: #52616d;
+  --border: #cbd5df;
+  position: fixed;
+  top: var(--calendar-viewport-top, 0px);
+  left: var(--calendar-viewport-left, 0px);
+  width: var(--calendar-viewport-width, 100%);
+  height: var(--calendar-viewport-height, 100dvh);
+  max-height: var(--calendar-viewport-height, 100dvh);
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  box-sizing: border-box;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+  overscroll-behavior: none;
+  z-index: 1400;
+  color: var(--text);
+  font-family: var(--font-body);
+}
+.overlay[hidden] { display: none; }
+.backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(25, 38, 52, .2);
+  opacity: var(--calendar-backdrop-opacity, 1);
+  transition: opacity 240ms ease;
+  touch-action: none;
+}
+.sheet {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: var(--calendar-drag-height, 80%);
+  min-height: 0;
+  min-width: 0;
+  max-height: 100%;
+  overflow: hidden;
+  box-sizing: border-box;
+  border-radius: 24px 24px 0 0;
+  background: var(--panel-alt);
+  box-shadow: 0 -8px 32px rgba(25, 38, 52, .12);
+  transform: translate3d(0, var(--calendar-drag-y, 0px), 0);
+  transition: height 240ms cubic-bezier(.2, .7, .25, 1), transform 240ms cubic-bezier(.2, .7, .25, 1), border-radius 240ms ease;
+}
+.expanded { height: var(--calendar-drag-height, 100%); border-radius: 0; }
+.sheet[data-sheet-dragging='true'] { transition: none; user-select: none; will-change: transform, height; }
+.overlay:has(.sheet[data-sheet-dragging='true']) .backdrop { transition: none; }
+.sheet[data-sheet-closing='true'] { pointer-events: none; }
+.dragHandle {
+  flex: 0 0 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 30px;
+  border: 0;
+  padding: 0;
+  color: var(--text-muted);
+  background: transparent;
+  cursor: ns-resize;
+  touch-action: none;
+}
+.dragHandle > span { width: 38px; height: 5px; border-radius: 5px; background: #b9c3cc; }
+.dragHandle:focus-visible { outline: 2px solid #526f91; outline-offset: -3px; }
+.header {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--panel);
+  background: var(--panel-alt);
+  touch-action: none;
+}
+.expanded .header { padding-top: calc(env(safe-area-inset-top) + 8px); }
+.expanded .dragHandle { padding-top: env(safe-area-inset-top); flex-basis: calc(30px + env(safe-area-inset-top)); height: calc(30px + env(safe-area-inset-top)); }
+.header > span { flex: 1; font-weight: 700; font-size: 14px; }
+.header > button {
+  min-height: 44px;
+  min-width: 44px;
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 5px 10px;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 13px;
+}
+.content {
+  flex: 1 1 0;
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: none;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.content:has(> [data-calendar-panel-open]) { display: flex; flex-direction: column; overflow-y: hidden !important; }
+.content > [data-calendar-panel-open] { flex: 1 1 0 !important; height: 100% !important; min-height: 0 !important; overflow: hidden; }
+@media (prefers-reduced-motion: reduce) {
+  .sheet, .backdrop { transition: none; }
+}

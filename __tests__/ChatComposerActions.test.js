@@ -23,9 +23,9 @@ afterEach(async () => {
   delete global.document;
   delete global.IS_REACT_ACT_ENVIRONMENT;
 });
-const render = async (uploading = false) => {
+const render = async (uploading = false, zIndex) => {
   await act(async () => root.render(<ChatComposerActions anchorRef={anchorRef}
-    onUpload={upload} onEmoji={emoji} onOpen={onOpen} uploading={uploading} isMobile />));
+    onUpload={upload} onEmoji={emoji} onOpen={onOpen} uploading={uploading} isMobile zIndex={zIndex} />));
 };
 const click = async el => { expect(el).not.toBeNull(); await act(async () => Simulate.click(el)); };
 const button = text => [...document.querySelectorAll("button")].find(el => el.textContent === text);
@@ -65,4 +65,14 @@ test("uploading disables the entry", async () => {
   expect(anchorRef.current.disabled).toBe(true);
   expect(anchorRef.current.getAttribute("aria-label")).toBe("正在上傳附件");
   expect(document.querySelector('[role="group"]')).toBeNull();
+});
+
+test("lesson actions appear above the English mode while ordinary actions keep their stacking order", async () => {
+  await render();
+  await click(anchorRef.current);
+  expect(document.querySelector('[role="group"]').parentElement.style.zIndex).toBe("2000");
+  await click(anchorRef.current);
+  await render(false, 2200);
+  await click(anchorRef.current);
+  expect(document.querySelector('[role="group"]').parentElement.style.zIndex).toBe("2200");
 });

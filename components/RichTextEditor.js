@@ -1,15 +1,19 @@
 import { useEffect, useState, useCallback, useRef } from "react";
 import { useEditor, EditorContent } from "@tiptap/react";
 import { Extension } from "@tiptap/core";
+import { TextSelection } from "@tiptap/pm/state";
+import { closeHistory } from "@tiptap/pm/history";
+import { formattingClickTarget } from "../lib/formattingEditorSelection";
 import StarterKit from "@tiptap/starter-kit";
 import Underline from "@tiptap/extension-underline";
 import TextAlign from "@tiptap/extension-text-align";
 import { TextStyle } from "@tiptap/extension-text-style";
 import { Color } from "@tiptap/extension-color";
+import { TableKit } from "@tiptap/extension-table";
 import {
   Bold, Italic, Underline as UnderlineIcon, Strikethrough,
   AlignLeft, AlignCenter, AlignRight, AlignJustify,
-  List, ListOrdered, Undo2, Redo2, Search, Type, Palette, X,
+  List, ListOrdered, Undo2, Redo2, Search, Type, Palette, X, Table2,
 } from "lucide-react";
 
 // 專案檔案庫的所見即所得編輯器。原本是一個編輯 Markdown 的 textarea，但
@@ -70,14 +74,20 @@ function Btn({ on, disabled, title, onClick, children }) {
   );
 }
 
-export default function RichTextEditor({ value, onChange, onBlur }) {
+export default function RichTextEditor({ value, onChange, onBlur, symbolShortcuts = false }) {
   const [, force] = useState(0);
   const [findOpen, setFindOpen] = useState(false);
   const [findText, setFindText] = useState("");
   const [replaceText, setReplaceText] = useState("");
   const [findMsg, setFindMsg] = useState("");
   const [menu, setMenu] = useState(null); // "size" | "color" | null
+  const [lineBold, setLineBold] = useState(false);
+  const [tableRows, setTableRows] = useState(4);
+  const [tableCols, setTableCols] = useState(2);
+  const tableMenuRef = useRef(null);
+  const tableButtonRef = useRef(null);
   const lastValueRef = useRef(value);
+  const tapRef = useRef(null);
 
   const editor = useEditor({
     immediatelyRender: false, // Next.js SSR：不要在伺服器端就渲染
@@ -88,8 +98,10 @@ export default function RichTextEditor({ value, onChange, onBlur }) {
       Color,
       FontSize,
       TextAlign.configure({ types: ["heading", "paragraph"] }),
+      ...(symbolShortcuts ? [TableKit.configure({ table: { resizable: false, renderWrapper: true, cellMinWidth: 90 } })] : []),
     ],
     content: value || "",
+    editorProps: { attributes: { "aria-label": "文字內容" } },
     onUpdate: ({ editor }) => {
       const html = editor.getHTML();
       lastValueRef.current = html;
@@ -107,8 +119,18 @@ export default function RichTextEditor({ value, onChange, onBlur }) {
     if (!editor) return;
     if (value === lastValueRef.current) return;
     lastValueRef.current = value;
+    setLineBold(false);
     editor.commands.setContent(value || "", { emitUpdate: false });
   }, [value, editor]);
+
+  useEffect(() => {
+    if (menu !== "table") return;
+    const outside = event => {
+      if (!tableMenuRef.current?.contains(event.target) && !tableButtonRef.current?.contains(event.target)) setMenu(null);
+    };
+    document.addEventListener("pointerdown", outside);
+    return () => document.removeEventListener("pointerdown", outside);
+  }, [menu]);
 
   const runFind = useCallback((all) => {
     if (!editor || !findText) return;
@@ -134,19 +156,110 @@ export default function RichTextEditor({ value, onChange, onBlur }) {
     setFindMsg("已取代 " + count + " 處");
   }, [editor, findText, replaceText]);
 
+  function startTap(event) {
+    if (!symbolShortcuts || event.button !== 0 || event.isPrimary === false || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
+      tapRef.current = null;
+      return;
+    }
+    tapRef.current = { x: event.clientX, y: event.clientY, at: Date.now(), cancelled: false };
+  }
+  function moveTap(event) {
+    const tap = tapRef.current;
+    if (tap && Math.hypot(event.clientX - tap.x, event.clientY - tap.y) > 8) tap.cancelled = true;
+  }
+  function cancelTap() { if (tapRef.current) tapRef.current.cancelled = true; }
+  function clickLine(event) {
+    const tap = tapRef.current;
+    tapRef.current = null;
+    if (!symbolShortcuts || !editor || editor.isDestroyed || !editor.isEditable || editor.view.composing
+      || !tap || tap.cancelled || Date.now() - tap.at > 600 || event.detail > 1
+      || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    const range = formattingClickTarget(editor.view, event);
+    if (!range || (!lineBold && !range.blank)) return;
+    event.preventDefault(); event.stopPropagation();
+    const { state, view } = editor;
+    let transaction = state.tr.setSelection(TextSelection.create(state.doc, range.from, range.to));
+    if (lineBold) {
+      const bold = state.schema.marks.bold;
+      if (!bold) return;
+      let allBold = true, hasText = false;
+      state.doc.nodesBetween(range.from, range.to, node => {
+        if (!node.isText || !node.text?.length) return;
+        hasText = true;
+        if (!bold.isInSet(node.marks)) allBold = false;
+      });
+      transaction = closeHistory(transaction);
+      if (hasText) {
+        if (allBold) transaction.removeMark(range.from, range.to, bold);
+        else transaction.addMark(range.from, range.to, bold.create());
+      } else {
+        const marks = state.storedMarks || state.doc.resolve(range.from).marks();
+        transaction.setStoredMarks(bold.isInSet(marks) ? bold.removeFromSet(marks) : bold.create().addToSet(marks));
+      }
+    }
+    view.dispatch(transaction);
+    if (lineBold) view.dispatch(closeHistory(view.state.tr));
+    view.focus();
+  }
+
   if (!editor) return <div className="rte-loading">載入編輯器…</div>;
 
   const curSize = editor.getAttributes("textStyle").fontSize || null;
   const curColor = editor.getAttributes("textStyle").color || null;
+  const inTable = symbolShortcuts && editor.isActive("table");
+  const tableCommand = command => {
+    if (editor.isDestroyed || editor.view.composing) return;
+    editor.chain().focus().command(({ tr }) => { closeHistory(tr); return true; })[command]().run();
+    editor.view.dispatch(closeHistory(editor.state.tr));
+    setMenu(null);
+  };
+
+  const insertSymbol = symbol => {
+    if (editor.isDestroyed || !editor.isEditable || editor.view.composing) return;
+    editor.chain().focus(null, { scrollIntoView: false }).command(({ tr }) => {
+      const selection = tr.selection instanceof TextSelection ? tr.selection : TextSelection.between(tr.selection.$from, tr.selection.$to);
+      const { from, to } = selection;
+      closeHistory(tr);
+      tr.insertText(symbol, from, to);
+      return true;
+    }).run();
+    editor.view.dispatch(closeHistory(editor.state.tr));
+  };
 
   return (
-    <div className="rte-root">
+    <div className="rte-root" data-formatting-line-bold={symbolShortcuts && lineBold ? "true" : undefined}
+      onKeyDownCapture={event => {
+        if (menu === "table" && event.key === "Escape" && !event.nativeEvent.isComposing) {
+          event.preventDefault(); event.stopPropagation(); setMenu(null); tableButtonRef.current?.focus(); return;
+        }
+        if (symbolShortcuts && lineBold && event.key === "Escape" && !event.nativeEvent.isComposing && !editor.view.composing) {
+          event.preventDefault(); event.stopPropagation(); setLineBold(false);
+        }
+      }}>
       <div className="rte-bar">
         {/* 復原／取消復原：Tiptap 的 History 擴充自己維護堆疊，工具列按鈕
             跟 Ctrl+Z 走同一套，不會像 textarea 那樣被程式化改值弄壞。 */}
         <Btn title="復原 (Ctrl+Z)" disabled={!editor.can().undo()} onClick={() => editor.chain().focus().undo().run()}><Undo2 size={16} /></Btn>
         <Btn title="取消復原 (Ctrl+Y)" disabled={!editor.can().redo()} onClick={() => editor.chain().focus().redo().run()}><Redo2 size={16} /></Btn>
         <span className="rte-div" />
+
+        {symbolShortcuts && <>
+          {[{ symbol: "#", label: "插入 #" }, { symbol: "(", label: "插入左括號 (" }, { symbol: ")", label: "插入右括號 )" }].map(({ symbol, label }) => (
+            <button key={symbol} type="button" className="rte-btn rte-symbol" title={label} aria-label={label}
+              onPointerDown={event => event.preventDefault()}
+              onMouseDown={event => event.preventDefault()}
+              onClick={() => insertSymbol(symbol)}>{symbol}</button>
+          ))}
+          <button type="button" className={`rte-btn rte-symbol rte-line-bold${lineBold ? " on" : ""}`}
+            aria-label="逐行粗體" title="逐行粗體" aria-pressed={lineBold}
+            onPointerDown={event => event.preventDefault()} onMouseDown={event => event.preventDefault()}
+            onClick={() => { setLineBold(value => !value); setMenu(null); }}>b</button>
+          <button ref={tableButtonRef} type="button" className={`rte-btn rte-symbol${inTable || menu === "table" ? " on" : ""}`}
+            aria-label="表格" title="表格" aria-expanded={menu === "table"}
+            onPointerDown={event => event.preventDefault()} onMouseDown={event => event.preventDefault()}
+            onClick={() => { setMenu(current => current === "table" ? null : "table"); setLineBold(false); }}><Table2 size={19} /></button>
+          <span className="rte-div" />
+        </>}
 
         <Btn title="粗體 (Ctrl+B)" on={editor.isActive("bold")} onClick={() => editor.chain().focus().toggleBold().run()}><Bold size={16} /></Btn>
         <Btn title="斜體 (Ctrl+I)" on={editor.isActive("italic")} onClick={() => editor.chain().focus().toggleItalic().run()}><Italic size={16} /></Btn>
@@ -206,6 +319,25 @@ export default function RichTextEditor({ value, onChange, onBlur }) {
         <span className="rte-div" />
 
         <Btn title="尋找與取代" on={findOpen} onClick={() => { setFindOpen((v) => !v); setFindMsg(""); }}><Search size={16} /></Btn>
+        {symbolShortcuts && menu === "table" && <div ref={tableMenuRef} className="rte-table-menu" role="group" aria-label="表格工具">
+          {inTable ? <>
+            {[
+              ["addRowAfter", "新增一行"], ["addColumnAfter", "新增一欄"],
+              ["deleteRow", "刪除此行"], ["deleteColumn", "刪除此欄"],
+              ["toggleHeaderRow", "切換表頭"], ["deleteTable", "刪除表格"],
+            ].map(([command, label]) => <button key={command} type="button" disabled={!editor.can()[command]()}
+              onPointerDown={event => event.preventDefault()} onMouseDown={event => event.preventDefault()}
+              onClick={() => tableCommand(command)}>{label}</button>)}
+          </> : <>
+            <label>行<input type="number" aria-label="表格行數" min="1" max="30" value={tableRows} onChange={event => setTableRows(event.target.value)} /></label>
+            <label>欄<input type="number" aria-label="表格欄數" min="1" max="8" value={tableCols} onChange={event => setTableCols(event.target.value)} /></label>
+            <button type="button" className="rte-table-create" disabled={!Number.isInteger(Number(tableRows)) || !Number.isInteger(Number(tableCols)) || tableRows < 1 || tableRows > 30 || tableCols < 1 || tableCols > 8}
+              onMouseDown={event => event.preventDefault()} onClick={() => {
+                editor.chain().focus().insertTable({ rows: Number(tableRows), cols: Number(tableCols), withHeaderRow: true }).run();
+                setMenu(null);
+              }}>建立表格</button>
+          </>}
+        </div>}
       </div>
 
       {findOpen && (
@@ -220,12 +352,15 @@ export default function RichTextEditor({ value, onChange, onBlur }) {
         </div>
       )}
 
-      <EditorContent editor={editor} className="rte-body" />
+      <EditorContent editor={editor} className="rte-body"
+        onPointerDownCapture={startTap} onPointerMoveCapture={moveTap}
+        onPointerCancelCapture={cancelTap} onScrollCapture={cancelTap} onClickCapture={clickLine} />
 
       <style>{`
         .rte-root { display: flex; flex-direction: column; height: 100%; min-height: 0; }
         .rte-loading { padding: 24px; color: var(--text-faint); font-size: 13px; }
         .rte-bar {
+          position: relative; z-index: 2;
           display: flex; align-items: center; gap: 1px; flex-wrap: wrap;
           padding: 6px 8px; border-bottom: 1px solid var(--border-soft); flex-shrink: 0;
         }
@@ -235,6 +370,21 @@ export default function RichTextEditor({ value, onChange, onBlur }) {
           color: var(--text-muted); cursor: pointer;
         }
         .rte-btn:hover:not(:disabled) { background: var(--panel-hover); color: var(--text); }
+        .rte-bar .rte-btn.rte-symbol { width: 44px; height: 44px; flex-shrink: 0; font-size: 17px; font-weight: 700; }
+        .rte-bar .rte-line-bold { font-family: Georgia, serif; font-size: 21px; }
+        .rte-root[data-formatting-line-bold="true"] .ProseMirror { cursor: pointer; }
+        .rte-table-menu { position: absolute; top: calc(100% + 6px); left: 8px; right: 8px;
+          max-width: 340px; z-index: 40; display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+          padding: 12px; border: 1px solid #dedee6; border-radius: 16px; background: #fff;
+          color: #292934; box-shadow: 0 12px 34px #19192722; }
+        .rte-table-menu label { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; }
+        .rte-table-menu input { width: 100%; min-width: 0; height: 44px; padding: 0 10px; border: 1px solid #dedee6;
+          border-radius: 8px; font-size: 16px; background: #fff; color: #292934; }
+        .rte-table-menu button { min-height: 44px; border: 1px solid #e5e5eb; border-radius: 9px;
+          background: #f7f7fa; color: #292934; font-size: 14px; cursor: pointer; }
+        .rte-table-menu button:hover { background: #eeedf7; }
+        .rte-table-menu button:disabled { opacity: .35; cursor: default; }
+        .rte-table-menu .rte-table-create { grid-column: 1 / -1; background: #6b57bd; color: #fff; border-color: #6b57bd; font-weight: 700; }
         .rte-btn.on { background: var(--panel-hover); color: var(--accent); }
         .rte-btn:disabled { opacity: 0.3; cursor: default; }
         .rte-div { width: 1px; height: 18px; background: var(--border-soft); margin: 0 5px; flex-shrink: 0; }
@@ -314,6 +464,21 @@ export default function RichTextEditor({ value, onChange, onBlur }) {
         .rte-body .ProseMirror pre code { background: none; padding: 0; }
         .rte-body .ProseMirror hr { border: none; border-top: 1px solid var(--border); margin: 1.5em 0; }
         .rte-body .ProseMirror a { color: var(--accent); text-decoration: underline; }
+        .rte-body .ProseMirror .tableWrapper { overflow-x: auto; margin: 0 0 1.2em; border: 1px solid #e9e9ed;
+          border-radius: 18px; background: #fff; overscroll-behavior-x: contain; }
+        .rte-body .ProseMirror table { border-collapse: separate; border-spacing: 0; table-layout: fixed;
+          width: 100%; margin: 0; color: #29292d; font-family: Arial, "Noto Sans TC", sans-serif; font-size: 18px; line-height: 1.55; }
+        .rte-body .ProseMirror td, .rte-body .ProseMirror th { min-width: 90px; padding: 15px 18px;
+          border: 0; border-right: 1px solid #eeeeef; border-bottom: 1px solid #e9e9ed; position: relative;
+          text-align: left; vertical-align: top; overflow-wrap: anywhere; background: #fff; font-weight: 400; }
+        .rte-body .ProseMirror th { background: #f0f0f1; font-weight: 700; }
+        .rte-body .ProseMirror tr > :last-child { border-right: 0; }
+        .rte-body .ProseMirror tr:last-child > * { border-bottom: 0; }
+        .rte-body .ProseMirror td > p, .rte-body .ProseMirror th > p { margin: 0; min-height: 1.55em; }
+        .rte-body .ProseMirror .selectedCell::after { content: ""; position: absolute; inset: 0; background: #7665ce22; pointer-events: none; }
+        @media (max-width: 600px) {
+          .rte-body .ProseMirror td, .rte-body .ProseMirror th { padding: 12px 10px; }
+        }
         .rte-body::-webkit-scrollbar { width: 6px; }
         .rte-body::-webkit-scrollbar-track { background: transparent; }
         .rte-body::-webkit-scrollbar-thumb { background: var(--text-dim); border-radius: 3px; }

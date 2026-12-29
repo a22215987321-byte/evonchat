@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 350">
+  <defs>
+    <linearGradient id="base" x2=".75" y2="1"><stop stop-color="#304b60"/><stop offset=".5" stop-color="#425e71"/><stop offset="1" stop-color="#253b51"/></linearGradient>
+    <linearGradient id="river" x1="0" y1="0" x2="1" y2=".3"><stop stop-color="#173e56"/><stop offset=".52" stop-color="#297081"/><stop offset="1" stop-color="#16445c"/></linearGradient>
+    <linearGradient id="glass" x2="1" y2=".15"><stop stop-color="#a7d0cf"/><stop offset=".52" stop-color="#668f9f"/><stop offset="1" stop-color="#526d82"/></linearGradient>
+    <pattern id="blocks" width="112" height="63" patternUnits="userSpaceOnUse">
+      <path d="m-56 0 112 63 112-63M-56 63 56 0l112 63" fill="none" stroke="#263d50" stroke-width="5"/>
+      <path d="m-56 0 112 63 112-63M-56 63 56 0l112 63" fill="none" stroke="#b3bfc0" opacity=".73" stroke-width="1.7"/>
+      <path d="m0 0 112 63M0 63 112 0" fill="none" stroke="#8fa0a7" opacity=".55" stroke-width="1"/>
+    </pattern>
+    <pattern id="ripples" width="46" height="17" patternUnits="userSpaceOnUse"><path d="m2 4 9 2m20 6 11 3" fill="none" stroke="#a7d8ca" stroke-width=".9" opacity=".42"/></pattern>
+    <path id="channel" d="M285-12l17 43 34 40 6 54-19 45-39 40-31 53-20 36-13 64h61l12-48 28-44 22-36 47-48 21-55-8-76-42-56-11-22Z"/>
+    <clipPath id="waterOnly"><use href="#channel"/></clipPath>
+    <g id="low" stroke="#263e50" stroke-width="1.1" stroke-linejoin="round">
+      <path d="m0 0 24-13 28 15-24 14Z" fill="#bdcccb"/><path d="m0 0 28 16v12L0 13Z" fill="#93aaa9"/><path d="m28 16 24-14v12L28 28Z" fill="#607e8e"/>
+      <path d="m6 1 18-10 20 11-17 10Z" fill="#8fabb4"/><path d="m15-1 9-5 8 5-9 5Z" fill="#b5c5c6"/>
+      <path d="m3 6 21 12m-21-8 21 12m8 0 16-9m-16 13 16-9" fill="none" stroke="#476175" stroke-width="1.25"/>
+    </g>
+    <g id="slab" stroke-linejoin="round" stroke="#263d52" stroke-width="1.3">
+      <path d="m0 0 18-10 18 10-18 10Z" fill="#c8cfbe"/><path d="m0 0 18 10v40L0 40Z" fill="url(#glass)"/><path d="m18 10 18-10v40L18 50Z" fill="#546d87"/>
+      <g fill="none" stroke-width="1"><path d="m1 7 16 9 17-9m-33 7 16 9 17-9m-33 7 16 9 17-9m-33 7 16 9 17-9m-33 7 16 9 17-9" stroke="#d0d9c9" opacity=".65"/><path d="M6 5v34m6-31v35m12-35v34m6-38v35" stroke="#365266"/></g>
+      <path d="m5 0 13-7 12 7-12 7Z" fill="#7393a0"/>
+    </g>
+    <g id="evergreen"><path d="m2 4 7 1-5 3-8-2Z" fill="#263f44" opacity=".36"/><path d="M0 0v7" stroke="#284c47" stroke-width="1.5"/><path d="m0-11-6 10 4 2-3 3 5 2 6-2-4-3 4-2Z" fill="#669180" stroke="#3c645e" stroke-width=".7"/><path d="M0-9v13L4 3" fill="none" stroke="#a5b395" stroke-width=".7"/></g>
+    <g id="span" stroke-linejoin="round">
+      <path d="m-33 0 65 0 4 8h-69Z" fill="#344b5c" opacity=".85"/><path d="M-34-5H33v9h-67Z" fill="#c4ba95" stroke="#3f555f" stroke-width="1.7"/><path d="M-33-5h65m-65 9h66" fill="none" stroke="#ebd8ac" stroke-width="1.6"/><path d="M-32 0h63" stroke="#806f60" stroke-width=".8" stroke-dasharray="5 4"/>
+      <path d="M-21-5v-8m42 8v-8m-41 1q19 10 40 0" fill="none" stroke="#c6c4ad" stroke-width="1.4"/>
+    </g>
+  </defs>
+  <rect width="480" height="350" fill="url(#base)"/><rect width="480" height="350" fill="url(#blocks)"/>
+  <g stroke-linejoin="round">
+    <path d="m-18 111 180-104 80 43-178 104Z" fill="#426a65" stroke="#c3cdb1" stroke-width="2"/>
+    <path d="m8 11 33 17 29-16-29-16ZM141 297l41-24 42 23-42 24ZM396 93l39-22 44 24-40 23Z" fill="#477169" stroke="#829994" stroke-width="1"/>
+    <path d="m9 109 152-88 55 29-150 87Z" stroke="#8fa28b" stroke-width="1.2" fill="none"/>
+    <path d="m40 100 64-4 24-32 57-21m-76 51 2 20m17-50-16-15" fill="none" stroke="#c8ba93" stroke-width="2.6"/>
+    <path d="M42 109q15-10 37-7-6 10-28 18Z" fill="#548d8f" stroke="#a4bd9b"/>
+  </g>
+  <g><use href="#evergreen" transform="translate(34 95)"/><use href="#evergreen" transform="translate(44 88)"/><use href="#evergreen" transform="translate(55 85) scale(.82)"/><use href="#evergreen" transform="translate(63 78)"/><use href="#evergreen" transform="translate(88 64)"/><use href="#evergreen" transform="translate(103 59) scale(.85)"/><use href="#evergreen" transform="translate(132 45)"/><use href="#evergreen" transform="translate(143 41)"/><use href="#evergreen" transform="translate(153 36) scale(.85)"/><use href="#evergreen" transform="translate(148 75)"/><use href="#evergreen" transform="translate(139 81)"/><use href="#evergreen" transform="translate(91 116)"/></g>
+  <use href="#channel" fill="url(#river)" stroke="#cad3be" stroke-width="4" stroke-linejoin="round"/>
+  <rect width="480" height="350" fill="url(#ripples)" clip-path="url(#waterOnly)"/>
+  <path d="M296-3l19 39 30 35 6 53-18 47-38 42-32 55-17 33-12 52m100-351 40 60 8 66-19 48-42 48-29 45" fill="none" stroke="#71adad" stroke-width=".9"/>
+  <g fill="none" stroke-linejoin="round">
+    <path d="m-15 174 236-137 63-37M-14 202l277 155M-8 294l226-128 100-57m74-41 91-53M-17 58l315 177m67 37 126 71" stroke="#304556" stroke-width="7"/>
+    <path d="m-15 174 236-137 63-37M-14 202l277 155M-8 294l226-128 100-57m74-41 91-53M-17 58l315 177m67 37 126 71" stroke="#ddd0ac" stroke-width="2.8"/>
+  </g>
+  <g><use href="#span" transform="translate(362 88) rotate(-29) scale(1.27 .9)"/><use href="#span" transform="translate(326 253) rotate(29) scale(1.2 .95)"/></g>
+  <g><use href="#low" transform="translate(-11 17) scale(.72)"/><use href="#slab" transform="translate(40 -12) scale(.67)"/><use href="#low" transform="translate(84 -1) scale(.8)"/><use href="#low" transform="translate(233 30) scale(.68)"/><use href="#low" transform="translate(263 14) scale(.76)"/><use href="#slab" transform="translate(399 -19) scale(.83)"/><use href="#low" transform="translate(423 34) scale(.86)"/><use href="#slab" transform="translate(450 3) scale(.72)"/></g>
+  <g><use href="#slab" transform="translate(3 131) scale(.68)"/><use href="#low" transform="translate(45 148) scale(.8)"/><use href="#low" transform="translate(19 175) scale(.64)"/><use href="#low" transform="translate(108 135) scale(.64)"/><use href="#slab" transform="translate(140 109) scale(.77)"/><use href="#slab" transform="translate(274 49) scale(.68)"/><use href="#low" transform="translate(272 103) scale(.76)"/></g>
+  <!-- The trading district: a slender setback tower and the paired exchange buildings. -->
+  <g transform="translate(199 97)" stroke="#293d51" stroke-width="1.4" stroke-linejoin="round">
+    <path d="m-21 67 29-16 37 21-30 16Z" fill="#20394d" opacity=".55"/>
+    <path d="m-19-6 22-12 22 12-22 13Z" fill="#c4d5cb"/>
+    <path d="m-19-6 22 13v69l-22-13Z" fill="url(#glass)"/><path d="m3 7 22-13v69L3 76Z" fill="#4b6781"/>
+    <g fill="none" stroke="#d5d9be" opacity=".75" stroke-width=".9"><path d="m-18 4 21 12 21-12m-42 9 21 12 21-12m-42 9 21 12 21-12m-42 9 21 12 21-12m-42 9 21 12 21-12m-42 9 21 12 21-12"/><path d="M-13 0v62m7-58v62m15-61v63m8-67v61"/></g>
+    <path d="m-14-9 16-9 17 9v11l-16 9-17-9Z" fill="#7d9fa5"/><path d="m-14-9 16-9 17 9-16 9Z" fill="#cfdbce"/><path d="M3 0v10m0-18v-28" fill="none" stroke="#acbdba" stroke-width="1.7"/><path d="m-8-11 10-6 12 6-11 6Z" fill="#7b97a0"/>
+  </g>
+  <g transform="translate(247 148)" stroke="#2b4354" stroke-width="1.3" stroke-linejoin="round">
+    <path d="m-22 34 32-18 39 23-31 18Z" fill="#263b50" opacity=".62"/>
+    <path d="m-22-4 23-14 28 16L6 12Z" fill="#d9c89f"/><path d="m-22-4 28 16v35l-28-16Z" fill="#c2a77c"/><path d="m6 12 23-14v36L6 47Z" fill="#738794"/>
+    <path d="m-18-6 19-10 22 13L5 7Z" fill="#b4b8ad"/><path d="m-11-8 12-6 15 9L4 1Z" fill="#e5d7b2"/>
+    <g fill="none" stroke="#5e6f78" stroke-width="1.6"><path d="M-17 2v27m6-23v27m6-24v28m6-24v27m10-29v29m6-32v28m6-32v28"/></g>
+    <path d="m-23 30 29 17 24-14m-54 1 30 17 25-14" fill="none" stroke="#d9c898" stroke-width="2"/>
+  </g>
+  <g><use href="#slab" transform="translate(414 111) scale(.87)"/><use href="#low" transform="translate(442 150) scale(.76)"/><use href="#low" transform="translate(399 182) scale(.85)"/><use href="#slab" transform="translate(439 180) scale(.8)"/><use href="#low" transform="translate(380 232) scale(.85)"/><use href="#slab" transform="translate(426 227) scale(.72)"/></g>
+  <g><use href="#low" transform="translate(-11 229) scale(.87)"/><use href="#slab" transform="translate(65 188) scale(.8)"/><use href="#low" transform="translate(99 192) scale(.72)"/><use href="#slab" transform="translate(152 173) scale(.68)"/><use href="#low" transform="translate(185 201) scale(.76)"/><use href="#slab" transform="translate(113 226) scale(.9)"/><use href="#low" transform="translate(52 254) scale(.84)"/><use href="#low" transform="translate(12 283) scale(.8)"/><use href="#slab" transform="translate(180 232) scale(.74)"/><use href="#low" transform="translate(209 255) scale(.69)"/><use href="#low" transform="translate(83 307) scale(.85)"/><use href="#slab" transform="translate(132 290) scale(.93)"/><use href="#low" transform="translate(173 324) scale(.76)"/><use href="#low" transform="translate(308 309) scale(.81)"/><use href="#slab" transform="translate(352 281) scale(.9)"/><use href="#low" transform="translate(395 288) scale(.9)"/><use href="#low" transform="translate(441 307) scale(.82)"/></g>
+  <g fill="#d5c9a3" stroke="#355667" stroke-width="1.1"><path d="m354 134 5-10 1 15-7 9Z"/><path d="m271 295 9-15-2 16-9 12Z"/></g>
+</svg>

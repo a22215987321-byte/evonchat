@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#d8e7e9"><title>大雄 · 浮空棋盤</title><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css"></head>
+<body>
+<main id="arena" aria-label="可互動的三維浮空棋盤"></main>
+<div id="hud" class="hud">
+<section class="hero-status" aria-label="大雄狀態">
+<button id="select-nobita" class="character-select" aria-label="選取／取消選取大雄" aria-pressed="true" aria-describedby="selection-status" title="選取／取消選取大雄"><span class="portrait-fallback" aria-hidden="true">大</span><img id="nobita-portrait" src="assets/nobita-swordsman-portrait.png" alt="" hidden><svg class="medallion-leaves" viewBox="0 0 140 120" aria-hidden="true"><g fill="#88aa61" stroke="#d9cf87" stroke-width="1.2"><path d="M23 102C7 100 5 91 7 84c11 1 18 8 16 18Z"/><path d="M20 88C5 85 2 77 3 70c12 1 19 8 17 18Z"/><path d="M18 72C5 66 3 58 4 52c11 3 17 11 14 20Z"/><path d="M117 102c16-2 18-11 16-18-11 1-18 8-16 18Z"/><path d="M120 88c15-3 18-11 17-18-12 1-19 8-17 18Z"/><path d="M122 72c13-6 15-14 14-20-11 3-17 11-14 20Z"/></g><path d="M24 109Q12 86 18 67M116 109q12-23 6-42" fill="none" stroke="#71905b" stroke-width="2"/></svg><span class="selection-dot" aria-hidden="true"></span><span id="selection-status" class="sr-only">已選取</span></button>
+<div class="hero-vitals"><div class="hero-name"><strong>大雄</strong><span>劍士</span></div><div class="health-line"><span class="health-label">生命</span><div id="healthbar" class="healthbar" role="meter" aria-label="大雄生命值" aria-valuemin="0" aria-valuemax="5" aria-valuenow="5"><span class="hp-segment filled" aria-hidden="true"></span><span class="hp-segment filled" aria-hidden="true"></span><span class="hp-segment filled" aria-hidden="true"></span><span class="hp-segment filled" aria-hidden="true"></span><span class="hp-segment filled" aria-hidden="true"></span></div><span id="hp-value">5/5</span></div></div>
+</section>
+<nav class="combat-actions" aria-label="戰鬥指令">
+<button id="action-attack" class="combat-action" type="button" aria-pressed="false" title="攻擊"><svg class="action-ornament" viewBox="0 0 100 80" aria-hidden="true"><path d="M13 48Q6 37 17 23q0 14-7 17m3-1q-1-8 7-10-1 9-7 10m74 9q7-11-4-25 0 14 7 17m-3-1q1-8-7-10 1 9 7 10"/></svg><svg class="command-icon sword-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 16 10-12 3-1-1 3L8 18m7-11 2 2M5 13l6 6M3 21l4-4M2 20l2 2"/></svg><span>攻擊</span></button>
+<button id="action-defend" class="combat-action" type="button" aria-pressed="false" title="防禦"><svg class="action-ornament" viewBox="0 0 100 80" aria-hidden="true"><path d="M13 48Q6 37 17 23q0 14-7 17m3-1q-1-8 7-10-1 9-7 10m74 9q7-11-4-25 0 14 7 17m-3-1q1-8-7-10 1 9 7 10"/></svg><svg class="command-icon shield-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 6v6c0 4-4 7-8 9-4-2-8-5-8-9V6zM12 6v11M7 10h10"/></svg><span>防禦</span></button>
+<button id="action-charge" class="combat-action" type="button" aria-pressed="false" title="儲能"><svg class="action-ornament" viewBox="0 0 100 80" aria-hidden="true"><path d="M13 48Q6 37 17 23q0 14-7 17m3-1q-1-8 7-10-1 9-7 10m74 9q7-11-4-25 0 14 7 17m-3-1q1-8-7-10 1 9 7 10"/></svg><svg class="command-icon charge-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m13 2-7 12h6l-1 8 7-12h-6z"/></svg><span>儲能</span></button>
+<span id="action-status" class="sr-only" role="status" aria-live="polite"></span>
+</nav>
+<nav class="toolbar" aria-label="棋盤控制"><button id="camera-default" title="恢復斜俯視">全景</button><button id="camera-top" title="由上方查看棋盤">俯視</button><span class="separator" aria-hidden="true"></span><button id="toggle-tools" class="tools-toggle" aria-expanded="false" aria-controls="tools-drawer" title="展開工具列"><span aria-hidden="true">☰</span><span class="sr-only">更多工具</span></button></nav>
+<aside id="tools-drawer" class="tools-drawer" aria-label="更多工具" hidden>
+<div class="drawer-heading"><h1>棋盤工具</h1><button id="close-tools" title="收起工具列" aria-label="收起工具列">×</button></div>
+<div class="position"><span>目前站位</span><strong id="position">左下高台</strong></div>
+<p class="board-info">4 行 × 7 格 · 前方 2 行／後方 2 行</p>
+<button id="reset-position" class="reset"><span aria-hidden="true">↺</span> 返回起始棋格</button>
+<button id="camera-character" class="tool-button" type="button"><span aria-hidden="true">⌕</span> 角色近看</button>
+<label class="variant-label" for="character-variant">戰鬥角色</label><select id="character-variant" class="character-variant"><option value="swordsman" selected>劍士大雄</option><option value="shieldbearer">盾牌大雄</option></select>
+<dl class="help"><div><dt>左鍵</dt><dd>選角色／點格移動</dd></div><div><dt>拖曳</dt><dd>旋轉視角</dd></div><div><dt>滾輪</dt><dd>縮放</dd></div><div><dt>右鍵拖曳</dt><dd>平移</dd></div></dl>
+<button id="hide-interface" class="hide-interface">收起全部控制 <span aria-hidden="true">›</span></button>
+</aside></div>
+<button id="show-interface" class="reveal-tab" aria-controls="hud" title="顯示角色與視角控制" hidden><span aria-hidden="true">‹</span> 控制</button>
+<div id="loading" role="status"><div class="spinner"></div><strong>正在載入浮島與大雄</strong><span id="load-detail">準備 3D 模型…</span></div>
+<div id="notice" role="status" aria-live="polite">左鍵點棋格，讓大雄移動過去</div>
+<script type="module" src="app.bundle.js"></script></body></html>

@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
+import { createPortal } from "react-dom";
 import { auth, db } from "../lib/firebase";
 import {
   collection, addDoc, onSnapshot, query, orderBy,
@@ -125,6 +126,15 @@ const ICON_PATHS = {
   search: <>
     <circle cx="11" cy="11" r="7" />
     <line x1="21" y1="21" x2="16.65" y2="16.65" />
+  </>,
+  menu: <>
+    <line x1="4" y1="6" x2="20" y2="6" />
+    <line x1="4" y1="12" x2="20" y2="12" />
+    <line x1="4" y1="18" x2="20" y2="18" />
+  </>,
+  close: <>
+    <line x1="6" y1="6" x2="18" y2="18" />
+    <line x1="18" y1="6" x2="6" y2="18" />
   </>,
 };
 function Icon({ name, size = 18, style }) {
@@ -398,7 +408,8 @@ export function PostCard({ post, myUid, myProfile, onOpenProfile }) {
       <div style={{ padding: "0 16px", display: "flex", alignItems: "center", gap: 18, borderTop: "1px solid var(--panel)" }}>
         <button onClick={toggleLike} className="feed-action-btn"
           style={{ display: "flex", alignItems: "center", gap: 5, background: "none", border: "none", cursor: "pointer", color: liked ? "#ef4444" : "var(--text-faint)", fontSize: 14, fontWeight: 600, padding: 0 }}>
-          <span style={{ fontSize: 18 }}>{liked ? "❤️" : "🤍"}</span>
+          <img src="/icons/like-heart.png" alt="" aria-hidden="true"
+            style={{ width: 20, height: 20, objectFit: "contain", display: "block", flexShrink: 0, filter: liked ? "none" : "grayscale(1) opacity(0.42)", transition: "filter 0.15s ease" }} />
           <span>{(post.likes || []).length}</span>
         </button>
         <button onClick={() => setShowComments(v => !v)} className="feed-action-btn"
@@ -461,7 +472,115 @@ const QUICK_TOPICS = ["今日學到", "西語問題", "法語發音", "IELTS 練
 const TEXTAREA_MIN_HEIGHT = 132;
 const TEXTAREA_MAX_HEIGHT_RATIO = 0.55;
 
-function NewPostForm({ myProfile, onPosted }) {
+export function FeedToolbar({ searchQuery, onSearchChange, sortMode, onSortChange, onCompose, composeTriggerRef, onOpenSidebar }) {
+  return (
+    <div className={styles.toolbar}>
+      <div className={styles.heading}>
+        <div style={{ fontSize: 22, fontWeight: 800, color: "var(--text)" }}>動態消息</div>
+      </div>
+      <div className={styles.filters}>
+        {onOpenSidebar && (
+          <button type="button" onClick={onOpenSidebar} className={`side-menu-button ${styles.sidebarButton}`} aria-label="顯示左側功能頁">
+            <Icon name="menu" size={19} />
+          </button>
+        )}
+        <div className={styles.search}>
+          <Icon name="search" size={15} style={{ position: "absolute", left: 10, top: "50%", transform: "translateY(-50%)", color: "var(--text-dim)" }} />
+          <input value={searchQuery} onChange={e => onSearchChange(e.target.value)} placeholder="搜尋貼文..." aria-label="搜尋貼文" className={styles.searchInput} />
+        </div>
+        <select value={sortMode} onChange={e => onSortChange(e.target.value)} aria-label="貼文排序" className={styles.sort}>
+          <option value="latest">最新</option>
+          <option value="hot">熱門</option>
+        </select>
+        <button ref={composeTriggerRef} type="button" onClick={onCompose} className={styles.composeButton} aria-label="發布貼文" aria-haspopup="dialog">
+          <span aria-hidden="true">+</span>
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// A body portal keeps the viewport-sized composer outside ChatRoom's animated
+// pane. The form itself stays mounted in NewPostForm, so dismissal saves drafts
+// and never interrupts a media upload that is already in progress.
+export function FeedComposerDialog({ open, onClose, triggerRef, initialFocusRef, popoverRef, onEscape, children }) {
+  const dialogRef = useRef(null);
+  const overlayRef = useRef(null);
+  const callbacksRef = useRef({ onClose, onEscape });
+  callbacksRef.current = { onClose, onEscape };
+
+  useEffect(() => {
+    if (!open) return;
+    const dialog = dialogRef.current;
+    const previousFocus = triggerRef?.current || document.activeElement;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const focusables = () => [dialog, popoverRef?.current].filter(Boolean).flatMap(region =>
+      [...region.querySelectorAll('button:not(:disabled), [href], input:not(:disabled):not([type="hidden"]), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"]):not(:disabled)')]
+        .filter(el => !el.closest('[hidden], [aria-hidden="true"]') && window.getComputedStyle(el).display !== "none" && window.getComputedStyle(el).visibility !== "hidden")
+    );
+    const focusFirst = () => {
+      const initial = initialFocusRef?.current;
+      (initial && !initial.disabled ? initial : focusables()[0] || dialog)?.focus({ preventScroll: true });
+    };
+    focusFirst();
+    const onKeyDown = event => {
+      if (event.defaultPrevented || event.isComposing || event.keyCode === 229) return;
+      const nestedDialog = event.target?.closest?.('[role="dialog"]');
+      if (nestedDialog && nestedDialog !== dialog) return;
+      if (event.key === "Escape") {
+        event.preventDefault();
+        event.stopPropagation();
+        if (!callbacksRef.current.onEscape?.()) callbacksRef.current.onClose?.();
+      } else if (event.key === "Tab") {
+        const elements = focusables();
+        event.preventDefault();
+        if (!elements.length) { dialog?.focus(); return; }
+        const index = elements.indexOf(document.activeElement);
+        const next = index < 0 ? (event.shiftKey ? elements.length - 1 : 0) : (index + (event.shiftKey ? -1 : 1) + elements.length) % elements.length;
+        elements[next].focus({ preventScroll: true });
+      }
+    };
+    const onFocusIn = event => {
+      if (!dialog?.contains(event.target) && !popoverRef?.current?.contains(event.target)) focusFirst();
+    };
+    const viewport = window.visualViewport;
+    const updateViewport = () => {
+      overlayRef.current?.style.setProperty("--feed-viewport-height", `${viewport?.height || window.innerHeight}px`);
+      overlayRef.current?.style.setProperty("--feed-viewport-top", `${viewport?.offsetTop || 0}px`);
+    };
+    updateViewport();
+    document.addEventListener("keydown", onKeyDown, true);
+    document.addEventListener("focusin", onFocusIn);
+    window.addEventListener("resize", updateViewport);
+    viewport?.addEventListener("resize", updateViewport);
+    viewport?.addEventListener("scroll", updateViewport);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener("keydown", onKeyDown, true);
+      document.removeEventListener("focusin", onFocusIn);
+      window.removeEventListener("resize", updateViewport);
+      viewport?.removeEventListener("resize", updateViewport);
+      viewport?.removeEventListener("scroll", updateViewport);
+      if (previousFocus?.isConnected) previousFocus.focus({ preventScroll: true });
+    };
+  }, [open, triggerRef, initialFocusRef, popoverRef]);
+
+  if (!open || typeof document === "undefined") return null;
+  return createPortal(
+    <div ref={overlayRef} className={styles.composerOverlay} data-disable-drawer-swipe="true" onClick={event => { if (event.target === event.currentTarget) onClose?.(); }}>
+      <section ref={dialogRef} role="dialog" aria-modal="true" aria-label="發布貼文" tabIndex={-1} className={styles.composerDialog}>
+        <div className={styles.dialogHeader}>
+          <span>發布貼文</span>
+          <button type="button" onClick={onClose} aria-label="關閉發布視窗" className={styles.dialogClose}><Icon name="close" size={20} /></button>
+        </div>
+        <div className={styles.dialogBody}>{children}</div>
+      </section>
+    </div>, document.body,
+  );
+}
+
+export function NewPostForm({ myProfile, onPosted, dialogOpen = false, onClose, triggerRef }) {
   const [expanded, setExpanded] = useState(false);
   const [text, setText] = useState("");
   const media = useMediaAttachments();
@@ -472,6 +591,20 @@ function NewPostForm({ myProfile, onPosted }) {
   const textareaRef = useRef();
   const manualHeightRef = useRef(0);
   const pendingCursorRef = useRef(null);
+  const postingRef = useRef(false);
+  const composingRef = useRef(false);
+  const visMenuRef = useRef(null);
+
+  const closeDialog = useCallback(() => {
+    setVisOpen(false);
+    composingRef.current = false;
+    onClose?.();
+  }, [onClose]);
+
+  useEffect(() => {
+    if (dialogOpen) setExpanded(true);
+    else setVisOpen(false);
+  }, [dialogOpen]);
 
   const onFile = (e) => {
     media.onFile(e);
@@ -526,20 +659,23 @@ function NewPostForm({ myProfile, onPosted }) {
     const maxH = Math.round(window.innerHeight * TEXTAREA_MAX_HEIGHT_RATIO);
     const target = Math.min(Math.max(el.scrollHeight, TEXTAREA_MIN_HEIGHT, manualHeightRef.current), maxH);
     el.style.height = `${target}px`;
-  }, [text, expanded]);
+  }, [text, expanded, dialogOpen]);
 
   const onTextareaMouseUp = () => {
     const el = textareaRef.current;
     if (el) manualHeightRef.current = el.offsetHeight;
   };
 
-  const submit = async () => {
+  const submit = async (event) => {
+    if (postingRef.current || composingRef.current || event?.nativeEvent?.isComposing) return;
     if (!text.trim() && !media.hasMedia) { toast("請輸入內容"); return; }
     if (!auth.currentUser || !myProfile?.uid) {
       console.error("[Feed.NewPostForm] submit blocked: no authenticated user", { authCurrentUser: auth.currentUser, myProfile });
       toast("請先登入後再發布");
       return;
     }
+    postingRef.current = true;
+    setVisOpen(false);
     setPosting(true);
     const payload = {
       userId: myProfile.uid,
@@ -597,25 +733,32 @@ function NewPostForm({ myProfile, onPosted }) {
         toast("發布失敗，請重試");
       }
     } finally {
+      postingRef.current = false;
       setPosting(false);
     }
   };
 
   const canPost = (text.trim() || media.hasMedia) && !posting;
 
-  return (
+  const composer = (
     <div className={styles.composerCard} style={{ background: "var(--panel)", borderRadius: 16, border: "1px solid var(--border)", boxShadow: "var(--card-shadow)", padding: "12px 16px", marginBottom: 16 }}>
-      <div style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
+      {posting && dialogOpen && <p role="status" className={styles.postingStatus}>發佈中，關閉視窗仍會繼續發布。</p>}
+      <fieldset disabled={posting} className={styles.composerFields}>
+      <div className={styles.composerMain}>
         <Avatar avatar={myProfile.avatar} avatarImage={myProfile.avatarImage} color={myProfile.color} size={40} />
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ display: "flex", gap: 8, alignItems: "flex-end" }}>
+        <div className={styles.composerContent}>
+          <div className={styles.composerInputRow}>
             <textarea
               ref={textareaRef}
+              disabled={posting}
               value={text}
               onChange={e => setText(e.target.value)}
               onFocus={() => setExpanded(true)}
               onPaste={onTextareaPaste}
               onMouseUp={onTextareaMouseUp}
+              onCompositionStart={() => { composingRef.current = true; }}
+              onCompositionEnd={() => { composingRef.current = false; }}
+              aria-label="貼文內容"
               placeholder="分享你的想法…（可直接貼上截圖）"
               style={{
                 flex: 1, minWidth: 0, background: "var(--panel-alt)", border: "1px solid var(--border)", borderRadius: 12,
@@ -623,13 +766,14 @@ function NewPostForm({ myProfile, onPosted }) {
                 minHeight: TEXTAREA_MIN_HEIGHT, maxHeight: `${TEXTAREA_MAX_HEIGHT_RATIO * 100}vh`, overflowY: "auto", resize: "vertical",
               }}
             />
-            <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 8, flexShrink: 0 }}>
+            <div className={styles.composerActions}>
               <button ref={visBtnRef} type="button" onClick={() => setVisOpen(v => !v)} title="誰可以看到這篇貼文"
+                aria-label="貼文可見範圍" aria-expanded={visOpen}
                 style={{ display: "flex", alignItems: "center", gap: 4, background: "var(--panel-alt)", border: "1px solid var(--border)", borderRadius: 20, padding: "4px 10px", fontSize: 11, fontWeight: 600, color: "var(--text-muted)", cursor: "pointer", whiteSpace: "nowrap" }}>
                 {visibilityMeta(visibility).icon} {visibilityMeta(visibility).label} <span style={{ fontSize: 9 }}>▾</span>
               </button>
-              <PortalPopover anchorRef={visBtnRef} open={visOpen} onClose={() => setVisOpen(false)} placement="bottom-right" minWidth={190}>
-                <div style={{ background: "var(--panel)", border: "1px solid var(--border)", borderRadius: 10, boxShadow: "var(--card-shadow)", overflow: "hidden" }}>
+              <PortalPopover anchorRef={visBtnRef} open={visOpen} onClose={() => setVisOpen(false)} placement="bottom-right" minWidth={190} constrainToViewport={dialogOpen} zIndex={dialogOpen ? 2500 : 2000}>
+                <div ref={visMenuRef} role="group" aria-label="選擇貼文可見範圍" style={{ background: "var(--panel)", border: "1px solid var(--border)", borderRadius: 10, boxShadow: "var(--card-shadow)", overflow: "hidden" }}>
                   {VISIBILITY_OPTIONS.map(opt => (
                     <button key={opt.id} onClick={() => { setVisibility(opt.id); setVisOpen(false); }}
                       style={{ display: "flex", alignItems: "center", gap: 8, width: "100%", padding: "9px 12px", background: opt.id === visibility ? "var(--panel-hover)" : "none", border: "none", cursor: "pointer", textAlign: "left" }}>
@@ -664,12 +808,13 @@ function NewPostForm({ myProfile, onPosted }) {
             </div>
           )}
 
-          <MediaAttachPreview media={media} thumbSize={120} />
+          <div className={posting ? styles.mediaDisabled : undefined}><MediaAttachPreview media={media} thumbSize={120} /></div>
 
           {expanded && (
             <div style={{ marginTop: 12 }}>
               <button
                 onClick={() => media.fileRef.current?.click()}
+                className={styles.attachButton}
                 style={{ background: "none", border: "1px solid var(--border)", borderRadius: 8, padding: "6px 12px", color: "var(--text-faint)", cursor: "pointer", fontSize: 13, display: "flex", alignItems: "center", gap: 5 }}
               >
                 📎 加入圖片/影片/音樂（可多選圖片）
@@ -679,7 +824,18 @@ function NewPostForm({ myProfile, onPosted }) {
           )}
         </div>
       </div>
+      </fieldset>
     </div>
+  );
+
+  return (
+    <>
+      {!dialogOpen && <div className={styles.desktopComposer}>{composer}</div>}
+      <FeedComposerDialog open={dialogOpen} onClose={closeDialog} triggerRef={triggerRef} initialFocusRef={textareaRef} popoverRef={visMenuRef}
+        onEscape={() => { if (!visOpen) return false; setVisOpen(false); visBtnRef.current?.focus({ preventScroll: true }); return true; }}>
+        {composer}
+      </FeedComposerDialog>
+    </>
   );
 }
 
@@ -770,12 +926,15 @@ const FEED_INTERACTION_CSS = `
   .feed-tag-chip:active { transform: scale(0.96); }
 `;
 
-export default function FeedApp({ user, embedded = false, onOpenProfile }) {
+export default function FeedApp({ user, embedded = false, onOpenProfile, onOpenSidebar }) {
   const [myProfile, setMyProfile] = useState(null);
   const [myProfileError, setMyProfileError] = useState('');
   const [posts, setPosts] = useState([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [sortMode, setSortMode] = useState("latest");
+  const [composerOpen, setComposerOpen] = useState(false);
+  const composeTriggerRef = useRef(null);
+  const closeComposer = useCallback(() => setComposerOpen(false), []);
   const topRef = useRef();
 
   useEffect(() => {
@@ -827,38 +986,11 @@ export default function FeedApp({ user, embedded = false, onOpenProfile }) {
 
   const content = (
     <div className={styles.content} ref={topRef}>
-      {/* Mobile uses the page's topbar title; desktop keeps its pane title. */}
-      <div className={styles.toolbar}>
-        <div className={styles.heading}>
-          <div style={{ fontSize: 22, fontWeight: 800, color: "var(--text)" }}>動態消息</div>
-        </div>
-        <div className={styles.filters}>
-          <div className={styles.search}>
-            <Icon name="search" size={15} style={{ position: "absolute", left: 10, top: "50%", transform: "translateY(-50%)", color: "var(--text-dim)" }} />
-            <input
-              value={searchQuery}
-              onChange={e => setSearchQuery(e.target.value)}
-              placeholder="搜尋貼文..."
-              aria-label="搜尋貼文"
-              className={styles.searchInput}
-            />
-          </div>
-          <div className={styles.sort} style={{ display: "flex", background: "var(--panel)", border: "1px solid var(--border)", borderRadius: 20, padding: 3, gap: 2 }}>
-            {[["latest", "最新"], ["hot", "熱門"]].map(([mode, label]) => (
-              <button key={mode} onClick={() => setSortMode(mode)} aria-pressed={sortMode === mode}
-                style={{
-                  border: "none", borderRadius: 16, padding: "5px 12px", fontSize: 12, fontWeight: 700, cursor: "pointer",
-                  background: sortMode === mode ? "var(--accent)" : "transparent",
-                  color: sortMode === mode ? "#fff" : "var(--text-muted)",
-                }}>
-                {label}
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
+      <FeedToolbar searchQuery={searchQuery} onSearchChange={setSearchQuery} sortMode={sortMode} onSortChange={setSortMode}
+        onCompose={() => setComposerOpen(true)} composeTriggerRef={composeTriggerRef} onOpenSidebar={onOpenSidebar} />
 
-      <NewPostForm myProfile={myProfile} />
+      <NewPostForm myProfile={myProfile} dialogOpen={composerOpen} onClose={closeComposer}
+        onPosted={() => { closeComposer(); topRef.current?.scrollIntoView({ behavior: "smooth" }); }} triggerRef={composeTriggerRef} />
 
       {filteredPosts.length === 0 && (
         <div style={{ textAlign: "center", padding: "16px 20px", background: "var(--panel)", border: "1px solid var(--border)", borderRadius: 16 }}>
@@ -881,26 +1013,9 @@ export default function FeedApp({ user, embedded = false, onOpenProfile }) {
     return (
       <>
         <style>{FEED_INTERACTION_CSS}</style>
-        {/* `content` itself has no background — this used to just show
-            whatever ChatRoom.js's own wrapper/.cr-main happened to be
-            (opaque), since the chat "世界" background treatment on
-            feed-page-root below only applies to the standalone /feed page's
-            own return path, never reached here. minHeight:"100%" so the
-            tint still covers the full pane even when there are few/no posts,
-            not just however tall `content`'s own text happens to be. */}
-        <div style={{
-          minHeight: "100%",
-          backgroundColor: "var(--bg)",
-          backgroundImage: "var(--chat-world-bg, none)",
-          // fixed (not scroll) so this lines up with the exact same
-          // viewport-relative crop the sidebar/calendar/message-list panels
-          // show — otherwise each panel's "cover" fit is computed against
-          // its own (differently sized/positioned) box, and the same photo
-          // ends up looking like several different, misaligned pictures
-          // instead of one continuous scene.
-          backgroundSize: "cover", backgroundPosition: "center", backgroundRepeat: "no-repeat",
-          backgroundAttachment: "fixed",
-        }}>
+        {/* 外層 WorkspaceBlock / .cr-main 已負責繪製統一的主題底色與聊天世界背景，
+            這裡不再疊一層 var(--bg)，避免在中間大方塊捲動時出現截斷的淺灰背景方塊。 */}
+        <div style={{ flex: "1 0 auto", width: "100%" }}>
           {content}
         </div>
       </>

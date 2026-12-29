@@ -1,10 +1,23 @@
-.root { position: relative; display: flex; flex: 1; flex-direction: column; min-width: 0; min-height: 0; isolation: isolate; --thread-header-height: 56px; --thread-footer-height: 90px; }
+.root { position: relative; display: flex; flex: 1; flex-direction: column; min-width: 0; min-height: 0; isolation: isolate; container-type: inline-size; container-name: chat-thread; --thread-header-height: 56px; --thread-footer-height: 90px; }
 .root:not(.details) > :global(.cr-chat-panel) { position: absolute; inset: 0; margin: 0; padding: calc(var(--thread-header-height) + 20px) 24px calc(var(--thread-footer-height) + 20px) !important; border: 0; border-radius: 0; box-shadow: none; scroll-padding-block: calc(var(--thread-header-height) + 20px) calc(var(--thread-footer-height) + 20px); }
 .root:not(.details) > :is(:global(.cr-chat-header), :global(.cr-input-bar)) { position: absolute !important; left: 0; right: 0; z-index: 3; margin: 0; background: color-mix(in srgb, var(--panel-alt) 65%, transparent); background-image: none; backdrop-filter: blur(18px) saturate(135%); -webkit-backdrop-filter: blur(18px) saturate(135%); border-radius: 0; box-shadow: none; }
-.root > :global(.cr-chat-header) { top: 0; border: 0 !important; border-bottom: 1px solid color-mix(in srgb, var(--border) 60%, transparent) !important; }
+.root:not(.details) > :global(.cr-chat-header) { top: 10px; left: 12px; right: auto; width: fit-content; max-width: calc(100% - 24px); box-sizing: border-box; padding-inline: 12px !important; gap: 10px !important; border: 1px solid color-mix(in srgb, var(--border) 60%, transparent) !important; border-radius: 14px; }
+.root:not(.details) > :global(.cr-chat-header[data-collapsible-header]) { padding-inline: 6px !important; gap: 0 !important; }
+.root:not(.details) > :global(.cr-chat-header[data-expanded='false']) { border-color: transparent !important; }
+.root > :global(.cr-chat-header) > div { min-width: 0; overflow: hidden; }
+.root > :global(.cr-chat-header) > a { flex-shrink: 0; }
 .root > :global(.cr-input-bar) { bottom: var(--thread-nav-height, 0px); border: 0 !important; border-top: 1px solid color-mix(in srgb, var(--border) 60%, transparent) !important; }
 .root :is(button, a, input):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .root :global(.cr-file-card):hover { background: color-mix(in srgb, var(--text) 4%, transparent) !important; }
+/* A four-pane workspace can be narrower than the browser's mobile breakpoint.
+   Wrap its composer locally; viewport-only media queries miss this case. */
+@container chat-thread (max-width: 280px) {
+  .root:not(.details) > :global(.cr-input-bar) > :first-child { flex-wrap: wrap; height: auto !important; }
+  .root:not(.details) > :global(.cr-input-bar) > :first-child > input:not([type="file"]) { order: -1; flex: 1 1 100% !important; width: 100%; }
+  .root:not(.details) > :global(.cr-input-bar) > :first-child > button:last-child { flex: 1 1 0; min-width: 0; width: auto !important; padding-inline: 4px !important; }
+  .root:not(.details) > :global(.cr-chat-panel) { padding-inline: 8px !important; }
+  .root:not(.details) :global(.cr-message-body) { padding-inline: 8px !important; }
+}
 .root:not(.details) :global(.cr-message-column),
 .root:not(.details) > :global(.cr-input-bar) > :first-child {
   min-width: 0;
@@ -18,14 +31,172 @@
 }
 .centered > :global(.cr-chat-panel) { scrollbar-gutter: stable both-edges; }
 .centered :global(.cr-message-column) { gap: 16px; }
-.centered :global(.cr-message-body):not([data-unframed="true"]) { background: #fff !important; color: #222 !important; border: 1px solid #e7e7e7 !important; border-radius: 16px !important; box-shadow: none; }
+.centered:not(.coastal) :global(.cr-message-body):not([data-unframed="true"]) { background: #fff !important; color: #222 !important; border: 1px solid #e7e7e7 !important; border-radius: 16px !important; box-shadow: none; }
+
+/* Conversation-only palette. Profile, teaching and other workspace tools keep
+   their own themes; a chosen world still paints its single body background. */
+.coastal:not(.details) {
+  --text: #eef7f6;
+  --text-muted: #c2d4d6;
+  --text-dim: #bbd0d2;
+  --text-faint: #adc6c9;
+  --panel: #263f49;
+  --panel-alt: #203c45;
+  --border: #ffffff2e;
+  --accent: #00b6a5;
+  --accent-2: #009d90;
+  --accent-text: #062e2b;
+  --accent-active: #14665e;
+  --inputfield-bg: #ffffff24;
+  --toolbar-btn-bg: transparent;
+  --sendbtn-bg: #00b6a5;
+  color: var(--text);
+  background-color: var(--chat-world-transparent, #486775);
+  background-image: var(--chat-world-no-image, url('/backgrounds/chat-coastal-dusk-20261025.png'));
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+.coastal:not(.details)::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: var(--chat-world-transparent, #112e3d66); }
+.coastal:not(.details) > :global(.cr-chat-panel) {
+  background: transparent !important;
+  bottom: calc(var(--thread-footer-height) + var(--thread-nav-height, 0px));
+  padding-bottom: 20px !important;
+  scroll-padding-bottom: 20px;
+}
+.coastal:not(.details) > :global(.cr-chat-header) {
+  color: #eef7f6;
+  background: #203c45d9;
+  border-color: #d4ece52e !important;
+  border-radius: 22px;
+}
+.coastal:not(.details) > :global(.cr-input-bar) {
+  min-height: 0;
+  padding: 8px 14px !important;
+  background: transparent !important;
+  background-image: none;
+  border: 0 !important;
+  box-shadow: none;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+.coastal:not(.details) > :global(.cr-input-bar) > :first-child > input:not([type='file']) {
+  min-height: 44px;
+  border: 1px solid #ffffff12 !important;
+  border-radius: 999px !important;
+  background: #ffffff24 !important;
+  color: #f5fbfa !important;
+  caret-color: #63e1d2;
+}
+.coastal:not(.details) > :global(.cr-input-bar) input::placeholder { color: #d6e3e2; opacity: 1; }
+.coastal:not(.details) > :global(.cr-input-bar) > :first-child > button:not(:global(.sb)) {
+  min-width: 44px;
+  border-color: transparent;
+  border-radius: 50%;
+  color: #f2f8f7;
+  background: transparent;
+}
+.coastal:not(.details) > :global(.cr-input-bar) :global(.sb) { min-height: 44px; border-radius: 999px !important; }
+.coastal:not(.details) :global(.cr-message-column) { gap: 5px; }
+.coastal:not(.details) :global(.cr-message-row) { max-width: 86% !important; }
+.coastal:not(.details) :global(.cr-message-body):not([data-unframed='true']) {
+  color: #eef7f6 !important;
+  background: #263f49 !important;
+  border: 0 !important;
+  border-radius: 20px !important;
+  line-height: 1.55 !important;
+  box-shadow: 0 1px 1px #122a3326;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+.coastal:not(.details) :global(.cr-message-body)[data-message-direction='outgoing']:not([data-unframed='true']) {
+  background: #005c56 !important;
+  border-radius: 20px !important;
+}
+.coastal:not(.details) :global(.cr-message-timestamp) { color: #bed8d4 !important; }
+.coastal:not(.details) :global(.cr-message-timestamp-outside) { padding: 2px 7px; border-radius: 999px; color: #e5f2f0 !important; background: #1b333bb3; }
+.coastal:not(.details) :global(.cr-message-body) a:not(:global(.cr-file-card)) { color: #bcf3e9; }
+.coastal:not(.details) :global(.cr-file-card) { background: #203f48e8 !important; border-color: #b3d6d344 !important; }
+.coastal:not(.details) :global(.cr-file-card):hover { background: #2c535ce8 !important; }
+.coastal:not(.details) :global(.cr-chat-date) {
+  align-self: center;
+  width: fit-content;
+  max-width: 100%;
+  margin: 4px auto 10px !important;
+  padding: 4px 12px !important;
+  border-radius: 999px;
+  color: #f3f7f6 !important;
+  background: #121b20d9;
+}
+/* The phone identity/nav live beside, not inside, the conversation surface. */
+:global(.cr-shell):has(.coastal:not(.details)) > :global(.cr-mobile-topbar) {
+  --text: #eef7f6;
+  --text-muted: #c2d4d6;
+  --text-dim: #bbd0d2;
+  --text-faint: #adc6c9;
+  --accent: #54d9c9;
+  --panel: #203c45;
+  --panel-alt: #203c45;
+  --border: #ffffff2e;
+  color: #eef7f6;
+  background: #203c45d9 !important;
+  border-bottom-color: transparent !important;
+}
+:global(.cr-shell):has(.coastal:not(.details)) > :global(.cr-mobile-topbar) > button[aria-label='返回列表'] {
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0 !important;
+  border: 1px solid #a7c3d052 !important;
+  border-radius: 50%;
+  background: #6d8b9c59 !important;
+}
+:global(.cr-shell):has(.coastal:not(.details)) > :global(.cr-tabbar) {
+  --text-dim: #e5f2f0;
+  --accent: #62e5d4;
+  --panel-hover: #203f4859;
+}
 @media (max-width: 767px) {
   .root:not(.details) { --thread-nav-height: var(--ai-nav-height, calc(68px + env(safe-area-inset-bottom))); }
+  /* Conversation navigation is unmounted on phones. Do not reserve its old
+     height; the measured footer owns the home-indicator safe area instead. */
+  .coastal:not(.details) { --thread-nav-height: 0px; --inputbar-field-h: 44px; }
+  .coastal:not(.details) > :global(.cr-input-bar) { padding-bottom: calc(8px + env(safe-area-inset-bottom)) !important; }
+  /* Safari can shrink only the visual viewport when its keyboard opens.
+     The conversation hook supplies these values only during text entry;
+     other pages, pinch zoom and the keyboard's native controls stay alone. */
+  :global(.cr-shell[data-chat-keyboard='true']):has(.coastal:not(.details)) {
+    position: fixed !important;
+    top: var(--chat-viewport-top, 0px) !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: auto !important;
+    height: var(--chat-viewport-height) !important;
+    max-height: var(--chat-viewport-height) !important;
+    margin: 0 !important;
+  }
+  :global(.cr-shell[data-chat-keyboard='true']) .coastal:not(.details) > :global(.cr-input-bar) {
+    padding-bottom: 8px !important;
+  }
   .root:not(.details) > :global(.cr-chat-panel) {
     padding-inline: 16px !important;
     padding-bottom: calc(var(--thread-footer-height) + var(--thread-nav-height) + 20px) !important;
     scroll-padding-bottom: calc(var(--thread-footer-height) + var(--thread-nav-height) + 20px);
   }
+  .coastal:not(.details) > :global(.cr-chat-panel) {
+    padding-bottom: 20px !important;
+    scroll-padding-bottom: 20px;
+  }
 }
 @supports not (backdrop-filter: blur(1px)) { .root:not(.details) > :is(:global(.cr-chat-header), :global(.cr-input-bar)) { background: var(--panel-alt); } }
 @media (prefers-reduced-transparency: reduce) { .root:not(.details) > :is(:global(.cr-chat-header), :global(.cr-input-bar)) { background: var(--panel-alt); backdrop-filter: none; } }
+@supports not (backdrop-filter: blur(1px)) {
+  .coastal:not(.details) > :global(.cr-chat-header) { background: #203c45; }
+  .coastal:not(.details) > :global(.cr-input-bar) { background: transparent !important; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .coastal:not(.details) > :global(.cr-chat-header) { background: #203c45; }
+  .coastal:not(.details) > :global(.cr-input-bar) { background: transparent !important; }
+  :global(.cr-shell):has(.coastal:not(.details)) > :global(.cr-mobile-topbar) { background: #203c45 !important; backdrop-filter: none; -webkit-backdrop-filter: none; }
+}

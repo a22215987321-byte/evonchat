@@ -1,0 +1,146 @@
+{
+  "text": "EVONCHAT",
+  "tool": "geeklee/srt-whiteboard-animation",
+  "renderer": "RegionStreamRenderer + LineRenderer no-tip adapter",
+  "pathSource": "authored letter centreline paths; SRT arc-length resampling",
+  "size": [
+    1920,
+    1080
+  ],
+  "fps": 30,
+  "duration": 17.4,
+  "strokeCount": 18,
+  "pen": false,
+  "hand": false,
+  "blockReveal": false,
+  "endImageSwap": false,
+  "inkCoverage": 1.0,
+  "timeline": [
+    {
+      "letter": "E",
+      "stroke": 1,
+      "start": 0.5,
+      "end": 1.1,
+      "lengthPx": 196.27
+    },
+    {
+      "letter": "E",
+      "stroke": 2,
+      "start": 1.2,
+      "end": 1.5,
+      "lengthPx": 101.3
+    },
+    {
+      "letter": "E",
+      "stroke": 3,
+      "start": 1.6,
+      "end": 1.9,
+      "lengthPx": 86.33
+    },
+    {
+      "letter": "E",
+      "stroke": 4,
+      "start": 2.0,
+      "end": 2.333,
+      "lengthPx": 106.31
+    },
+    {
+      "letter": "V",
+      "stroke": 5,
+      "start": 2.533,
+      "end": 3.8,
+      "lengthPx": 416.0
+    },
+    {
+      "letter": "O",
+      "stroke": 6,
+      "start": 4.0,
+      "end": 5.7,
+      "lengthPx": 552.95
+    },
+    {
+      "letter": "N",
+      "stroke": 7,
+      "start": 5.9,
+      "end": 6.5,
+      "lengthPx": 196.26
+    },
+    {
+      "letter": "N",
+      "stroke": 8,
+      "start": 6.6,
+      "end": 7.3,
+      "lengthPx": 231.4
+    },
+    {
+      "letter": "N",
+      "stroke": 9,
+      "start": 7.4,
+      "end": 8.0,
+      "lengthPx": 197.52
+    },
+    {
+      "letter": "C",
+      "stroke": 10,
+      "start": 8.2,
+      "end": 9.467,
+      "lengthPx": 418.47
+    },
+    {
+      "letter": "H",
+      "stroke": 11,
+      "start": 9.667,
+      "end": 10.267,
+      "lengthPx": 197.52
+    },
+    {
+      "letter": "H",
+      "stroke": 12,
+      "start": 10.367,
+      "end": 10.967,
+      "lengthPx": 198.78
+    },
+    {
+      "letter": "H",
+      "stroke": 13,
+      "start": 11.067,
+      "end": 11.433,
+      "lengthPx": 123.78
+    },
+    {
+      "letter": "A",
+      "stroke": 14,
+      "start": 11.633,
+      "end": 12.267,
+      "lengthPx": 210.04
+    },
+    {
+      "letter": "A",
+      "stroke": 15,
+      "start": 12.367,
+      "end": 13.0,
+      "lengthPx": 209.93
+    },
+    {
+      "letter": "A",
+      "stroke": 16,
+      "start": 13.1,
+      "end": 13.4,
+      "lengthPx": 87.54
+    },
+    {
+      "letter": "T",
+      "stroke": 17,
+      "start": 13.6,
+      "end": 14.0,
+      "lengthPx": 130.04
+    },
+    {
+      "letter": "T",
+      "stroke": 18,
+      "start": 14.1,
+      "end": 14.7,
+      "lengthPx": 197.52
+    }
+  ]
+}

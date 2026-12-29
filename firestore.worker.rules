@@ -1,0 +1,74 @@
+// MERGE REVIEW ONLY. This standalone ruleset is not the project's live rules.
+// Copy the workerWorkspaces match into the existing /documents match; do not
+// overwrite/deploy the production rules with this file.
+// Audit every recursive/permissive wildcard first: Firestore allow clauses OR
+// together, so an existing broad allow can bypass all restrictions below.
+// Each chunk write does exactly one getAfter of the SAME manifest path. Even
+// without cache reuse, 20 occupied/deleted slots use <= 20 access calls for the
+// atomic request and 1 per operation (limits: 20 total / 10 per operation).
+// No getAfter calls are used for reads or the manifest write itself.
+// Firestore's default indexes can add request overhead: exempt chunks.content
+// from indexing before enabling this path; content is never queried.
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /workerWorkspaces/{uid} {
+      function owner() {
+        return request.auth != null && request.auth.uid == uid
+          && request.auth.token.firebase.sign_in_provider != 'anonymous';
+      }
+      function validManifest(data) {
+        return data.keys().hasAll(['version', 'revision', 'chunkCount', 'totalBytes', 'updatedAt'])
+          && data.keys().hasOnly(['version', 'revision', 'chunkCount', 'totalBytes', 'updatedAt'])
+          && data.version == 1
+          && data.revision is int && data.revision >= 1 && data.revision <= 2147483647
+          && data.chunkCount is int && data.chunkCount >= 1 && data.chunkCount <= 20
+          && data.totalBytes is int && data.totalBytes > 0 && data.totalBytes <= 5242880
+          && data.updatedAt == request.time;
+      }
+      allow get: if owner();
+      allow list, delete: if false;
+      allow create: if owner() && validManifest(request.resource.data) && request.resource.data.revision == 1;
+      allow update: if owner() && validManifest(request.resource.data)
+        && resource.data.version == 1
+        && request.resource.data.revision == resource.data.revision + 1;
+
+      match /chunks/{slot} {
+        function validSlot() { return slot.matches('^(0|[1-9]|1[0-9])$'); }
+        function slotIndex() {
+          return {
+            '0': 0, '1': 1, '2': 2, '3': 3, '4': 4,
+            '5': 5, '6': 6, '7': 7, '8': 8, '9': 9,
+            '10': 10, '11': 11, '12': 12, '13': 13, '14': 14,
+            '15': 15, '16': 16, '17': 17, '18': 18, '19': 19
+          }[slot];
+        }
+        function afterManifest() {
+          return getAfter(/databases/$(database)/documents/workerWorkspaces/$(uid)).data;
+        }
+        function validChunk() {
+          let root = afterManifest();
+          return request.resource.data.keys().hasAll(['revision', 'content'])
+            && request.resource.data.keys().hasOnly(['revision', 'content'])
+            && request.resource.data.revision is int
+            && request.resource.data.revision == root.revision
+            && request.resource.data.content is string
+            && request.resource.data.content.toUtf8().size() > 0
+            && request.resource.data.content.toUtf8().size() <= 262144
+            && slotIndex() < root.chunkCount
+            // This requires the manifest to advance in THIS atomic request;
+            // standalone chunk writes cannot corrupt an acknowledged revision.
+            && root.updatedAt == request.time;
+        }
+        function validDelete() {
+          let root = afterManifest();
+          return slotIndex() >= root.chunkCount && root.updatedAt == request.time;
+        }
+        allow get: if owner() && validSlot();
+        allow list: if false;
+        allow create, update: if owner() && validSlot() && validChunk();
+        allow delete: if owner() && validSlot() && validDelete();
+      }
+    }
+  }
+}

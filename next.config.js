@@ -1,5 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // Optional isolated local preview cache; production keeps the default .next.
+  distDir: process.env.EVONCHAT_DIST_DIR || ".next",
   reactStrictMode: true,
   swcMinify: true,
   // AI Office 那批搬過來的 TypeScript 引擎（components/office/src/scene 等）
@@ -21,8 +23,30 @@ const nextConfig = {
       { source: "/chat", destination: "/", permanent: true },
     ];
   },
+  async rewrites() {
+    // TypeWords is an independent static app. Existing files win before
+    // its client-side routes fall back to its own HTML entry.
+    return { afterFiles: [
+      { source: "/apps/typewords", destination: "/apps/typewords/index.html" },
+      { source: "/apps/typewords/:path*", destination: "/apps/typewords/index.html" },
+    ] };
+  },
   async headers() {
     return [
+      // Versioned, lossless model transport. Browser fetch decodes the gzip
+      // before GLTFLoader receives the byte-identical original GLB buffer.
+      ...[
+        "/games/floating-arena-v1/assets/arena-four-row-v2.glb.gz",
+        "/games/floating-arena-v1/assets/nobita-proportion-v2.glb.gz",
+        "/games/floating-arena-v1/assets/nobita-armored-swordsman.glb.gz",
+        "/games/floating-arena-v1/assets/nobita-shieldbearer.glb.gz",
+      ].map(source => ({
+        source,
+        headers: [
+          { key: "Content-Encoding", value: "gzip" },
+          { key: "Content-Type", value: "model/gltf-binary" },
+        ],
+      })),
       {
         source: "/sw.js",
         headers: [{ key: "Cache-Control", value: "no-cache, no-store, must-revalidate" }],

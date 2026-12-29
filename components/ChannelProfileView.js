@@ -280,7 +280,8 @@ export default function ChannelProfileView({ uid, onClose, onOpenChannel, initia
               )}
               <button onClick={() => toggleLike(watchVideo)}
                 style={{ display: "flex", alignItems: "center", gap: 5, background: "var(--panel-alt)", border: "1px solid var(--border)", borderRadius: 20, padding: "7px 14px", color: liked ? "var(--accent)" : "var(--text-muted)", fontSize: 13, fontWeight: 700, cursor: "pointer" }}>
-                {liked ? "❤️" : "🤍"} {(watchVideo.likes || []).length}
+                <img src="/icons/like-heart.png" alt="" aria-hidden="true"
+                  style={{ width: 17, height: 17, objectFit: "contain", display: "block", flexShrink: 0, filter: liked ? "none" : "grayscale(1) opacity(0.42)", transition: "filter 0.15s ease" }} /> {(watchVideo.likes || []).length}
               </button>
               <button onClick={() => setShowShare(true)}
                 style={{ background: "var(--panel-alt)", border: "1px solid var(--border)", borderRadius: 20, padding: "7px 14px", color: "var(--text-muted)", fontSize: 13, fontWeight: 700, cursor: "pointer" }}>
@@ -461,8 +462,8 @@ export default function ChannelProfileView({ uid, onClose, onOpenChannel, initia
                         <div style={{ fontSize: 13, fontWeight: 700, color: "var(--text)", overflow: "hidden", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical" }}>
                           {v.text?.trim() || "（無標題）"}
                         </div>
-                        <div style={{ fontSize: 12, color: "var(--text-faint)", marginTop: 3 }}>
-                          ❤️ {(v.likes || []).length} · {formatDate(v.createdAt)}
+                        <div style={{ fontSize: 12, color: "var(--text-faint)", marginTop: 3, display: "flex", alignItems: "center", gap: 4 }}>
+                          <img src="/icons/like-heart.png" alt="" aria-hidden="true" style={{ width: 14, height: 14, objectFit: "contain", display: "block", flexShrink: 0 }} /> {(v.likes || []).length} · {formatDate(v.createdAt)}
                         </div>
                       </div>
                     </div>

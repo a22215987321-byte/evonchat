@@ -4,6 +4,8 @@ import { useRouter } from "next/router";
 import { Home, Newspaper, Bot, Smile } from "lucide-react";
 import { auth } from "../lib/firebase";
 import useOverlayHeight from "../lib/useOverlayHeight";
+import useMobileComposerFocus from "../lib/useMobileComposerFocus";
+import useConversationViewport from "../lib/useConversationViewport";
 import styles from "./ChatMobileTabBar.module.css";
 
 function TabButton({ Icon, label, active, onClick, badge }) {
@@ -39,13 +41,16 @@ function TabButton({ Icon, label, active, onClick, badge }) {
 export default function ChatMobileTabBar({ activeTab, onSelectHome, onSelectAi, onOpenProfile, pendingCount = 0, glass = false, overlayRootRef }) {
   const router = useRouter();
   const tabbarRef = useRef(null);
+  const composing = useMobileComposerFocus(overlayRootRef, activeTab);
+  useConversationViewport(overlayRootRef, Boolean(overlayRootRef) && composing, activeTab);
   useOverlayHeight(tabbarRef, overlayRootRef, "--ai-nav-height", glass && Boolean(overlayRootRef));
   const goHome = onSelectHome || (() => router.push('/?view=list'));
   const goAi = onSelectAi || (() => router.push('/?view=ai'));
   const goProfile = onOpenProfile || (() => router.push(`/profile/${auth.currentUser?.uid || ''}`));
 
   return (
-    <div ref={tabbarRef} className={`cr-tabbar${glass ? ` ${styles.glass}` : ""}`} data-ai-glass={glass ? "true" : undefined}>
+    <div ref={tabbarRef} className={`cr-tabbar ${styles.root}${glass ? ` ${styles.glass}` : ""}`} hidden={composing}
+      data-composer-active={composing ? "true" : undefined} data-ai-glass={glass ? "true" : undefined}>
       <style>{`
         .cr-tabbar { display: none; }
         .cr-tabbar > :is(button, a) { min-width: 0; border-radius: 8px; }
@@ -55,8 +60,11 @@ export default function ChatMobileTabBar({ activeTab, onSelectHome, onSelectAi, 
           .cr-tabbar {
             display: flex !important;
             flex-shrink: 0;
-            border-top: 1px solid var(--border);
-            background: var(--panel);
+            border: 0;
+            background: transparent;
+            box-shadow: none;
+            backdrop-filter: none;
+            -webkit-backdrop-filter: none;
             padding-bottom: env(safe-area-inset-bottom);
           }
         }

@@ -89,7 +89,7 @@ function VideoThumbCard({ video, onOpen }) {
           {video.text?.trim() || "（無標題）"}
         </div>
         <div style={{ fontSize: 12, color: "var(--text-faint)", marginTop: 3 }}>{video.userNickname}</div>
-        <div style={{ fontSize: 11, color: "var(--text-faint)", marginTop: 1 }}>❤️ {(video.likes || []).length} · {formatDate(video.createdAt)}</div>
+        <div style={{ fontSize: 11, color: "var(--text-faint)", marginTop: 1, display: "flex", alignItems: "center", gap: 4 }}><img src="/icons/like-heart.png" alt="" aria-hidden="true" style={{ width: 13, height: 13, objectFit: "contain", display: "block", flexShrink: 0 }} /> {(video.likes || []).length} · {formatDate(video.createdAt)}</div>
       </div>
     </button>
   );

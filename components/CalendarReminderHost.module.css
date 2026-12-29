@@ -1,0 +1,10 @@
+.host { position: fixed; inset: 0; z-index: 1600; pointer-events: none; }
+.group { position: fixed; width: min(480px, calc(100vw - 32px)); box-sizing: border-box; display: grid; gap: 12px; max-height: calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); overflow-y: auto; overscroll-behavior: contain; pointer-events: auto; }
+.loginGroup { top: 50%; left: 50%; transform: translate(-50%, -50%); }
+.liveGroup { top: calc(16px + env(safe-area-inset-top)); right: 16px; }
+.card { position: relative; min-width: 0; box-sizing: border-box; padding: 22px 60px 22px 24px; border: 1px solid #e5e7eb; border-radius: 18px; background: #fff; color: #242731; box-shadow: 0 12px 36px #00000024; pointer-events: auto; }
+.card strong { display: block; font-size: 22px; line-height: 1.35; font-weight: 800; overflow-wrap: anywhere; }
+.card time { display: block; margin-top: 8px; color: #5b606b; font-size: 16px; line-height: 1.5; overflow-wrap: anywhere; }
+.close { position: absolute; right: 8px; top: 10px; width: 44px; height: 44px; border: 0; background: transparent; border-radius: 10px; cursor: pointer; color: #737783; display: grid; place-items: center; }
+.close:focus-visible { outline: 2px solid #6366f1; }
+:global(body:has([aria-label="新訊息通知"] > *)) .liveGroup { top: calc(150px + env(safe-area-inset-top)); }

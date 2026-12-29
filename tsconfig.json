@@ -15,7 +15,8 @@
     "incremental": true,
     "baseUrl": ".",
     "paths": {
-      "@/*": ["./components/office/src/*"]
+      "@/*": ["./components/office/src/*"],
+      "@worker/*": ["./components/worker/taskflow/*"]
     }
   },
   "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
