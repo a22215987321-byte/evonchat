@@ -3308,7 +3308,7 @@ function ChatSession({ user }) {
           return (
             <button key={friend.uid} onClick={() => { openFriendTab(friend.uid); }}
               onContextMenu={e => { e.preventDefault(); setContextMenu({ x: e.clientX, y: e.clientY, friend }); }}
-              className={`fb ${isActive ? "act" : ""}`}>
+              className={`fb cr-friend-item ${isActive ? "act" : ""}`}>
               <div style={{ position: "relative", flexShrink: 0 }}>
                 <AvatarImg avatarImage={friend.avatarImage} avatar={friend.avatar} color={friend.color} size={44} />
                 <span style={{ position: "absolute", bottom: 1, right: 1, width: 10, height: 10, borderRadius: "50%", background: getStatus(friend.status).color, border: "2px solid var(--panel-alt)" }} />
@@ -3749,6 +3749,8 @@ function ChatSession({ user }) {
         @keyframes bounce { 0%,80%,100%{transform:translateY(0)} 40%{transform:translateY(-6px)} }
         .fb:hover { background: var(--accent-hover) !important; }
         .fb.act  { background: var(--accent-active) !important; box-shadow: var(--glow-shadow); }
+        .fb.cr-friend-item.act,
+        .fb.cr-friend-item.act:hover { background: linear-gradient(90deg, #DFC0FE 0%, #D3ABFD 50%, #C895FC 100%) !important; }
         .sb:hover:not(:disabled) { background: #2563eb !important; }
 
         /* Groups / Friends sidebar rows — sizing lives here (with a mobile
