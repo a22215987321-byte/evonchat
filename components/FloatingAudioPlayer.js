@@ -1,5 +1,5 @@
 import { forwardRef, useImperativeHandle, useState, useRef, useEffect } from "react";
-import useAudioPlayback, { usePlaybackMode } from "../lib/useAudioPlayback";
+import useAudioPlayback, { BACKGROUND_SAFE_AUDIO_STYLE, usePlaybackMode } from "../lib/useAudioPlayback";
 import useIsMobile from "../lib/useIsMobile";
 
 const EDGE_MARGIN = 16;
@@ -95,7 +95,7 @@ const FloatingAudioPlayer = forwardRef(function FloatingAudioPlayer({ tracks = [
 
   return (
     <>
-    <audio ref={audioRef} preload="metadata" playsInline style={{ display: "none" }} />
+    <audio ref={audioRef} preload="auto" playsInline x-webkit-airplay="allow" style={BACKGROUND_SAFE_AUDIO_STYLE} />
     {tracks.length > 0 && <div ref={winRef} data-floating-audio style={{
       position: "fixed",
       ...(isMobile && !minimized

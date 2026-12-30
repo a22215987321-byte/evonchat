@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import PortalPopover from "./PortalPopover";
-import useAudioPlayback, { formatAudioTime, usePlaybackMode } from "../lib/useAudioPlayback";
+import useAudioPlayback, { BACKGROUND_SAFE_AUDIO_STYLE, formatAudioTime, usePlaybackMode } from "../lib/useAudioPlayback";
 
 const ROW_HEIGHT = 60;
 const ROW_STEP = 68;
@@ -104,7 +104,7 @@ export function AudioQueuePlayer({ tracks, onPlayAudioQueue, onReorder }) {
   };
 
   return <div data-audio-queue>
-    <audio ref={player.audioRef} preload="metadata" playsInline style={{ display: "none" }} />
+    <audio ref={player.audioRef} preload="auto" playsInline x-webkit-airplay="allow" style={BACKGROUND_SAFE_AUDIO_STYLE} />
     <div style={{ position: "relative", height: ordered.length ? ordered.length * ROW_STEP - 8 : 0 }}>
       {ordered.map((track, i) => {
         const active = player.currentId === track.id;

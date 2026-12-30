@@ -167,3 +167,23 @@ test("playback mode menus share the actual player state", async () => {
   expect(host.querySelector("audio").loop).toBe(true);
   expect(host.querySelector('[aria-label="播放模式"]').textContent).toContain("單曲循環");
 });
+
+test("background playback avoids display:none and keeps mediaSession playing across track transitions", async () => {
+  const states = [];
+  let state = "none";
+  Object.defineProperty(navigator.mediaSession, "playbackState", {
+    configurable: true,
+    get() { return state; },
+    set(next) { state = next; states.push(next); },
+  });
+  await act(async () => root.render(<AudioQueuePlayer tracks={tracks} />));
+  const audio = host.querySelector("audio");
+  expect(audio.style.display).not.toBe("none");
+  expect(audio.getAttribute("preload")).toBe("auto");
+  await click('[aria-label="播放 測試歌曲 1"]');
+  states.length = 0;
+  await act(async () => audio.dispatchEvent(new window.Event("ended")));
+  expect(audio.getAttribute("src")).toBe("/test-1.mp3");
+  expect(states).not.toContain("paused");
+  expect(navigator.mediaSession.playbackState).toBe("playing");
+});

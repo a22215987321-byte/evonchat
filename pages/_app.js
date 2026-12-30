@@ -14,6 +14,7 @@ import InstallPrompt from "../components/InstallPrompt";
 import ToastHost from "../components/ToastHost";
 import MessageNotificationHost from "../components/MessageNotificationHost";
 import CalendarReminderHost from "../components/CalendarReminderHost";
+import GlobalAudioHost from "../components/GlobalAudioHost";
 
 export default function App({ Component, pageProps }) {
   const router = useRouter();
@@ -49,6 +50,7 @@ export default function App({ Component, pageProps }) {
       {!workerPage && !wordloomPage && <ToastHost />}
       {!localGamePreview && !workerPage && !wordloomPage && <MessageNotificationHost />}
       {!localGamePreview && !workerPage && <CalendarReminderHost />}
+      {!localGamePreview && <GlobalAudioHost />}
     </>
   );
 }

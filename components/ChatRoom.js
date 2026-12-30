@@ -118,6 +118,7 @@ import LoadingState from "./LoadingState";
 import PortalPopover from "./PortalPopover";
 import FloatingAiChat from "./FloatingAiChat";
 import FloatingAudioPlayer from "./FloatingAudioPlayer";
+import { hasGlobalAudioHost, playGlobalAudioQueue, ensureGlobalAudioOpen } from "../lib/globalAudio";
 import AudioRoom from "./AudioRoom";
 import useIsMobile, { MOBILE_BREAKPOINT } from "../lib/useIsMobile";
 import { QUICK_REACTIONS, STICKER_SRC_BY_ID } from "../data/chat/gesturePacks";
@@ -1629,6 +1630,7 @@ function ChatSession({ user }) {
   const [audioQueue, setAudioQueue] = useState(null); // { tracks, startIndex } | null
   const audioPlayerRef = useRef(null);
   const playAudioQueue = useCallback((tracks, startIndex = 0) => {
+    if (playGlobalAudioQueue(tracks, startIndex)) return;
     setAudioQueue({ tracks, startIndex });
     // Keep native play() inside the user's tap, including the first selection.
     audioPlayerRef.current?.playQueue(tracks, startIndex);
@@ -1860,7 +1862,7 @@ function ChatSession({ user }) {
   const detachTab = useCallback((key, fromBlock) => {
     if (key !== "audio") return;
     closeTab(fromBlock, key);
-    setAudioQueue((prev) => prev || { tracks: [], startIndex: 0 });
+    if (!ensureGlobalAudioOpen()) setAudioQueue((prev) => prev || { tracks: [], startIndex: 0 });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -4755,9 +4757,11 @@ function ChatSession({ user }) {
         <FloatingAiChat user={user} db={db} open={aiFloatOpen} onOpenChange={setAiFloatOpen} showTrigger={false} />
       )}
 
-      {/* 音訊元素固定掛載在 shell 外；空佇列只隱藏介面，首次及再次點擊
-          都可直接呼叫同一個原生元素的 play()，切功能頁不會中斷。 */}
-      <FloatingAudioPlayer ref={audioPlayerRef} tracks={audioQueue?.tracks || []} onClose={() => setAudioQueue(null)} />
+      {/* 音訊元素優先由 _app.js 的 GlobalAudioHost 常駐掛載，避免跨頁導覽中斷；
+          若在獨立測試環境未掛載 GlobalAudioHost，則退回本地 FloatingAudioPlayer。 */}
+      {!hasGlobalAudioHost() && (
+        <FloatingAudioPlayer ref={audioPlayerRef} tracks={audioQueue?.tracks || []} onClose={() => setAudioQueue(null)} />
+      )}
     </>
   );
 }

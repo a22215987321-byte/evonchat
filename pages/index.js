@@ -317,6 +317,9 @@ export default function Home() {
   const router = useRouter();
   const [user, setUser] = useState(null);
   const [step, setStep] = useState('loading'); // loading | login | setup | chat | error
+  const stepRef = useRef(step);
+  stepRef.current = step;
+  const activeUidRef = useRef(null);
   const [authErrorMsg, setAuthErrorMsg] = useState('');
 
   // Login / Register form state
@@ -358,7 +361,9 @@ export default function Home() {
   useEffect(() => {
     const unsub = auth.onAuthStateChanged(async (u) => {
       const revision = ++authRevision.current;
-      if (!u) { setUser(null); setStep('login'); return; }
+      if (!u) { activeUidRef.current = null; setUser(null); setStep('login'); return; }
+      if (activeUidRef.current === u.uid && stepRef.current === 'chat') { setUser(u); return; }
+      activeUidRef.current = u.uid;
       setStep('loading');
       setUser(u);
       try {

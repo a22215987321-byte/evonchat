@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/router";
 import LoadingState from "../../components/LoadingState";
 import ProfileView from "../../components/ProfileView";
+import { playGlobalAudioQueue } from "../../lib/globalAudio";
 import { auth } from "../../lib/firebase";
 import { onAuthStateChanged } from "firebase/auth";
 
@@ -26,5 +27,5 @@ export default function ProfilePublicPage() {
     return <LoadingState label="載入中..." />;
   }
 
-  return <ProfileView uid={uid} />;
+  return <ProfileView uid={uid} onPlayAudioQueue={playGlobalAudioQueue} />;
 }
