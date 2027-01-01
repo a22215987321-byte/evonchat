@@ -861,7 +861,52 @@ html[data-theme="neon"] .glow-frame {
   animation: evon-spin 0.8s linear infinite;
 }
 
+/* 功能方塊滑鼠懸停：Card Lift / Card Elevation + 1px 細漸變邊框（左上白色 → 右下淺色 → 深色） */
+.nav-item-card {
+  isolation: isolate;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.nav-item-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: var(--nav-lift-border, linear-gradient(135deg, #ffffff 0%, #93c5fd 55%, #1d4ed8 100%));
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .nav-item-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--nav-lift-shadow, 0 8px 20px -6px rgba(37, 99, 235, 0.24), 0 2px 6px -1px rgba(15, 23, 42, 0.06)) !important;
+    z-index: 2;
+  }
+
+  .nav-item-card:not(.act):hover {
+    background: var(--nav-lift-tint, linear-gradient(135deg, rgba(255, 255, 255, 0.96) 0%, rgba(239, 246, 255, 0.92) 100%)) !important;
+    border-color: transparent !important;
+  }
+
+  .nav-item-card:hover::after {
+    opacity: 1;
+  }
+
+  html[data-theme="shadow-window"] .nav-item-card:not(.act):hover,
+  html[data-theme="neon"] .nav-item-card:not(.act):hover {
+    background: var(--navcard-hover-bg, rgba(255, 255, 255, 0.09)) !important;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .nav-item-card:hover { transform: none; }
   .evon-spinner { animation: none; opacity: 0.75; }
   * { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; }
 }
