@@ -1056,9 +1056,9 @@ function MessageBubble({ msg, isMine, showSender, myUid, collectionPath, msgFont
 function ProfilePage({ myProfile, friendProfiles, onSave, onClose }) {
   const [nickname,   setNickname]   = useState(myProfile.nickname || "");
   const [bio,        setBio]        = useState(myProfile.bio || "");
-  const [avatar,     setAvatar]     = useState(myProfile.avatar || "😊");
-  const [color,      setColor]      = useState(myProfile.color || "var(--accent)");
-  const [statusText, setStatusText] = useState(myProfile.statusText || "");
+  const avatar     = myProfile.avatar || "😊";
+  const color      = myProfile.color || "var(--accent)";
+  const statusText = myProfile.statusText || "";
   const [status,     setStatus]     = useState(myProfile.status || "online");
   const [signature,  setSignature]  = useState(myProfile.signature || "");
   const [profileBg,     setProfileBg]     = useState(myProfile.profileBg || "linear-gradient(135deg,var(--accent-hover),#2d1f6e)");
@@ -1092,6 +1092,23 @@ function ProfilePage({ myProfile, friendProfiles, onSave, onClose }) {
     }
   };
 
+  const handleBgUpload = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setBgUploading(true);
+    try {
+      const url = await uploadToR2(file);
+      setProfileBg(url);
+      setProfileBgType("image");
+      await updateDoc(doc(db, 'users', myProfile.uid), { profileBg: url, profileBgType: "image" });
+    } catch {
+      toast("背景上傳失敗，請重試");
+    } finally {
+      setBgUploading(false);
+      e.target.value = "";
+    }
+  };
+
   return (
     <div className="cr-profile-overlay" onClick={event => { if (event.target === event.currentTarget) onClose(); }}
       onKeyDown={event => { if (event.key === "Escape" && !event.nativeEvent?.isComposing) { event.stopPropagation(); onClose(); } }}
@@ -1104,6 +1121,36 @@ function ProfilePage({ myProfile, friendProfiles, onSave, onClose }) {
           backgroundPosition: profileBgType === "image" ? "center" : undefined,
           padding: "28px 28px 0", borderRadius: "20px 20px 0 0", position: "relative",
         }}>
+          <input ref={bgFileRef} type="file" accept="image/*" style={{ display: "none" }} onChange={handleBgUpload} />
+          <button
+            type="button"
+            onClick={() => bgFileRef.current?.click()}
+            disabled={bgUploading}
+            title={bgUploading ? "背景上傳中..." : "上傳背景圖片"}
+            aria-label="上傳背景圖片"
+            style={{
+              position: "absolute",
+              top: 14,
+              right: 54,
+              width: 34,
+              height: 34,
+              borderRadius: "50%",
+              border: "1px solid rgba(255,255,255,0.8)",
+              background: "linear-gradient(145deg, #ffffff 0%, #e5e7eb 55%, #cbd5e1 100%)",
+              boxShadow: "0 4px 10px rgba(0,0,0,0.28), 0 1px 2px rgba(0,0,0,0.18), inset 0 2px 3px rgba(255,255,255,0.95), inset 0 -2px 3px rgba(100,116,139,0.35)",
+              color: "#1e293b",
+              cursor: bgUploading ? "wait" : "pointer",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              fontSize: 20,
+              fontWeight: 800,
+              lineHeight: 1,
+              textShadow: "0 1px 0 rgba(255,255,255,0.9)",
+            }}
+          >
+            {bgUploading ? "…" : "+"}
+          </button>
           <button ref={closeButtonRef} type="button" onClick={onClose} aria-label="關閉個人資料設定" className="cr-close-btn" style={{ position: "absolute", top: 14, right: 14, background: "rgba(0,0,0,0.3)", border: "none", borderRadius: "50%", width: 32, height: 32, color: "var(--text-muted)", cursor: "pointer", fontSize: 18 }}>✕</button>
           <div style={{ display: "flex", alignItems: "flex-end", gap: 16 }}>
             <div style={{ position: "relative" }}>
@@ -1152,14 +1199,6 @@ function ProfilePage({ myProfile, friendProfiles, onSave, onClose }) {
               <AvatarCreator myProfile={myProfile} embedded onClose={() => setAvatarExpanded(false)} />
             </div>
           </div>
-          <div style={{ marginBottom: 18 }}>
-            <label style={{ color: "var(--text-muted)", fontSize: 12, marginBottom: 6, display: "block" }}>頭像顏色</label>
-            <div style={{ display: "flex", gap: 8 }}>
-              {COLORS.map(c => (
-                <button key={c} onClick={() => setColor(c)} style={{ width: 28, height: 28, borderRadius: "50%", background: c, border: color === c ? "3px solid #fff" : "3px solid transparent", cursor: "pointer" }} />
-              ))}
-            </div>
-          </div>
           <div style={{ marginBottom: 14 }}>
             <label htmlFor="profile-nickname" style={{ color: "var(--text-muted)", fontSize: 12, marginBottom: 4, display: "block" }}>暱稱</label>
             <input id="profile-nickname" value={nickname} onChange={e => setNickname(e.target.value)} style={{ width: "100%", background: "var(--panel-alt)", border: "1px solid var(--border)", borderRadius: "var(--radius-md)", padding: "10px 14px", color: "var(--text)", fontSize: 14, outline: "none", boxSizing: "border-box" }} />
@@ -1174,19 +1213,39 @@ function ProfilePage({ myProfile, friendProfiles, onSave, onClose }) {
             <label style={{ color: "var(--text-muted)", fontSize: 12, marginBottom: 4, display: "block" }}>自我介紹</label>
             <textarea value={bio} onChange={e => setBio(e.target.value)} rows={3} placeholder="簡單介紹一下自己..." style={{ width: "100%", background: "var(--panel-alt)", border: "1px solid var(--border)", borderRadius: "var(--radius-md)", padding: "10px 14px", color: "var(--text)", fontSize: 14, outline: "none", boxSizing: "border-box", resize: "none" }} />
           </div>
-          <div style={{ marginBottom: 14 }}>
-            <label style={{ color: "var(--text-muted)", fontSize: 12, marginBottom: 4, display: "block" }}>狀態文字</label>
-            <div style={{ display: "flex", gap: 6, marginBottom: 8, flexWrap: "wrap" }}>
-              {STATUS_EMOJIS.map(e => <button key={e} onClick={() => setStatusText(p => p + e)} style={{ background: "var(--panel-alt)", border: "1px solid var(--border)", borderRadius: "var(--radius-sm)", padding: "4px 8px", cursor: "pointer", fontSize: 16 }}>{e}</button>)}
-            </div>
-            <input value={statusText} onChange={e => setStatusText(e.target.value)} placeholder="在忙什麼呢..." style={{ width: "100%", background: "var(--panel-alt)", border: "1px solid var(--border)", borderRadius: "var(--radius-md)", padding: "10px 14px", color: "var(--text)", fontSize: 14, outline: "none", boxSizing: "border-box" }} />
-          </div>
           <div style={{ marginBottom: 20 }}>
-            <label style={{ color: "var(--text-muted)", fontSize: 12, marginBottom: 4, display: "block" }}>上線狀態</label>
+            <label style={{ color: "var(--text-muted)", fontSize: 12, marginBottom: 6, display: "block" }}>上線狀態</label>
             <div style={{ display: "flex", gap: 8 }}>
-              {[["online","線上"],["away","離開"],["dnd","勿擾"],["offline","離線"]].map(([s,l]) => (
-                <button key={s} onClick={() => setStatus(s)} style={{ flex: 1, padding: "8px 0", border: status === s ? `2px solid ${getStatus(s).color}` : "1px solid var(--border)", borderRadius: "var(--radius-sm)", background: status === s ? `${getStatus(s).color}22` : "var(--panel-alt)", color: status === s ? getStatus(s).color : "var(--text-faint)", fontSize: 12, fontWeight: 600, cursor: "pointer" }}>{l}</button>
-              ))}
+              {[
+                { key: "online",  label: "線上", bg: "#bbf7d0", activeBg: "#22c55e", text: "#14532d", border: "#16a34a" },
+                { key: "away",    label: "離開", bg: "#fef08a", activeBg: "#eab308", text: "#713f12", border: "#ca8a04" },
+                { key: "dnd",     label: "勿擾", bg: "#fecaca", activeBg: "#ef4444", text: "#7f1d1d", border: "#dc2626" },
+                { key: "offline", label: "離線", bg: "#e5e7eb", activeBg: "#6b7280", text: "#374151", border: "#4b5563" },
+              ].map(({ key: s, label: l, bg, activeBg, text, border }) => {
+                const selected = status === s;
+                return (
+                  <button
+                    key={s}
+                    type="button"
+                    onClick={() => setStatus(s)}
+                    style={{
+                      flex: 1,
+                      padding: "9px 0",
+                      border: selected ? `2px solid ${border}` : `1px solid ${border}88`,
+                      borderRadius: "var(--radius-sm)",
+                      background: selected ? activeBg : bg,
+                      color: selected ? "#ffffff" : text,
+                      boxShadow: selected ? "0 3px 10px rgba(0,0,0,0.16)" : "none",
+                      fontSize: 12,
+                      fontWeight: 700,
+                      cursor: "pointer",
+                      transition: "all 0.15s ease",
+                    }}
+                  >
+                    {l}
+                  </button>
+                );
+              })}
             </div>
           </div>
           {friendList.length > 0 && (
@@ -1205,40 +1264,6 @@ function ProfilePage({ myProfile, friendProfiles, onSave, onClose }) {
               </div>
             </div>
           )}
-          <div style={{ marginBottom: 20 }}>
-            <label style={{ color: "var(--text-muted)", fontSize: 12, marginBottom: 8, display: "block" }}>個人背景</label>
-            <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 10 }}>
-              {PROFILE_GRADIENTS.map((g, i) => (
-                <button key={i} onClick={() => { setProfileBg(g); setProfileBgType("gradient"); }}
-                  style={{ width: 32, height: 32, borderRadius: "var(--radius-sm)", background: g, border: profileBg === g && profileBgType === "gradient" ? "3px solid #fff" : "2px solid transparent", cursor: "pointer", flexShrink: 0 }} />
-              ))}
-            </div>
-            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-              <button onClick={() => bgFileRef.current?.click()} disabled={bgUploading}
-                style={{ background: "var(--panel-alt)", border: "1px solid var(--border)", borderRadius: "var(--radius-sm)", padding: "7px 12px", color: "var(--text-muted)", cursor: bgUploading ? "default" : "pointer", fontSize: 13 }}>
-                {bgUploading ? "上傳中..." : "更換背景圖片"}
-              </button>
-              {profileBgType === "image" && (
-                <button onClick={() => { setProfileBg(PROFILE_GRADIENTS[0]); setProfileBgType("gradient"); }}
-                  style={{ background: "none", border: "none", color: "var(--text-faint)", cursor: "pointer", fontSize: 12 }}>移除背景</button>
-              )}
-              <input ref={bgFileRef} type="file" accept="image/*" style={{ display: "none" }} onChange={async (e) => {
-                const file = e.target.files?.[0];
-                if (!file) return;
-                setBgUploading(true);
-                try {
-                  const url = await uploadToR2(file);
-                  setProfileBg(url);
-                  setProfileBgType("image");
-                } catch {
-                  toast("背景上傳失敗，請重試");
-                } finally {
-                  setBgUploading(false);
-                  e.target.value = "";
-                }
-              }} />
-            </div>
-          </div>
           <button onClick={() => onSave({ nickname, bio, avatar, color, statusText, status, signature, profileBg, profileBgType })} style={{ width: "100%", background: "linear-gradient(135deg,var(--accent),var(--accent-2))", border: "none", borderRadius: "var(--radius-md)", padding: "12px", color: "var(--accent-text)", fontSize: 15, fontWeight: 700, cursor: "pointer" }}>
             儲存設定
           </button>
