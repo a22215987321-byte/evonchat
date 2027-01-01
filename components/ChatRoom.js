@@ -1217,11 +1217,11 @@ function ProfilePage({ myProfile, friendProfiles, onSave, onClose }) {
             <label style={{ color: "var(--text-muted)", fontSize: 12, marginBottom: 6, display: "block" }}>上線狀態</label>
             <div style={{ display: "flex", gap: 8 }}>
               {[
-                { key: "online",  label: "線上", bg: "#bbf7d0", activeBg: "#22c55e", text: "#14532d", border: "#16a34a" },
-                { key: "away",    label: "離開", bg: "#fef08a", activeBg: "#eab308", text: "#713f12", border: "#ca8a04" },
-                { key: "dnd",     label: "勿擾", bg: "#fecaca", activeBg: "#ef4444", text: "#7f1d1d", border: "#dc2626" },
-                { key: "offline", label: "離線", bg: "#e5e7eb", activeBg: "#6b7280", text: "#374151", border: "#4b5563" },
-              ].map(({ key: s, label: l, bg, activeBg, text, border }) => {
+                { key: "online",  label: "線上", bg: "#eef7f1", activeBg: "#d7eee0", text: "#4b765c", activeText: "#2c5a3f", border: "#cfe6d6", activeBorder: "#8ec5a2" },
+                { key: "away",    label: "離開", bg: "#fbf7ea", activeBg: "#f5ebc8", text: "#85703b", activeText: "#645020", border: "#eae0bd", activeBorder: "#d7bf78" },
+                { key: "dnd",     label: "勿擾", bg: "#fbf0f0", activeBg: "#f4dada", text: "#8e5151", activeText: "#6f3535", border: "#ebd3d3", activeBorder: "#d89c9c" },
+                { key: "offline", label: "離線", bg: "#f3f4f6", activeBg: "#e5e8ec", text: "#6b7280", activeText: "#454c56", border: "#dfe3e8", activeBorder: "#b6bec8" },
+              ].map(({ key: s, label: l, bg, activeBg, text, activeText, border, activeBorder }) => {
                 const selected = status === s;
                 return (
                   <button
@@ -1231,13 +1231,13 @@ function ProfilePage({ myProfile, friendProfiles, onSave, onClose }) {
                     style={{
                       flex: 1,
                       padding: "9px 0",
-                      border: selected ? `2px solid ${border}` : `1px solid ${border}88`,
+                      border: selected ? `1.5px solid ${activeBorder}` : `1px solid ${border}`,
                       borderRadius: "var(--radius-sm)",
                       background: selected ? activeBg : bg,
-                      color: selected ? "#ffffff" : text,
-                      boxShadow: selected ? "0 3px 10px rgba(0,0,0,0.16)" : "none",
+                      color: selected ? activeText : text,
+                      boxShadow: selected ? "0 2px 8px rgba(15,23,42,0.08)" : "none",
                       fontSize: 12,
-                      fontWeight: 700,
+                      fontWeight: selected ? 700 : 600,
                       cursor: "pointer",
                       transition: "all 0.15s ease",
                     }}
