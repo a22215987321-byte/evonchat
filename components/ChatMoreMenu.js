@@ -497,6 +497,13 @@ export default function ChatMoreMenu({ state, setters, onOpen }) {
       ),
     },
     {
+      key: "sloveneCourse", label: "斯洛維尼亞語 A0–A1", section: "slovene", padding: "0 10px 10px",
+      render: () => (
+        <NavItem icon="🇸🇮" iconBg="linear-gradient(135deg,#1e3a8a,#2b7a9b)" label="斯洛維尼亞語 A0–A1" sublabel="發音・詞彙・對話・練習" mobileTouch
+          active={state.showSloveneCourse} onClick={() => onOpen(setters.setShowSloveneCourse)} />
+      ),
+    },
+    {
       key: "customVocab", label: "自定詞彙", section: "other", padding: "0 10px 6px",
       render: () => (
         <NavItem icon="✏️" iconBg="linear-gradient(135deg,var(--accent-hover),#7c3aed)" label="自定詞彙" sublabel="建立個人單字本" mobileTouch
@@ -525,6 +532,7 @@ export default function ChatMoreMenu({ state, setters, onOpen }) {
   const visibleMain = items.filter(it => it.section === "main" && !deletedSet.has(it.key) && !hiddenSet.has(it.key));
   const visibleEnglish = items.filter(it => it.section === "english" && !deletedSet.has(it.key) && !hiddenSet.has(it.key));
   const visibleSpanish = items.filter(it => it.section === "spanish" && !deletedSet.has(it.key) && !hiddenSet.has(it.key));
+  const visibleSlovene = items.filter(it => it.section === "slovene" && !deletedSet.has(it.key) && !hiddenSet.has(it.key));
   const visibleOther = items.filter(it => it.section === "other" && !deletedSet.has(it.key) && !hiddenSet.has(it.key));
 
   // 已隱藏的項目依點隱藏的順序放在最底
@@ -568,6 +576,15 @@ export default function ChatMoreMenu({ state, setters, onOpen }) {
             <span style={{ fontSize: 11, fontWeight: 600, color: "var(--text-dim)", letterSpacing: "0.06em", textTransform: "uppercase" }}>🇪🇸 西班牙語</span>
           </div>
           {visibleSpanish.map(it => renderRow(it, false))}
+        </>
+      )}
+
+      {visibleSlovene.length > 0 && (
+        <>
+          <div style={{ padding: "4px 14px 4px" }}>
+            <span style={{ fontSize: 11, fontWeight: 600, color: "var(--text-dim)", letterSpacing: "0.06em", textTransform: "uppercase" }}>🇸🇮 斯洛維尼亞語</span>
+          </div>
+          {visibleSlovene.map(it => renderRow(it, false))}
         </>
       )}
 

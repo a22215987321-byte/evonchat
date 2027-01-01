@@ -1,0 +1,825 @@
+[
+  {
+    "id": "v_avto",
+    "letter": "A",
+    "accentedWord": "ávto",
+    "plainWord": "avto",
+    "ipa": "/ˈáːʋtɔ/",
+    "pos": "陽性名詞",
+    "meaningZh": "汽車",
+    "exampleSl": "Moj avto je pred hišo.",
+    "exampleZh": "我的汽車在房子前面。",
+    "verificationStatus": "verified",
+    "sourceIds": [
+      "wikt_avto"
+    ],
+    "imageSlot": null
+  },
+  {
+    "id": "v_avtobus",
+    "letter": "A",
+    "accentedWord": "ávtobus",
+    "plainWord": "avtobus",
+    "ipa": "/ˈáːʋtɔbus/",
+    "pos": "陽性名詞",
+    "meaningZh": "公車；巴士",
+    "exampleSl": "Avtobus za center pelje vsakih deset minut.",
+    "exampleZh": "開往市中心的公車每十分鐘一班。",
+    "verificationStatus": "verified",
+    "sourceIds": [
+      "wikt_avtobus"
+    ],
+    "imageSlot": null
+  },
+  {
+    "id": "v_banka",
+    "letter": "B",
+    "accentedWord": "bánka",
+    "plainWord": "banka",
+    "ipa": "/ˈbáːnka/",
+    "pos": "陰性名詞",
+    "meaningZh": "銀行",
+    "exampleSl": "Banka je odprta do petih.",
+    "exampleZh": "銀行營業到五點。",
+    "verificationStatus": "verified",
+    "sourceIds": [
+      "wikt_banka"
+    ],
+    "imageSlot": null
+  },
+  {
+    "id": "v_bolnisnica",
+    "letter": "B",
+    "accentedWord": "bolníšnica",
+    "plainWord": "bolnišnica",
+    "ipa": "/bɔʋˈníːʃnit͡sa/",
+    "pos": "陰性名詞",
+    "meaningZh": "醫院",
+    "exampleSl": "Oprostite, kje je najbližja bolnišnica?",
+    "exampleZh": "不好意思，請問最近的醫院在哪裡？",
+    "verificationStatus": "verified",
+    "sourceIds": [
+      "wikt_bolnišnica"
+    ],
+    "imageSlot": null
+  },
+  {
+    "id": "v_cena",
+    "letter": "C",
+    "accentedWord": "céna",
+    "plainWord": "cena",
+    "ipa": "/ˈt͡sèːna/",
+    "pos": "陰性名詞",
+    "meaningZh": "價格",
+    "exampleSl": "Cena je zelo ugodna.",
+    "exampleZh": "價格非常實惠。",
+    "verificationStatus": "verified",
+    "sourceIds": [
+      "fran_cena",
+      "wikt_cena"
+    ],
+    "imageSlot": null
+  },
+  {
+    "id": "v_cesta",
+    "letter": "C",
+    "accentedWord": "césta",
+    "plainWord": "cesta",
+    "ipa": "/ˈt͡sèːsta/",
+    "pos": "陰性名詞",
+    "meaningZh": "道路；馬路",
+    "exampleSl": "Ta cesta vodi v mesto.",
+    "exampleZh": "這條路通往市區。",
+    "verificationStatus": "verified",
+    "sourceIds": [
+      "fran_cesta",
+      "wikt_cesta"
+    ],
+    "imageSlot": null
+  },
+  {
+    "id": "v_caj",
+    "letter": "Č",
+    "accentedWord": "čáj",
+    "plainWord": "čaj",
+    "ipa": "/ˈt͡ʃáːj/",
+    "pos": "陽性名詞",
+    "meaningZh": "茶",
+    "exampleSl": "Zjutraj rad pijem topel čaj.",
+    "exampleZh": "我早上喜歡喝熱茶。",
+    "verificationStatus": "verified",
+    "sourceIds": [
+      "wikt_čaj"
+    ],
+    "imageSlot": null
+  },
+  {
+    "id": "v_cas",
+    "letter": "Č",
+    "accentedWord": "čàs",
+    "plainWord": "čas",
+    "ipa": "/ˈt͡ʃás/",
+    "pos": "陽性名詞",
+    "meaningZh": "時間",
+    "exampleSl": "Ali imaš danes čas za kavo?",
+    "exampleZh": "你今天有時間喝杯咖啡嗎？",
+    "verificationStatus": "verified",
+    "sourceIds": [
+      "wikt_čas"
+    ],
+    "imageSlot": null
+  },
+  {
+    "id": "v_dan",
+    "letter": "D",
+    "accentedWord": "dán",
+    "plainWord": "dan",
+    "ipa": "/ˈdáːn/",
+    "pos": "陽性名詞",
+    "meaningZh": "天；日子",
+    "exampleSl": "Dober dan, kako ste?",
+    "exampleZh": "日安，您好嗎？",
+    "verificationStatus": "verified",
+    "sourceIds": [
+      "wikt_dan"
+    ],
+    "imageSlot": null
+  },
+  {
+    "id": "v_dom",
+    "letter": "D",
+    "accentedWord": "dóm",
+    "plainWord": "dom",
+    "ipa": "/ˈdóːm/",
+    "pos": "陽性名詞",
+    "meaningZh": "家；住所",
+    "exampleSl": "Zvečer grem počasi domov, ker imam rad svoj dom.",
+    "exampleZh": "傍晚我慢慢回家，因為我喜歡自己的家。",
+    "verificationStatus": "verified",
+    "sourceIds": [
+      "wikt_dom"
+    ],
+    "imageSlot": null
+  },
+  {
+    "id": "v_ena",
+    "letter": "E",
+    "accentedWord": "êna",
+    "plainWord": "ena",
+    "ipa": "/ˈɛ̀ːna/",
+    "pos": "數詞",
+    "meaningZh": "一（數字 1）",
+    "exampleSl": "Ena kava in en rogljiček, prosim.",
+    "exampleZh": "請給我一杯咖啡和一個可頌。",
+    "verificationStatus": "verified",
+    "sourceIds": [
+      "fran_ena",
+      "wikt_ena"
+    ],
+    "imageSlot": null
+  },
+  {
+    "id": "v_evro",
+    "letter": "E",
+    "accentedWord": "évro",
+    "plainWord": "evro",
+    "ipa": "/ˈéːʋrɔ/（聲調細節待核實）",
+    "pos": "陽性名詞",
+    "meaningZh": "歐元",
+    "exampleSl": "Vozovnica stane dva evra.",
+    "exampleZh": "車票要兩歐元。",
+    "verificationStatus": "partial_unverified",
+    "sourceIds": [
+      "fran_evro",
+      "wikt_evro"
+    ],
+    "imageSlot": null
+  },
+  {
+    "id": "v_fakulteta",
+    "letter": "F",
+    "accentedWord": "fakultéta",
+    "plainWord": "fakulteta",
+    "ipa": "/fakulˈtéːta/",
+    "pos": "陰性名詞",
+    "meaningZh": "大學學院",
+    "exampleSl": "Fakulteta je blizu centra.",
+    "exampleZh": "學院離市中心很近。",
+    "verificationStatus": "verified",
+    "sourceIds": [
+      "fran_fakulteta",
+      "wikt_fakulteta"
+    ],
+    "imageSlot": null
+  },
+  {
+    "id": "v_fant",
+    "letter": "F",
+    "accentedWord": "fànt",
+    "plainWord": "fant",
+    "ipa": "/ˈfánt/",
+    "pos": "陽性名詞",
+    "meaningZh": "男孩；年輕男子",
+    "exampleSl": "Ta fant govori slovensko in kitajsko.",
+    "exampleZh": "這位年輕人會說斯洛維尼亞語和中文。",
+    "verificationStatus": "verified",
+    "sourceIds": [
+      "fran_fant",
+      "wikt_fant"
+    ],
+    "imageSlot": null
+  },
+  {
+    "id": "v_gostilna",
+    "letter": "G",
+    "accentedWord": "gostílna",
+    "plainWord": "gostilna",
+    "ipa": "/ɡɔˈstíːlna/",
+    "pos": "陰性名詞",
+    "meaningZh": "傳統小餐館",
+    "exampleSl": "V tej gostilni imajo dobro juho.",
+    "exampleZh": "這家傳統餐館有好喝的湯。",
+    "verificationStatus": "verified",
+    "sourceIds": [
+      "wikt_gostilna"
+    ],
+    "imageSlot": null
+  },
+  {
+    "id": "v_govoriti",
+    "letter": "G",
+    "accentedWord": "govoríti",
+    "plainWord": "govoriti",
+    "ipa": "/ɡɔʋɔˈrìːti/",
+    "pos": "動詞（未完成體）",
+    "meaningZh": "說話；講（某語言）",
+    "exampleSl": "Govorim malo slovensko.",
+    "exampleZh": "我會說一點點斯洛維尼亞語。",
+    "verificationStatus": "verified",
+    "sourceIds": [
+      "wikt_govoriti"
+    ],
+    "imageSlot": null
+  },
+  {
+    "id": "v_hisa",
+    "letter": "H",
+    "accentedWord": "híša",
+    "plainWord": "hiša",
+    "ipa": "/ˈxìːʃa/",
+    "pos": "陰性名詞",
+    "meaningZh": "房子；房屋",
+    "exampleSl": "Njena hiša ima velik vrt.",
+    "exampleZh": "她的房子有一個大花園。",
+    "verificationStatus": "verified",
+    "sourceIds": [
+      "wikt_hiša"
+    ],
+    "imageSlot": null
+  },
+  {
+    "id": "v_hvala",
+    "letter": "H",
+    "accentedWord": "hvála",
+    "plainWord": "hvala",
+    "ipa": "/ˈxʋàːla/",
+    "pos": "陰性名詞／感嘆詞",
+    "meaningZh": "謝謝",
+    "exampleSl": "Najlepša hvala za pomoč.",
+    "exampleZh": "非常感謝您的幫忙。",
+    "verificationStatus": "verified",
+    "sourceIds": [
+      "wikt_hvala"
+    ],
+    "imageSlot": null
+  },
+  {
+    "id": "v_ime",
+    "letter": "I",
+    "accentedWord": "imé",
+    "plainWord": "ime",
+    "ipa": "/iˈméː/",
+    "pos": "中性名詞",
+    "meaningZh": "名字",
+    "exampleSl": "Kako ti je ime?",
+    "exampleZh": "你叫什麼名字？",
+    "verificationStatus": "verified",
+    "sourceIds": [
+      "fran_ime",
+      "wikt_ime"
+    ],
+    "imageSlot": null
+  },
+  {
+    "id": "v_izpit",
+    "letter": "I",
+    "accentedWord": "izpít",
+    "plainWord": "izpit",
+    "ipa": "待核實",
+    "pos": "陽性名詞",
+    "meaningZh": "考試",
+    "exampleSl": "Jutri imam izpit iz slovenščine.",
+    "exampleZh": "我明天有斯洛維尼亞語考試。",
+    "verificationStatus": "partial_unverified",
+    "sourceIds": [
+      "fran_izpit",
+      "centerslo_a1_exam"
+    ],
+    "imageSlot": null
+  },
+  {
+    "id": "v_jabolko",
+    "letter": "J",
+    "accentedWord": "jábolko",
+    "plainWord": "jabolko",
+    "ipa": "/ˈjàːbɔʋkɔ/",
+    "pos": "中性名詞",
+    "meaningZh": "蘋果",
+    "exampleSl": "Prosim dve jabolki.",
+    "exampleZh": "請給我兩顆蘋果。",
+    "verificationStatus": "verified",
+    "sourceIds": [
+      "wikt_jabolko"
+    ],
+    "imageSlot": null
+  },
+  {
+    "id": "v_jezik",
+    "letter": "J",
+    "accentedWord": "jêzik",
+    "plainWord": "jezik",
+    "ipa": "/ˈjɛ̀ːzik/",
+    "pos": "陽性名詞",
+    "meaningZh": "語言；舌頭",
+    "exampleSl": "Slovenski jezik je zanimiv.",
+    "exampleZh": "斯洛維尼亞語很有趣。",
+    "verificationStatus": "verified",
+    "sourceIds": [
+      "fran_jezik",
+      "wikt_jezik"
+    ],
+    "imageSlot": null
+  },
+  {
+    "id": "v_kava",
+    "letter": "K",
+    "accentedWord": "káva",
+    "plainWord": "kava",
+    "ipa": "/ˈkàːʋa/",
+    "pos": "陰性名詞",
+    "meaningZh": "咖啡",
+    "exampleSl": "Eno kavo z mlekom, prosim.",
+    "exampleZh": "請給我一杯拿鐵（咖啡加牛奶）。",
+    "verificationStatus": "verified",
+    "sourceIds": [
+      "wikt_kava"
+    ],
+    "imageSlot": null
+  },
+  {
+    "id": "v_kruh",
+    "letter": "K",
+    "accentedWord": "krùh",
+    "plainWord": "kruh",
+    "ipa": "/ˈkrúx/",
+    "pos": "陽性名詞",
+    "meaningZh": "麵包",
+    "exampleSl": "V pekarni kupim svež kruh.",
+    "exampleZh": "我在麵包店買新鮮麵包。",
+    "verificationStatus": "verified",
+    "sourceIds": [
+      "wikt_kruh"
+    ],
+    "imageSlot": null
+  },
+  {
+    "id": "v_lekarna",
+    "letter": "L",
+    "accentedWord": "lekárna",
+    "plainWord": "lekarna",
+    "ipa": "[lɛˈkáːɾna]",
+    "pos": "陰性名詞",
+    "meaningZh": "藥局",
+    "exampleSl": "Lekarna je poleg bolnišnice.",
+    "exampleZh": "藥局就在醫院旁邊。",
+    "verificationStatus": "verified",
+    "sourceIds": [
+      "fran_lekarna"
+    ],
+    "imageSlot": null
+  },
+  {
+    "id": "v_letalisce",
+    "letter": "L",
+    "accentedWord": "letalíšče",
+    "plainWord": "letališče",
+    "ipa": "/lɛtaˈlìːʃt͡ʃɛ/",
+    "pos": "中性名詞",
+    "meaningZh": "機場",
+    "exampleSl": "Kdaj gre avtobus na letališče?",
+    "exampleZh": "公車幾點開往機場？",
+    "verificationStatus": "verified",
+    "sourceIds": [
+      "fran_letališče",
+      "wikt_letališče"
+    ],
+    "imageSlot": null
+  },
+  {
+    "id": "v_mesto",
+    "letter": "M",
+    "accentedWord": "mésto",
+    "plainWord": "mesto",
+    "ipa": "/ˈmèːstɔ/",
+    "pos": "中性名詞",
+    "meaningZh": "城市",
+    "exampleSl": "Ljubljana je lepo in mirno mesto.",
+    "exampleZh": "盧比安納是一座美麗又安靜的城市。",
+    "verificationStatus": "verified",
+    "sourceIds": [
+      "fran_mesto",
+      "wikt_mesto"
+    ],
+    "imageSlot": null
+  },
+  {
+    "id": "v_mleko",
+    "letter": "M",
+    "accentedWord": "mléko",
+    "plainWord": "mleko",
+    "ipa": "/ˈmlèːkɔ/",
+    "pos": "中性名詞",
+    "meaningZh": "牛奶",
+    "exampleSl": "V hladilniku je sveže mleko.",
+    "exampleZh": "冰箱裡有新鮮牛奶。",
+    "verificationStatus": "verified",
+    "sourceIds": [
+      "fran_mleko",
+      "wikt_mleko"
+    ],
+    "imageSlot": null
+  },
+  {
+    "id": "v_noc",
+    "letter": "N",
+    "accentedWord": "nóč",
+    "plainWord": "noč",
+    "ipa": "/ˈnóːt͡ʃ/",
+    "pos": "陰性名詞",
+    "meaningZh": "夜晚",
+    "exampleSl": "Lahko noč in lepo spi.",
+    "exampleZh": "晚安，祝你好眠。",
+    "verificationStatus": "verified",
+    "sourceIds": [
+      "wikt_noč"
+    ],
+    "imageSlot": null
+  },
+  {
+    "id": "v_noga",
+    "letter": "N",
+    "accentedWord": "nôga",
+    "plainWord": "noga",
+    "ipa": "/ˈnɔ̀ːɡa/",
+    "pos": "陰性名詞",
+    "meaningZh": "腿；腳",
+    "exampleSl": "Boli me desna noga.",
+    "exampleZh": "我的右腿很痛。",
+    "verificationStatus": "verified",
+    "sourceIds": [
+      "fran_noga",
+      "wikt_noga"
+    ],
+    "imageSlot": null
+  },
+  {
+    "id": "v_okno",
+    "letter": "O",
+    "accentedWord": "ôkno",
+    "plainWord": "okno",
+    "ipa": "/ˈɔ̀ːknɔ/",
+    "pos": "中性名詞",
+    "meaningZh": "窗戶",
+    "exampleSl": "Prosim, odpri okno.",
+    "exampleZh": "請打開窗戶。",
+    "verificationStatus": "verified",
+    "sourceIds": [
+      "wikt_okno"
+    ],
+    "imageSlot": null
+  },
+  {
+    "id": "v_oseba",
+    "letter": "O",
+    "accentedWord": "oséba",
+    "plainWord": "oseba",
+    "ipa": "/ɔˈséːba/",
+    "pos": "陰性名詞",
+    "meaningZh": "人；個人；位（人數）",
+    "exampleSl": "Miza za dve osebi, prosim.",
+    "exampleZh": "請給我們兩位用的桌子。",
+    "verificationStatus": "verified",
+    "sourceIds": [
+      "fran_oseba",
+      "wikt_oseba"
+    ],
+    "imageSlot": null
+  },
+  {
+    "id": "v_pes",
+    "letter": "P",
+    "accentedWord": "pès",
+    "plainWord": "pes",
+    "ipa": "/ˈpə́s/",
+    "pos": "陽性名詞",
+    "meaningZh": "狗",
+    "exampleSl": "Naš pes je zelo prijazen.",
+    "exampleZh": "我們的狗非常友善。",
+    "verificationStatus": "verified",
+    "sourceIds": [
+      "fran_pes",
+      "wikt_pes"
+    ],
+    "imageSlot": null
+  },
+  {
+    "id": "v_prijatelj",
+    "letter": "P",
+    "accentedWord": "prijátelj",
+    "plainWord": "prijatelj",
+    "ipa": "/priˈjáːtɛl/",
+    "pos": "陽性名詞",
+    "meaningZh": "（男性）朋友",
+    "exampleSl": "Moj prijatelj živi v Mariboru.",
+    "exampleZh": "我的朋友住在馬里博爾。",
+    "verificationStatus": "verified",
+    "sourceIds": [
+      "fran_prijatelj",
+      "wikt_prijatelj"
+    ],
+    "imageSlot": null
+  },
+  {
+    "id": "v_reka",
+    "letter": "R",
+    "accentedWord": "réka",
+    "plainWord": "reka",
+    "ipa": "/ˈrèːka/",
+    "pos": "陰性名詞",
+    "meaningZh": "河流",
+    "exampleSl": "Skozi mesto teče zelena reka.",
+    "exampleZh": "一條綠色的河流穿過這座城市。",
+    "verificationStatus": "verified",
+    "sourceIds": [
+      "fran_reka",
+      "wikt_reka"
+    ],
+    "imageSlot": null
+  },
+  {
+    "id": "v_roka",
+    "letter": "R",
+    "accentedWord": "rôka",
+    "plainWord": "roka",
+    "ipa": "/ˈrɔ̀ːka/",
+    "pos": "陰性名詞",
+    "meaningZh": "手；手臂",
+    "exampleSl": "Pred jedjo si umijem roke.",
+    "exampleZh": "吃飯前我會洗手。",
+    "verificationStatus": "verified",
+    "sourceIds": [
+      "wikt_roka"
+    ],
+    "imageSlot": null
+  },
+  {
+    "id": "v_soba",
+    "letter": "S",
+    "accentedWord": "sôba",
+    "plainWord": "soba",
+    "ipa": "/ˈsɔ̀ːba/",
+    "pos": "陰性名詞",
+    "meaningZh": "房間",
+    "exampleSl": "Moja soba je svetla in topla.",
+    "exampleZh": "我的房間既明亮又溫暖。",
+    "verificationStatus": "verified",
+    "sourceIds": [
+      "wikt_soba"
+    ],
+    "imageSlot": null
+  },
+  {
+    "id": "v_srce",
+    "letter": "S",
+    "accentedWord": "srcé",
+    "plainWord": "srce",
+    "ipa": "/sərˈt͡séː/",
+    "pos": "中性名詞",
+    "meaningZh": "心；心臟",
+    "exampleSl": "Zdravnik posluša moje srce.",
+    "exampleZh": "醫生正在聽我的心跳。",
+    "verificationStatus": "verified",
+    "sourceIds": [
+      "fran_srce",
+      "wikt_srce"
+    ],
+    "imageSlot": null
+  },
+  {
+    "id": "v_sola",
+    "letter": "Š",
+    "accentedWord": "šóla",
+    "plainWord": "šola",
+    "ipa": "/ˈʃóːla/",
+    "pos": "陰性名詞",
+    "meaningZh": "學校",
+    "exampleSl": "Šola se začne ob osmih.",
+    "exampleZh": "學校八點開始上課。",
+    "verificationStatus": "verified",
+    "sourceIds": [
+      "wikt_šola"
+    ],
+    "imageSlot": null
+  },
+  {
+    "id": "v_student",
+    "letter": "Š",
+    "accentedWord": "študènt",
+    "plainWord": "študent",
+    "ipa": "/ʃtuˈdɛ́nt/",
+    "pos": "陽性名詞",
+    "meaningZh": "（男）大學生",
+    "exampleSl": "Jaz sem študent iz Tajvana.",
+    "exampleZh": "我是來自臺灣的大學生。",
+    "verificationStatus": "verified",
+    "sourceIds": [
+      "fran_študent",
+      "wikt_študent"
+    ],
+    "imageSlot": null
+  },
+  {
+    "id": "v_trg",
+    "letter": "T",
+    "accentedWord": "tŕg",
+    "plainWord": "trg",
+    "ipa": "/ˈtə́rk/",
+    "pos": "陽性名詞",
+    "meaningZh": "廣場；市集",
+    "exampleSl": "Dobimo se na glavnem trgu.",
+    "exampleZh": "我們在主廣場見面。",
+    "verificationStatus": "verified",
+    "sourceIds": [
+      "fran_trg",
+      "wikt_trg"
+    ],
+    "imageSlot": null
+  },
+  {
+    "id": "v_trgovina",
+    "letter": "T",
+    "accentedWord": "trgovína",
+    "plainWord": "trgovina",
+    "ipa": "/tərɡɔˈʋìːna/",
+    "pos": "陰性名詞",
+    "meaningZh": "商店；超市",
+    "exampleSl": "Trgovina je odprta vsak dan.",
+    "exampleZh": "這家商店每天都開。",
+    "verificationStatus": "verified",
+    "sourceIds": [
+      "fran_trgovina",
+      "wikt_trgovina"
+    ],
+    "imageSlot": null
+  },
+  {
+    "id": "v_ulica",
+    "letter": "U",
+    "accentedWord": "úlica",
+    "plainWord": "ulica",
+    "ipa": "/ˈùːlit͡sa/",
+    "pos": "陰性名詞",
+    "meaningZh": "街道",
+    "exampleSl": "Na kateri ulici živite?",
+    "exampleZh": "請問您住在哪一條街？",
+    "verificationStatus": "verified",
+    "sourceIds": [
+      "wikt_ulica"
+    ],
+    "imageSlot": null
+  },
+  {
+    "id": "v_ura",
+    "letter": "U",
+    "accentedWord": "úra",
+    "plainWord": "ura",
+    "ipa": "/ˈùːra/",
+    "pos": "陰性名詞",
+    "meaningZh": "小時；點鐘；手錶",
+    "exampleSl": "Koliko je ura?",
+    "exampleZh": "現在幾點鐘？",
+    "verificationStatus": "verified",
+    "sourceIds": [
+      "wikt_ura"
+    ],
+    "imageSlot": null
+  },
+  {
+    "id": "v_vlak",
+    "letter": "V",
+    "accentedWord": "vlák",
+    "plainWord": "vlak",
+    "ipa": "/ˈʋláːk/",
+    "pos": "陽性名詞",
+    "meaningZh": "火車",
+    "exampleSl": "Vlak v Koper odpelje ob devetih.",
+    "exampleZh": "開往科佩爾的火車九點發車。",
+    "verificationStatus": "verified",
+    "sourceIds": [
+      "wikt_vlak"
+    ],
+    "imageSlot": null
+  },
+  {
+    "id": "v_voda",
+    "letter": "V",
+    "accentedWord": "vôda",
+    "plainWord": "voda",
+    "ipa": "/ˈʋɔ̀ːda/",
+    "pos": "陰性名詞",
+    "meaningZh": "水",
+    "exampleSl": "Kozarec vode, prosim.",
+    "exampleZh": "請給我一杯水。",
+    "verificationStatus": "verified",
+    "sourceIds": [
+      "wikt_voda"
+    ],
+    "imageSlot": null
+  },
+  {
+    "id": "v_zajtrk",
+    "letter": "Z",
+    "accentedWord": "zájtrk",
+    "plainWord": "zajtrk",
+    "ipa": "/ˈzàːjtərk/",
+    "pos": "陽性名詞",
+    "meaningZh": "早餐",
+    "exampleSl": "Za zajtrk jem kruh in sir.",
+    "exampleZh": "我早餐吃麵包和起司。",
+    "verificationStatus": "verified",
+    "sourceIds": [
+      "fran_zajtrk",
+      "wikt_zajtrk"
+    ],
+    "imageSlot": null
+  },
+  {
+    "id": "v_zdravnik",
+    "letter": "Z",
+    "accentedWord": "zdravník",
+    "plainWord": "zdravnik",
+    "ipa": "/zdraʋˈnìːk/",
+    "pos": "陽性名詞",
+    "meaningZh": "醫生",
+    "exampleSl": "Nujno potrebujem zdravnika.",
+    "exampleZh": "我急需看醫生。",
+    "verificationStatus": "verified",
+    "sourceIds": [
+      "wikt_zdravnik"
+    ],
+    "imageSlot": null
+  },
+  {
+    "id": "v_zenska",
+    "letter": "Ž",
+    "accentedWord": "žénska",
+    "plainWord": "ženska",
+    "ipa": "/ˈʒèːnska/",
+    "pos": "陰性名詞",
+    "meaningZh": "女性；女人",
+    "exampleSl": "Tista ženska je naša učiteljica.",
+    "exampleZh": "那位女性是我們的老師。",
+    "verificationStatus": "verified",
+    "sourceIds": [
+      "fran_ženska",
+      "wikt_ženska"
+    ],
+    "imageSlot": null
+  },
+  {
+    "id": "v_zlica",
+    "letter": "Ž",
+    "accentedWord": "žlíca",
+    "plainWord": "žlica",
+    "ipa": "/ˈʒlìːt͡sa/",
+    "pos": "陰性名詞",
+    "meaningZh": "湯匙",
+    "exampleSl": "Prosim še eno žlico za juho.",
+    "exampleZh": "請再給我一支喝湯的湯匙。",
+    "verificationStatus": "verified",
+    "sourceIds": [
+      "wikt_žlica"
+    ],
+    "imageSlot": null
+  }
+]

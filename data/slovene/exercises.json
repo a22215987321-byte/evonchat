@@ -1,0 +1,518 @@
+[
+  {
+    "id": "ex_mcq_1",
+    "type": "mcq",
+    "promptZh": "斯洛維尼亞語字母表共有幾個標準字母？",
+    "options": [
+      "24 個",
+      "25 個",
+      "26 個",
+      "28 個"
+    ],
+    "answer": "25 個",
+    "explanationZh": "斯洛維尼亞語共有 25 個拉丁字母（不含 Q, W, X, Y，但多了 Č, Š, Ž）。"
+  },
+  {
+    "id": "ex_mcq_2",
+    "type": "mcq",
+    "promptZh": "經 Fran.si 核對，「mésto（城市）」中的重音 é 屬於哪一種發音？",
+    "options": [
+      "窄長音 /eː/",
+      "寬長音 /ɛː/",
+      "短半母音 /ə/",
+      "雙母音 /ej/"
+    ],
+    "answer": "窄長音 /eː/",
+    "explanationZh": "mésto（mẹ́sto）的重音在第一音節窄長 é /eː/；寬長 ê /ɛː/ 的例子則是 êna、têta、mêja。"
+  },
+  {
+    "id": "ex_mcq_3",
+    "type": "mcq",
+    "promptZh": "單字「tŕg（廣場）」沒有母音字母，實際發音應該怎麼讀？",
+    "options": [
+      "完全不發母音，只彈舌",
+      "在 r 前帶一個短半母音，讀作 /ˈtə́rk/",
+      "在 g 後面自己加 a",
+      "r 不發音"
+    ],
+    "answer": "在 r 前帶一個短半母音，讀作 /ˈtə́rk/",
+    "explanationZh": "無母音 r 會自成音節，在 r 前墊短半母音 [ə]，且詞尾有聲子音 g 清化為 [k]，讀作 /ˈtə́rk/。"
+  },
+  {
+    "id": "ex_mcq_4",
+    "type": "mcq",
+    "promptZh": "在「jábolko（蘋果）」與「bél（白色的）」中，字母 l 的實際發音是什麼？",
+    "options": [
+      "圓唇音 [w]／[ʋ]（近似短 u）",
+      "舌尖重彈音 [r]",
+      "鼻音 [n]",
+      "完全靜音"
+    ],
+    "answer": "圓唇音 [w]／[ʋ]（近似短 u）",
+    "explanationZh": "本土詞中位於子音前或特定詞尾的 l 會讀成圓唇音 [w]／[ʋ]，因此 jábolko 讀 /ˈjàːbɔʋkɔ/。"
+  },
+  {
+    "id": "ex_mcq_5",
+    "type": "mcq",
+    "promptZh": "和一位朋友去咖啡館，想點「兩杯咖啡」，應該怎麼說？（注意雙數！）",
+    "options": [
+      "Ena kava, prosim.",
+      "Dve kavi, prosim.",
+      "Dve kave, prosim.",
+      "Dva kava, prosim."
+    ],
+    "answer": "Dve kavi, prosim.",
+    "explanationZh": "káva 是陰性名詞：1 杯 ena kava、2 杯（雙數）dve kavi、3 杯（複數）tri kave。"
+  },
+  {
+    "id": "ex_mcq_6",
+    "type": "mcq",
+    "promptZh": "「Eno kavo z mlekom, prosim.（請給我一杯加牛奶的咖啡）」中，z mlekom 用的是哪一格？",
+    "options": [
+      "第 1 格（主格）",
+      "第 2 格（所有格）",
+      "第 5 格（處所格）",
+      "第 6 格（工具格：伴隨／添加）"
+    ],
+    "answer": "第 6 格（工具格：伴隨／添加）",
+    "explanationZh": "介詞 s / z 搭配第 6 格工具格表示「和…一起／加了…」，mléko 變成 z mlekom。"
+  },
+  {
+    "id": "ex_mcq_7",
+    "type": "mcq",
+    "promptZh": "想表達「我不是學生」，動詞 biti 的否定形式哪一個正確？",
+    "options": [
+      "Ne sem študent.",
+      "Nisem študent.",
+      "Nimam študent.",
+      "Ni študent."
+    ],
+    "answer": "Nisem študent.",
+    "explanationZh": "動詞 biti 的現在式否定要合寫：ne + sem → nisem。"
+  },
+  {
+    "id": "ex_mcq_8",
+    "type": "mcq",
+    "promptZh": "「Dobimo se ob pol desetih.」實際上是約幾點見面？",
+    "options": [
+      "九點半（9:30）",
+      "十點半（10:30）",
+      "十點十分（10:10）",
+      "九點十五分（9:15）"
+    ],
+    "answer": "九點半（9:30）",
+    "explanationZh": "斯洛維尼亞語 pol desetih 字面是「第十個小時的一半」，也就是 9:30！"
+  },
+  {
+    "id": "ex_mcq_9",
+    "type": "mcq",
+    "promptZh": "在藥局想告訴藥師「我頭痛」，應該說哪一句？",
+    "options": [
+      "Boli me glava.",
+      "Koliko je ura?",
+      "Kje je izhod?",
+      "Imam nov avto."
+    ],
+    "answer": "Boli me glava.",
+    "explanationZh": "Boli me + 身體部位 =「我的…很痛」，glava 是頭。"
+  },
+  {
+    "id": "ex_mcq_10",
+    "type": "mcq",
+    "promptZh": "單字「pès（狗）」中的短 e 讀作什麼音？",
+    "options": [
+      "半母音 polglasnik /ə/（/ˈpə́s/）",
+      "長窄音 /eː/",
+      "雙母音 /ai/",
+      "不發音"
+    ],
+    "answer": "半母音 polglasnik /ə/（/ˈpə́s/）",
+    "explanationZh": "pès 讀作 /ˈpə́s/，變格為所有格 psà 時這個半母音 e 會消失。"
+  },
+  {
+    "id": "ex_fill_1",
+    "type": "fill",
+    "promptZh": "填入動詞 biti 的正確形式：「我們兩個人是大學生。」→ Midva ___ študenta.",
+    "sentenceTemplate": "Midva ___ študenta.",
+    "wordBank": [
+      "sva",
+      "smo",
+      "sta",
+      "sem"
+    ],
+    "answer": "sva",
+    "explanationZh": "第一人稱雙數「我們倆（midva）」搭配動詞 biti 的雙數形式 sva。"
+  },
+  {
+    "id": "ex_fill_2",
+    "type": "fill",
+    "promptZh": "填入疑問詞：「請問這個多少錢？」→ ___ stane to?",
+    "sentenceTemplate": "___ stane to?",
+    "wordBank": [
+      "Koliko",
+      "Kdo",
+      "Kdaj",
+      "Kje"
+    ],
+    "answer": "Koliko",
+    "explanationZh": "Koliko 用來詢問價格或數量（多少）。"
+  },
+  {
+    "id": "ex_fill_3",
+    "type": "fill",
+    "promptZh": "填入疑問詞：「公車站在哪裡？」→ ___ je avtobusna postaja?",
+    "sentenceTemplate": "___ je avtobusna postaja?",
+    "wordBank": [
+      "Kje",
+      "Kaj",
+      "Kdaj",
+      "Kdo"
+    ],
+    "answer": "Kje",
+    "explanationZh": "Kje 用來詢問地點（在哪裡）。"
+  },
+  {
+    "id": "ex_fill_4",
+    "type": "fill",
+    "promptZh": "填入雙數名詞形式：「請給我兩顆蘋果。」→ Prosim dve ___.",
+    "sentenceTemplate": "Prosim dve ___.",
+    "wordBank": [
+      "jabolki",
+      "jabolko",
+      "jabolka",
+      "jabolk"
+    ],
+    "answer": "jabolki",
+    "explanationZh": "中性名詞 jábolko 的雙數（2 顆）字尾由 -o 變為 -i：dve jabolki。"
+  },
+  {
+    "id": "ex_fill_5",
+    "type": "fill",
+    "promptZh": "填入否定詞：「不好意思，我聽不懂。」→ Oprostite, ___ razumem.",
+    "sentenceTemplate": "Oprostite, ___ razumem.",
+    "wordBank": [
+      "ne",
+      "ni",
+      "nisem",
+      "nimam"
+    ],
+    "answer": "ne",
+    "explanationZh": "一般動詞否定直接在動詞前加分開寫的 ne：ne razumem。"
+  },
+  {
+    "id": "ex_fill_6",
+    "type": "fill",
+    "promptZh": "填入現在式第一人稱動詞：「我會說一點點斯洛維尼亞語。」→ ___ malo slovensko.",
+    "sentenceTemplate": "___ malo slovensko.",
+    "wordBank": [
+      "Govorim",
+      "Govoriš",
+      "Govori",
+      "Govorijo"
+    ],
+    "answer": "Govorim",
+    "explanationZh": "第一人稱單數「我（jaz）」動詞字尾為 -m：govorim。"
+  },
+  {
+    "id": "ex_fill_7",
+    "type": "fill",
+    "promptZh": "填入正確名詞受格：「我早上喜歡喝咖啡。」→ Zjutraj pijem ___.",
+    "sentenceTemplate": "Zjutraj pijem ___.",
+    "wordBank": [
+      "kavo",
+      "kava",
+      "kavi",
+      "kave"
+    ],
+    "answer": "kavo",
+    "explanationZh": "piti（喝）後面接直接受詞（第 4 格受格），陰性名詞 kava 字尾 -a 變成 -o：kavo。"
+  },
+  {
+    "id": "ex_fill_8",
+    "type": "fill",
+    "promptZh": "填入疑問助詞：「請問可以刷卡嗎？」→ ___ lahko plačam s kartico?",
+    "sentenceTemplate": "___ lahko plačam s kartico?",
+    "wordBank": [
+      "Ali",
+      "Kaj",
+      "Kdo",
+      "Brez"
+    ],
+    "answer": "Ali",
+    "explanationZh": "Ali 放在句首用來構成標準的「是非疑問句」。"
+  },
+  {
+    "id": "ex_listen_1",
+    "type": "listen",
+    "audioText": "čaj",
+    "promptZh": "點擊慢速朗讀，選出你聽到的詞彙：",
+    "options": [
+      "čáj（茶）",
+      "čàs（時間）",
+      "césta（道路）",
+      "šóla（學校）"
+    ],
+    "answer": "čáj（茶）",
+    "explanationZh": "發音為 /ˈt͡ʃáːj/（čáj，茶）。"
+  },
+  {
+    "id": "ex_listen_2",
+    "type": "listen",
+    "audioText": "ženska",
+    "promptZh": "點擊慢速朗讀，注意詞首有聲摩擦音與窄長 é：",
+    "options": [
+      "žénska（女性）",
+      "žlíca（湯匙）",
+      "sêstra（姊妹）",
+      "céna（價格）"
+    ],
+    "answer": "žénska（女性）",
+    "explanationZh": "發音為 /ˈʒèːnska/（žénska，女性）。"
+  },
+  {
+    "id": "ex_listen_3",
+    "type": "listen",
+    "audioText": "trg",
+    "promptZh": "點擊慢速朗讀，選出對應的「無母音 r」詞彙：",
+    "options": [
+      "tŕg（廣場）",
+      "vŕt（花園）",
+      "pŕst（手指）",
+      "krùh（麵包）"
+    ],
+    "answer": "tŕg（廣場）",
+    "explanationZh": "發音為 /ˈtə́rk/（tŕg，廣場）。"
+  },
+  {
+    "id": "ex_listen_4",
+    "type": "listen",
+    "audioText": "srce",
+    "promptZh": "點擊慢速朗讀，聽出成音節 sr- 與詞尾長音：",
+    "options": [
+      "srcé（心）",
+      "sôba（房間）",
+      "césta（道路）",
+      "zájtrk（早餐）"
+    ],
+    "answer": "srcé（心）",
+    "explanationZh": "發音為 /sərˈt͡séː/（srcé，心）。"
+  },
+  {
+    "id": "ex_listen_5",
+    "type": "listen",
+    "audioText": "bolnišnica",
+    "promptZh": "點擊慢速朗讀，注意 l 在子音前的圓唇變音：",
+    "options": [
+      "bolníšnica（醫院）",
+      "lekárna（藥局）",
+      "letalíšče（機場）",
+      "trgovína（商店）"
+    ],
+    "answer": "bolníšnica（醫院）",
+    "explanationZh": "發音為 /bɔʋˈníːʃnit͡sa/（bolníšnica，醫院）。"
+  },
+  {
+    "id": "ex_listen_6",
+    "type": "listen",
+    "audioText": "vlak",
+    "promptZh": "點擊慢速朗讀，注意詞首 v 在子音 l 前的發音：",
+    "options": [
+      "vlák（火車）",
+      "vôda（水）",
+      "ávto（汽車）",
+      "úlica（街道）"
+    ],
+    "answer": "vlák（火車）",
+    "explanationZh": "發音為 /ˈʋláːk/（vlák，火車）。"
+  },
+  {
+    "id": "ex_listen_7",
+    "type": "listen",
+    "audioText": "zajtrk",
+    "promptZh": "點擊慢速朗讀，選出對應的日常飲食詞彙：",
+    "options": [
+      "zájtrk（早餐）",
+      "zdravník（醫生）",
+      "jábolko（蘋果）",
+      "mléko（牛奶）"
+    ],
+    "answer": "zájtrk（早餐）",
+    "explanationZh": "發音為 /ˈzàːjtərk/（zájtrk，早餐）。"
+  },
+  {
+    "id": "ex_listen_8",
+    "type": "listen",
+    "audioText": "letališče",
+    "promptZh": "點擊慢速朗讀，選出對應的交通地點：",
+    "options": [
+      "letalíšče（機場）",
+      "lekárna（藥局）",
+      "gostílna（傳統餐館）",
+      "fakultéta（大學學院）"
+    ],
+    "answer": "letalíšče（機場）",
+    "explanationZh": "發音為 /lɛtaˈlìːʃt͡ʃɛ/（letalíšče，機場）。"
+  },
+  {
+    "id": "ex_reorder_1",
+    "type": "reorder",
+    "promptZh": "重組句子：「你叫什麼名字？」",
+    "tokens": [
+      "ime?",
+      "je",
+      "ti",
+      "Kako"
+    ],
+    "answerTokens": [
+      "Kako",
+      "ti",
+      "je",
+      "ime?"
+    ],
+    "answer": "Kako ti je ime?",
+    "explanationZh": "固定句型 Kako ti je ime?（字面：名字對你來說是如何的？）。"
+  },
+  {
+    "id": "ex_reorder_2",
+    "type": "reorder",
+    "promptZh": "重組句子：「我會說一點點斯洛維尼亞語。」",
+    "tokens": [
+      "slovensko.",
+      "malo",
+      "Govorim"
+    ],
+    "answerTokens": [
+      "Govorim",
+      "malo",
+      "slovensko."
+    ],
+    "answer": "Govorim malo slovensko.",
+    "explanationZh": "Govorim（我說）+ malo（一點點）+ slovensko（斯洛維尼亞語）。"
+  },
+  {
+    "id": "ex_reorder_3",
+    "type": "reorder",
+    "promptZh": "重組句子：「請給我們兩位用的桌子。」",
+    "tokens": [
+      "prosim.",
+      "osebi,",
+      "dve",
+      "za",
+      "Mizo"
+    ],
+    "answerTokens": [
+      "Mizo",
+      "za",
+      "dve",
+      "osebi,",
+      "prosim."
+    ],
+    "answer": "Mizo za dve osebi, prosim.",
+    "explanationZh": "Mizo（桌子，受格）+ za dve osebi（給兩位，雙數）+ prosim（請）。"
+  },
+  {
+    "id": "ex_reorder_4",
+    "type": "reorder",
+    "promptZh": "重組句子：「請給我一杯加牛奶的咖啡。」",
+    "tokens": [
+      "prosim.",
+      "mlekom,",
+      "z",
+      "kavo",
+      "Eno"
+    ],
+    "answerTokens": [
+      "Eno",
+      "kavo",
+      "z",
+      "mlekom,",
+      "prosim."
+    ],
+    "answer": "Eno kavo z mlekom, prosim.",
+    "explanationZh": "Eno kavo（一杯咖啡，受格）+ z mlekom（加牛奶，工具格）+ prosim。"
+  },
+  {
+    "id": "ex_reorder_5",
+    "type": "reorder",
+    "promptZh": "重組句子：「不好意思，請問主廣場在哪裡？」",
+    "tokens": [
+      "trg?",
+      "glavni",
+      "je",
+      "kje",
+      "Oprostite,"
+    ],
+    "answerTokens": [
+      "Oprostite,",
+      "kje",
+      "je",
+      "glavni",
+      "trg?"
+    ],
+    "answer": "Oprostite, kje je glavni trg?",
+    "explanationZh": "Oprostite（不好意思）+ kje je（在哪裡）+ glavni trg（主廣場）。"
+  },
+  {
+    "id": "ex_reorder_6",
+    "type": "reorder",
+    "promptZh": "重組句子：「請問可以刷卡付款嗎？」",
+    "tokens": [
+      "kartico?",
+      "s",
+      "plačam",
+      "lahko",
+      "Ali"
+    ],
+    "answerTokens": [
+      "Ali",
+      "lahko",
+      "plačam",
+      "s",
+      "kartico?"
+    ],
+    "answer": "Ali lahko plačam s kartico?",
+    "explanationZh": "Ali lahko（可以…嗎）+ plačam（我付款）+ s kartico（用卡片，工具格）。"
+  },
+  {
+    "id": "ex_reorder_7",
+    "type": "reorder",
+    "promptZh": "重組句子：「我頭痛而且發燒了。」",
+    "tokens": [
+      "vročino.",
+      "imam",
+      "in",
+      "glava",
+      "me",
+      "Boli"
+    ],
+    "answerTokens": [
+      "Boli",
+      "me",
+      "glava",
+      "in",
+      "imam",
+      "vročino."
+    ],
+    "answer": "Boli me glava in imam vročino.",
+    "explanationZh": "Boli me glava（我頭痛）+ in（而且）+ imam vročino（我有發燒）。"
+  },
+  {
+    "id": "ex_reorder_8",
+    "type": "reorder",
+    "promptZh": "重組句子：「下一班公車幾點出發？」",
+    "tokens": [
+      "avtobus?",
+      "naslednji",
+      "odpelje",
+      "Kdaj"
+    ],
+    "answerTokens": [
+      "Kdaj",
+      "odpelje",
+      "naslednji",
+      "avtobus?"
+    ],
+    "answer": "Kdaj odpelje naslednji avtobus?",
+    "explanationZh": "Kdaj（何時）+ odpelje（發車）+ naslednji avtobus（下一班公車）。"
+  }
+]

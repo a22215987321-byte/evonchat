@@ -50,6 +50,7 @@ import SpanishVerbConjugator from "./SpanishVerbConjugator";
 import SpanishMcqPractice from "./SpanishMcqPractice";
 const SpanishVerbLibrary = dynamic(() => import("./SpanishVerbLibrary"), { ssr: false });
 const SpanishB2CoreVerbs = dynamic(() => import("./SpanishB2CoreVerbs"), { ssr: false });
+const SloveneCourseRoom = dynamic(() => import("./SloveneCourseRoom"), { ssr: false });
 import EnglishPronunciation from "./EnglishPronunciation";
 import EnglishMcqPractice from "./EnglishMcqPractice";
 import IeltsBand4 from "./IeltsBand4";
@@ -1912,7 +1913,7 @@ function ChatSession({ user }) {
     "townGame", "stockTable", "leaderboard", "calendar", "projectFiles", "favorites", "formatting", "zettlr", "joplin", "workerMode", "videoHub", "audio",
     "upgrade", "cinema", "imageEditor", "photoCraft", "aiChat", "guestMode", "docConvert", "aiCompanion",
     "englishMode", "typeWords", "englishPron", "ieltsBand4", "englishMcq", "vocab",
-    "spanish", "spanishCourse", "spanishPron", "spanishGrammar", "spanishVerbs", "spanishVerbLibrary", "spanishB2Core", "spanishMcq",
+    "spanish", "spanishCourse", "spanishPron", "spanishGrammar", "spanishVerbs", "spanishVerbLibrary", "spanishB2Core", "spanishMcq", "sloveneCourse",
     "customVocab", "dict", "githubTrending",
   ]);
 
@@ -2889,6 +2890,7 @@ function ChatSession({ user }) {
   const mobileZettlrActive = isMobile && mobileView === null && !inThread && mobileActiveKey === "zettlr";
   const mobileSpanishLibraryActive = isMobile && mobileView === null && !inThread && mobileActiveKey === "spanishVerbLibrary";
   const mobileSpanishB2Active = isMobile && mobileView === null && !inThread && mobileActiveKey === "spanishB2Core";
+  const mobileSloveneCourseActive = isMobile && mobileView === null && !inThread && mobileActiveKey === "sloveneCourse";
   const mobileTypeWordsActive = isMobile && mobileView === null && !inThread && mobileActiveKey === "typeWords";
   const mobileProfileActive = isMobile && mobileView === null && !inThread && mobileActiveKey === "feed" && !!viewProfileUid;
   const mobileFeedActive = isMobile && mobileView === null && !inThread && mobileActiveKey === "feed" && !viewProfileUid;
@@ -3065,6 +3067,7 @@ function ChatSession({ user }) {
     spanishVerbLibrary: { icon: "📘", label: "西語動詞庫" },
     spanishB2Core: { icon: "📗", label: "西班牙語 B2 等級核心動詞清單" },
     spanishMcq: { icon: "📝", label: "西語選擇題" },
+    sloveneCourse: { icon: "🇸🇮", label: "斯洛維尼亞語" },
     customVocab: { icon: "✏️", label: "自定詞彙" },
     dict: { icon: "📖", label: "字典" },
     githubTrending: { icon: "🔥", label: "GitHub 熱門" },
@@ -3073,7 +3076,7 @@ function ChatSession({ user }) {
   // 手機功能選單沿用既有內容登記表與 mobileActiveKey，不另建音頻播放狀態。
   const MORE_MENU_KEYS = ["photoCraft", "zettlr", "townGame", "stockTable", "leaderboard", "cinema", "audio", "imageEditor", "aiChat", "guestMode", "docConvert", "aiCompanion", "upgrade",
     "typeWords", "englishPron", "ieltsBand4", "englishMcq", "vocab", "spanish", "spanishCourse", "spanishPron", "spanishGrammar",
-    "spanishVerbs", "spanishVerbLibrary", "spanishB2Core", "spanishMcq", "customVocab", "dict", "githubTrending"];
+    "spanishVerbs", "spanishVerbLibrary", "spanishB2Core", "spanishMcq", "sloveneCourse", "customVocab", "dict", "githubTrending"];
   const moreMenuState = {};
   const moreMenuSetters = {};
   for (const k of MORE_MENU_KEYS) {
@@ -3215,6 +3218,10 @@ function ChatSession({ user }) {
     spanishMcq: (
       <NavItem compact icon="📝" iconImg="/icons/spanishMcq.png" iconBg="linear-gradient(135deg,#7c1d1d,#dc2626)" label="西語選擇題練習" sublabel="短文理解・動詞變位填空"
         active={isTabActive("spanishMcq")} onClick={() => openTab("spanishMcq")} />
+    ),
+    sloveneCourse: (
+      <NavItem compact icon="🇸🇮" iconBg="linear-gradient(135deg,#1e3a8a,#2b7a9b)" label="斯洛維尼亞語 A0–A1" sublabel="發音・詞彙・對話・練習"
+        active={isTabActive("sloveneCourse")} onClick={() => openTab("sloveneCourse")} />
     ),
     customVocab: (
       <NavItem icon="✏️" iconImg="/icons/customVocab.png" iconBg="linear-gradient(135deg,var(--accent-hover),#7c3aed)" label="自定詞彙" sublabel="建立個人單字本"
@@ -3724,6 +3731,7 @@ function ChatSession({ user }) {
     spanishVerbLibrary: <SpanishVerbLibrary user={user} db={db} onBack={() => isMobile ? setMobileView('more') : closeTab(keyBlock.spanishVerbLibrary, "spanishVerbLibrary")} />,
     spanishB2Core: <SpanishB2CoreVerbs onBack={() => isMobile ? setMobileView('more') : closeTab(keyBlock.spanishB2Core, "spanishB2Core")} />,
     spanishMcq: <div style={{ flex: 1, minHeight: 0, overflow: "hidden" }}><SpanishMcqPractice onNav={() => closeTab(keyBlock.spanishMcq, "spanishMcq")} /></div>,
+    sloveneCourse: <div style={{ flex: 1, minHeight: 0, minWidth: 0, overflow: "hidden", display: "flex", flexDirection: "column" }}><SloveneCourseRoom user={user} db={db} onNav={() => isMobile ? setMobileView('more') : closeTab(keyBlock.sloveneCourse, "sloveneCourse")} /></div>,
     zettlr: <ZettlrRoom key={uid} ownerId={uid}
       onClose={isMobile ? () => { resetAllViews(); setMobileView("more"); } : undefined} />,
     photoCraft: <PhotoCraftRoom
@@ -4204,7 +4212,7 @@ function ChatSession({ user }) {
         {/* One mobile identity row with calendar/settings only on the right.
             Logout remains available inside the shared settings menu. */}
         {/* AI and profile views provide their own controls; avoid a duplicate global bar. */}
-        {!mobileAiActive && !mobileGuestActive && !mobileProfileActive && !mobileTownActive && !mobileTypeWordsActive && !mobileFeedActive && !mobileHomeListActive && !mobileFriendInfoActive && !mobileZettlrActive && !mobilePhotoCraftActive && !mobileStockTableActive && !mobileSpanishLibraryActive && !mobileSpanishB2Active && <header className="cr-mobile-topbar">
+        {!mobileAiActive && !mobileGuestActive && !mobileProfileActive && !mobileTownActive && !mobileTypeWordsActive && !mobileFeedActive && !mobileHomeListActive && !mobileFriendInfoActive && !mobileZettlrActive && !mobilePhotoCraftActive && !mobileStockTableActive && !mobileSpanishLibraryActive && !mobileSpanishB2Active && !mobileSloveneCourseActive && <header className="cr-mobile-topbar">
           {mobileView === null ? (
             <button onClick={() => {
               if (inTool) { setMobileView('more'); }
@@ -4695,7 +4703,7 @@ function ChatSession({ user }) {
           {activeSpanishNotes && <PageNotes noteKey={activeSpanishNotes.key} pageTitle={activeSpanishNotes.title} />}
         </CalendarMobileOverlay>}
 
-        {isMobile && !mobileConversationVisible && !mobileTypeWordsActive && !mobileZettlrActive && !mobilePhotoCraftActive && !mobileStockTableActive && (
+        {isMobile && !mobileConversationVisible && !mobileTypeWordsActive && !mobileZettlrActive && !mobilePhotoCraftActive && !mobileStockTableActive && !mobileSloveneCourseActive && (
           <ChatMobileTabBar
             glass={mobileAiActive && aiChatAllowed}
             overlayRootRef={shellElRef}

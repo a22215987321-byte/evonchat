@@ -1,0 +1,327 @@
+[
+  {
+    "id": "dlg_intro",
+    "titleZh": "第一場：咖啡館初次見面",
+    "settingZh": "盧比安納市中心咖啡館",
+    "imageSlot": null,
+    "lines": [
+      {
+        "speaker": "Ana",
+        "sl": "Živjo! Ali je ta stol prost?",
+        "zh": "嗨！請問這張椅子有人坐嗎？"
+      },
+      {
+        "speaker": "Lin",
+        "sl": "Živjo! Ja, prost je. Izvoli.",
+        "zh": "嗨！是空著的，請坐。"
+      },
+      {
+        "speaker": "Ana",
+        "sl": "Hvala. Jaz sem Ana. Kako je tebi ime?",
+        "zh": "謝謝。我是安娜，你叫什麼名字？"
+      },
+      {
+        "speaker": "Lin",
+        "sl": "Ime mi je Lin. Prihajam iz Tajvana.",
+        "zh": "我叫林，我來自臺灣。"
+      },
+      {
+        "speaker": "Ana",
+        "sl": "Me veseli! Zelo lepo govoriš slovensko.",
+        "zh": "很高興認識你！你的斯洛維尼亞語說得很好。"
+      },
+      {
+        "speaker": "Lin",
+        "sl": "Hvala, ampak govorim samo malo.",
+        "zh": "謝謝，不過我只會說一點點。"
+      }
+    ],
+    "keyVocab": [
+      {
+        "accentedWord": "imé",
+        "ipa": "/iˈméː/",
+        "meaningZh": "名字"
+      },
+      {
+        "accentedWord": "govoríti",
+        "ipa": "/ɡɔʋɔˈrìːti/",
+        "meaningZh": "說話；講"
+      },
+      {
+        "accentedWord": "hvála",
+        "ipa": "/ˈxʋàːla/",
+        "meaningZh": "謝謝"
+      }
+    ]
+  },
+  {
+    "id": "dlg_bakery",
+    "titleZh": "第二場：在麵包店與市場購物",
+    "settingZh": "早晨的街角麵包店",
+    "imageSlot": null,
+    "lines": [
+      {
+        "speaker": "Prodajalka",
+        "sl": "Dobro jutro! Kaj želite, prosim?",
+        "zh": "早安！請問您想要什麼？"
+      },
+      {
+        "speaker": "Lin",
+        "sl": "Dobro jutro. Prosim en črn kruh in dve jabolki.",
+        "zh": "早安。請給我一個黑麥麵包和兩顆蘋果。"
+      },
+      {
+        "speaker": "Prodajalka",
+        "sl": "Še kaj?",
+        "zh": "還需要別的嗎？"
+      },
+      {
+        "speaker": "Lin",
+        "sl": "Ne, to je vse. Koliko stane?",
+        "zh": "不用了，就這些。請問多少錢？"
+      },
+      {
+        "speaker": "Prodajalka",
+        "sl": "Štiri evre, prosim.",
+        "zh": "總共四歐元，謝謝。"
+      },
+      {
+        "speaker": "Lin",
+        "sl": "Ali lahko plačam s kartico?",
+        "zh": "請問可以刷卡嗎？"
+      },
+      {
+        "speaker": "Prodajalka",
+        "sl": "Seveda, izvolite račun. Hvala in nasvidenje!",
+        "zh": "當然可以，這是您的收據。謝謝，再見！"
+      }
+    ],
+    "keyVocab": [
+      {
+        "accentedWord": "krùh",
+        "ipa": "/ˈkrúx/",
+        "meaningZh": "麵包"
+      },
+      {
+        "accentedWord": "jábolko",
+        "ipa": "/ˈjàːbɔʋkɔ/",
+        "meaningZh": "蘋果"
+      },
+      {
+        "accentedWord": "évro",
+        "ipa": "/ˈéːʋrɔ/（聲調細節待核實）",
+        "meaningZh": "歐元"
+      }
+    ]
+  },
+  {
+    "id": "dlg_restaurant",
+    "titleZh": "第三場：在傳統餐館點餐",
+    "settingZh": "Gostilna 午餐時間",
+    "imageSlot": null,
+    "lines": [
+      {
+        "speaker": "Natakar",
+        "sl": "Dober dan! Izvolite jedilni list.",
+        "zh": "日安！這是菜單請過目。"
+      },
+      {
+        "speaker": "Maja",
+        "sl": "Hvala. Za predjed prosim govejo juho.",
+        "zh": "謝謝。前菜我想要一份牛肉清湯。"
+      },
+      {
+        "speaker": "Natakar",
+        "sl": "In kaj boste pili?",
+        "zh": "那請問要喝點什麼呢？"
+      },
+      {
+        "speaker": "Maja",
+        "sl": "Samo kozarec vode in eno kavo z mlekom, prosim.",
+        "zh": "只要一杯水和一杯咖啡加牛奶，謝謝。"
+      },
+      {
+        "speaker": "Natakar",
+        "sl": "Takoj prinesem.",
+        "zh": "我馬上為您送來。"
+      },
+      {
+        "speaker": "Maja",
+        "sl": "Oprostite, lahko plačam, prosim?",
+        "zh": "不好意思，請問可以結帳嗎？"
+      }
+    ],
+    "keyVocab": [
+      {
+        "accentedWord": "gostílna",
+        "ipa": "/ɡɔˈstíːlna/",
+        "meaningZh": "傳統小餐館"
+      },
+      {
+        "accentedWord": "vôda",
+        "ipa": "/ˈʋɔ̀ːda/",
+        "meaningZh": "水"
+      },
+      {
+        "accentedWord": "mléko",
+        "ipa": "/ˈmlèːkɔ/",
+        "meaningZh": "牛奶"
+      }
+    ]
+  },
+  {
+    "id": "dlg_directions",
+    "titleZh": "第四場：在市區問路與搭公車",
+    "settingZh": "前往火車站",
+    "imageSlot": null,
+    "lines": [
+      {
+        "speaker": "Lin",
+        "sl": "Oprostite, kje je glavni trg?",
+        "zh": "不好意思，請問主廣場在哪裡？"
+      },
+      {
+        "speaker": "Mimoidoči",
+        "sl": "Pojdite naravnost po tej ulici do reke.",
+        "zh": "請沿著這條街直走到河邊。"
+      },
+      {
+        "speaker": "Lin",
+        "sl": "Ali je železniška postaja tudi blizu?",
+        "zh": "請問火車站也在附近嗎？"
+      },
+      {
+        "speaker": "Mimoidoči",
+        "sl": "Ne, tja je bolje iti z avtobusom številka šest.",
+        "zh": "不，去那裡搭六號公車比較好。"
+      },
+      {
+        "speaker": "Lin",
+        "sl": "Najlepša hvala za pomoč!",
+        "zh": "非常感謝您的幫忙！"
+      }
+    ],
+    "keyVocab": [
+      {
+        "accentedWord": "tŕg",
+        "ipa": "/ˈtə́rk/",
+        "meaningZh": "廣場"
+      },
+      {
+        "accentedWord": "úlica",
+        "ipa": "/ˈùːlit͡sa/",
+        "meaningZh": "街道"
+      },
+      {
+        "accentedWord": "réka",
+        "ipa": "/ˈrèːka/",
+        "meaningZh": "河流"
+      },
+      {
+        "accentedWord": "ávtobus",
+        "ipa": "/ˈáːʋtɔbus/",
+        "meaningZh": "公車"
+      }
+    ]
+  },
+  {
+    "id": "dlg_pharmacy",
+    "titleZh": "第五場：在藥局與看醫生",
+    "settingZh": "身體不適求助",
+    "imageSlot": null,
+    "lines": [
+      {
+        "speaker": "Farmacevtka",
+        "sl": "Dober dan, kako vam lahko pomagam?",
+        "zh": "您好，請問需要什麼協助？"
+      },
+      {
+        "speaker": "Lin",
+        "sl": "Dober dan. Zelo me boli glava in imam vročino.",
+        "zh": "您好。我頭很痛，而且發燒了。"
+      },
+      {
+        "speaker": "Farmacevtka",
+        "sl": "Imate kakšno alergijo?",
+        "zh": "請問您對什麼藥物過敏嗎？"
+      },
+      {
+        "speaker": "Lin",
+        "sl": "Ne, nimam alergije.",
+        "zh": "沒有，我沒有過敏。"
+      },
+      {
+        "speaker": "Farmacevtka",
+        "sl": "Vzemite te tablete in pijte veliko vode. Če ne bo bolje, pojdite k zdravniku.",
+        "zh": "請服用這個藥錠並多喝水。如果沒好轉，請去看醫生。"
+      }
+    ],
+    "keyVocab": [
+      {
+        "accentedWord": "lekárna",
+        "ipa": "[lɛˈkáːɾna]",
+        "meaningZh": "藥局"
+      },
+      {
+        "accentedWord": "zdravník",
+        "ipa": "/zdraʋˈnìːk/",
+        "meaningZh": "醫生"
+      },
+      {
+        "accentedWord": "bolníšnica",
+        "ipa": "/bɔʋˈníːʃnit͡sa/",
+        "meaningZh": "醫院"
+      }
+    ]
+  },
+  {
+    "id": "dlg_train_time",
+    "titleZh": "第六場：詢問時間與買火車票",
+    "settingZh": "盧比安納火車站售票口",
+    "imageSlot": null,
+    "lines": [
+      {
+        "speaker": "Lin",
+        "sl": "Dober dan. Koliko je zdaj ura?",
+        "zh": "您好。請問現在幾點？"
+      },
+      {
+        "speaker": "Blagajnik",
+        "sl": "Ura je osem in petnajst minut.",
+        "zh": "現在是八點十五分。"
+      },
+      {
+        "speaker": "Lin",
+        "sl": "Kdaj odpelje naslednji vlak v Koper?",
+        "zh": "請問下一班去科佩爾的火車幾點開？"
+      },
+      {
+        "speaker": "Blagajnik",
+        "sl": "Ob devetih. Želite eno vozovnico?",
+        "zh": "九點整發車。請問您要買一張票嗎？"
+      },
+      {
+        "speaker": "Lin",
+        "sl": "Ja, prosim, za dve osebi.",
+        "zh": "是的，麻煩給我兩位的票。"
+      }
+    ],
+    "keyVocab": [
+      {
+        "accentedWord": "úra",
+        "ipa": "/ˈùːra/",
+        "meaningZh": "點鐘；小時"
+      },
+      {
+        "accentedWord": "vlák",
+        "ipa": "/ˈʋláːk/",
+        "meaningZh": "火車"
+      },
+      {
+        "accentedWord": "oséba",
+        "ipa": "/ɔˈséːba/",
+        "meaningZh": "人；位"
+      }
+    ]
+  }
+]

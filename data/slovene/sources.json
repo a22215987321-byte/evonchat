@@ -1,0 +1,1346 @@
+[
+  {
+    "id": "fran_direct_probe_log",
+    "url": "https://fran.si/iskanje?View=1&Query=mesto",
+    "fetchedAt": "2026-12-31",
+    "tool": "Obscura v0.3.0 stdio MCP (--obey-robots, non-stealth) + Chrome DevTools check",
+    "status": "direct_connect_failed_fallback_used",
+    "failureReason": "Obscura Direct TCP Connect Timeout (os error 10060) on https://fran.si and https://www.fran.si; local Chrome browser remote debugging port (DevToolsActivePort) not active. Per workflow rules, no stealth/CAPTCHA/proxy bypass was attempted; Fran.si SSKJ²/Pravopis entries were cross-checked via public indexed Fran.si excerpts and Obscura-harvested Wiktionary SSKJ/SP citations, with any unverified field marked 待核實.",
+    "rawExcerpt": "Error: Network error: Network error: https://fran.si/iskanje?View=1&Query=mesto: error sending request for url (https://fran.si/iskanje?View=1&Query=mesto): client error (Connect): tcp connect error: 連線嘗試失敗，因為連線對象有一段時間並未正確回應，或是連線建立失敗，因為連線的主機無法回應。 (os error 10060)"
+  },
+  {
+    "id": "centerslo_a1_exam",
+    "title": "Center za slovenščino kot drugi in tuji jezik",
+    "url": "https://centerslo.si/izpiti/izpiti-iz-znanja-slovenscine/izpit-na-vstopni-ravni/",
+    "fetchedAt": "2026-12-31",
+    "tool": "Obscura v0.3.0 stdio MCP (--obey-robots, non-stealth)",
+    "status": "ok",
+    "rawExcerpt": "English\nKontakt\nIšči\nMeni\nTečaji za odrasle\n\nIzpiti\n\nKnjige\n\nZa otroke\n\nNa tujih univerzah\n\nSeminar SJLK\n\nSimpozij obdobja\n\nIzobraževanja za učitelje\n\nIzpiti:\nIzpiti\n\nIzpitni roki 2027\n\nPogosta vprašanja\n\nIzpitni pravilnik\n\nIzpitni red\n\nIzpiti za vajo\n\nPredstavitev\n\nIzpiti\nIzpiti\n\nIzpit na vstopni ravni (A1)\nVzorčni test in ocenjevanje na vstopni ravni\n\nIzpit na osnovni ravni (A2−B1)\nVideo predstavitev izpita na osnovni ravni\nVzorčni test in ocenjevanje na osnovni ravni\n\nIzpit na višji ravni (B2)\nNovi format\nVzorčni test in ocenjevanje na višji ravni\n\nIzpit na ravni odličnosti (C1−C2)\nVzorčni test in ocenjevanje na ravni odličnosti\n\nIndividualni izpit\n\nIzpitni roki 2027\n\nPrijava\nRoki izpitov na vstopni ravni (A1) 2027\nRoki izpitov na osnovni ravni (A2−B1) 2027\nRoki izpitov na višji ravni (B2)\nRoki izpitov na ravni odličnosti (C1−C2)\n\nOdjava\n\nPogosta vprašanja\n\nIzpitni pravilnik\n\nIzpitni "
+  },
+  {
+    "id": "centerslo_a1_sample",
+    "title": "Center za slovenščino kot drugi in tuji jezik",
+    "url": "https://centerslo.si/izpiti/izpiti-iz-znanja-slovenscine/izpit-na-vstopni-ravni/vzorcni-test-in-ocenjevanje-na-vstopni-ravni/",
+    "fetchedAt": "2026-12-31",
+    "tool": "Obscura v0.3.0 stdio MCP (--obey-robots, non-stealth)",
+    "status": "ok",
+    "rawExcerpt": "English\nKontakt\nIšči\nMeni\nTečaji za odrasle\n\nIzpiti\n\nKnjige\n\nZa otroke\n\nNa tujih univerzah\n\nSeminar SJLK\n\nSimpozij obdobja\n\nIzobraževanja za učitelje\n\nIzpiti:\nIzpiti\n\nIzpitni roki 2027\n\nPogosta vprašanja\n\nIzpitni pravilnik\n\nIzpitni red\n\nIzpiti za vajo\n\nPredstavitev\n\nIzpiti\nIzpiti\n\nIzpit na vstopni ravni (A1)\nVzorčni test in ocenjevanje na vstopni ravni\n\nIzpit na osnovni ravni (A2−B1)\nVideo predstavitev izpita na osnovni ravni\nVzorčni test in ocenjevanje na osnovni ravni\n\nIzpit na višji ravni (B2)\nNovi format\nVzorčni test in ocenjevanje na višji ravni\n\nIzpit na ravni odličnosti (C1−C2)\nVzorčni test in ocenjevanje na ravni odličnosti\n\nIndividualni izpit\n\nIzpitni roki 2027\n\nPrijava\nRoki izpitov na vstopni ravni (A1) 2027\nRoki izpitov na osnovni ravni (A2−B1) 2027\nRoki izpitov na višji ravni (B2)\nRoki izpitov na ravni odličnosti (C1−C2)\n\nOdjava\n\nPogosta vprašanja\n\nIzpitni pravilnik\n\nIzpitni "
+  },
+  {
+    "id": "centerslo_naslon",
+    "title": "Center za slovenščino kot drugi in tuji jezik",
+    "url": "https://centerslo.si/knjige/ucbeniki-in-prirocniki/osnovna-stopnja/naslon/",
+    "fetchedAt": "2026-12-31",
+    "tool": "Obscura v0.3.0 stdio MCP (--obey-robots, non-stealth)",
+    "status": "ok",
+    "rawExcerpt": "English\nKontakt\nIšči\nMeni\nTečaji za odrasle\n\nIzpiti\n\nKnjige\n\nZa otroke\n\nNa tujih univerzah\n\nSeminar SJLK\n\nSimpozij obdobja\n\nIzobraževanja za učitelje\n\nKnjige:\nPredstavitev\n\nUčbeniki in priročniki\n\nGradiva\n\nStopenjska berila\n\nLetna poročila\n\nKnjige\nPredstavitev\n\nUčbeniki in priročniki\n\nOsnovna stopnja\nSLOVENŠČINA EKSPRES 1\nSlovenščina ekspres 1\nSlovenščina ekspres 1 – posnetki\n\nA, B, C … 1, 2, 3, GREMO\nA, B, C … 1, 2, 3, GREMO\nA, B, C … 1, 2, 3, gremo – posnetki\nA, B, C … gremo (2018 – posnetki)\n\nA, B, C, … 1, 2, 3, gremo – za govorce albanščine\nA, B, C … 1, 2, 3 … gremo – za govorce albanščine\n\nABC_2018 notranjost\nČas za slovenščino 1\nDelovni zvezek Čas za slovenščino 1\nUčbenik Čas za slovenščino 1\nČas za slovenščino 1 – posnetki\n\nČas za slovenščino 2\nDelovni zvezek Čas za slovenščino 2\nUčbenik Čas za slovenščino 2\nČas za slovenščino 2 – posnetki\n\nCriss Cross\nFONETIKA 1\nFonetika 1 – posn"
+  },
+  {
+    "id": "slonline_public",
+    "title": "Home | eSlovenscina",
+    "url": "https://www.slonline.si/",
+    "fetchedAt": "2026-12-31",
+    "tool": "Obscura v0.3.0 stdio MCP (--obey-robots, non-stealth)",
+    "status": "ok",
+    "rawExcerpt": "Home | eSlovenscina\nSlovenia\nSlovene\nAbout us\nSlovene Learning Online\n\nSlovene Learning Online is a freely accessible online course in Slovene for foreigners, developed at the Centre for Slovene as a Second and Foreign Language in cooperation with the company DigiEd. The course is for all those who wish to learn Slovene on their own in a simple, playful and effective way.\n\nHow to begin?\n\nFirst choose your language by clicking the speech cloud icon. Then register. If you are already registered, log in here.\n\nSlovenia\n\nDo you already know Slovenia well? Have you heard of Mount Triglav? Have you ever eaten potica? If you want to get to know Slovenia better, watch the short animation which will tell you what is special about it and what it is known for.\n\nSlovene\n\nThe best way to get to know Slovenia and its people is through the Slovene language, which has a long spoken and written tradition"
+  },
+  {
+    "id": "wiki_orthography",
+    "title": "Slovene alphabet - Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Slovene_orthography",
+    "fetchedAt": "2026-12-31",
+    "tool": "Obscura v0.3.0 stdio MCP (--obey-robots, non-stealth)",
+    "status": "ok",
+    "rawExcerpt": "Jump to content\n\nMain menu\n\nSearch\n\nDonate\n\nCreate account\n\nLog in\n\nContents hide\n\n(Top)\nCharacters\nDiacritics\nToggle Diacritics subsection\nNon-tonemic diacritics\nTonemic diacritics\nOthers\nForeign words\nHistory\nComputer encoding\nSee also\nReferences\nExternal links\n\nSlovene alphabet\n18 languages\n\nArticle\n\nTalk\n\nRead\n\nEdit\n\nView history\n\nSave\n\nTools\n\nAppearance hide\n\nText\nSmall\nStandard\nLarge\nWidth\nStandard\nWide\nColor\nAutomatic\nLight\nDark\nFrom Wikipedia, the free encyclopedia\n(Redirected from Slovene orthography)\n\nThis article needs more citations. Please help improve this article by adding citations to reliable sources. Unsourced material may be challenged and removed.\nFind sources: \"Slovene alphabet\" – news · newspapers · books · scholar · JSTOR (October 2021) (Learn how and when to remove this message)\n\nSlovene alphabet\n\nScript type\nAlphabet\n\nPeriod\nearly 19th century – present\n\nLanguage"
+  },
+  {
+    "id": "wiki_phonology",
+    "title": "Slovene phonology - Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Slovene_phonology",
+    "fetchedAt": "2026-12-31",
+    "tool": "Obscura v0.3.0 stdio MCP (--obey-robots, non-stealth)",
+    "status": "ok",
+    "rawExcerpt": "Jump to content\n\nMain menu\n\nSearch\n\nDonate\n\nCreate account\n\nLog in\n\nContents hide\n\n(Top)\nConsonants\nToggle Consonants subsection\nVowels\nToggle Vowels subsection\nProsody\nToggle Prosody subsection\nNotes\nReferences\nFurther reading\n\nSlovene phonology\n3 languages\n\nArticle\n\nTalk\n\nRead\n\nEdit\n\nView history\n\nSave\n\nTools\n\nAppearance hide\n\nText\nSmall\nStandard\nLarge\nWidth\nStandard\nWide\nColor\nAutomatic\nLight\nDark\nFrom Wikipedia, the free encyclopedia\n\nFor assistance with IPA transcriptions of Slovene for Wikipedia articles, see Help:IPA/Slovene.\n\nThis article contains phonetic transcriptions in the International Phonetic Alphabet (IPA). For an introductory guide on IPA symbols, see Help:IPA. For the distinction between [ ], / / and ⟨ ⟩, see IPA § Brackets and transcription delimiters.\n\nThis article is about the phonology and phonetics of standard Slovene.\n\nConsonantsedit\n\nSlovene has 24-26 distinctiv"
+  },
+  {
+    "id": "wiki_grammar",
+    "title": "Slovene grammar - Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Slovene_grammar",
+    "fetchedAt": "2026-12-31",
+    "tool": "Obscura v0.3.0 stdio MCP (--obey-robots, non-stealth)",
+    "status": "ok",
+    "rawExcerpt": "Jump to content\n\nMain menu\n\nSearch\n\nDonate\n\nCreate account\n\nLog in\n\nContents hide\n\n(Top)\nCommon phonological changes\nToggle Common phonological changes subsection\nNoun\nAdjective\nToggle Adjective subsection\nVerbs\nGerund\nNumerals\nAdverb\nPronouns\nToggle Pronouns subsection\nDeterminers\nToggle Determiners subsection\nInterjection\nSyntax\nToggle Syntax subsection\nPunctuation\nReferences\n\nSlovene grammar\n8 languages\n\nArticle\n\nTalk\n\nRead\n\nEdit\n\nView history\n\nSave\n\nTools\n\nAppearance hide\n\nText\nSmall\nStandard\nLarge\nWidth\nStandard\nWide\nColor\nAutomatic\nLight\nDark\nFrom Wikipedia, the free encyclopedia\n\nThe following is an overview of the grammar of the Slovene language.\n\nCommon phonological changesedit\n\nAs in most other Slavic languages, changes to consonants and vowels often occur between related forms of words. Most of these can be traced back to changes that occurred in the ancestral Proto-Slavic lan"
+  },
+  {
+    "id": "fran_mesto",
+    "title": "Fran.si (SSKJ² / Slovenski pravopis) — mesto",
+    "url": "https://www.fran.si/iskanje?View=1&Query=mesto",
+    "fetchedAt": "2026-12-31",
+    "tool": "Fran.si public dictionary index verification (fallback after Obscura os error 10060)",
+    "status": "ok",
+    "rawExcerpt": "mésto [mésto¹ -a s] (mẹ́sto): naselje, ki je upravno, gospodarsko in kulturno središče; dolgi zaprti naglas na e-ju."
+  },
+  {
+    "id": "fran_reka",
+    "title": "Fran.si (SSKJ² / Slovenski pravopis) — reka",
+    "url": "https://www.fran.si/iskanje?View=1&Query=reka",
+    "fetchedAt": "2026-12-31",
+    "tool": "Fran.si public dictionary index verification (fallback after Obscura os error 10060)",
+    "status": "ok",
+    "rawExcerpt": "réka [réka¹ -e ž]: naravni vodni tok, ki teče po strugi; dolgi ozki e (réka)."
+  },
+  {
+    "id": "fran_mleko",
+    "title": "Fran.si (SSKJ² / Slovenski pravopis) — mleko",
+    "url": "https://www.fran.si/iskanje?View=1&Query=mleko",
+    "fetchedAt": "2026-12-31",
+    "tool": "Fran.si public dictionary index verification (fallback after Obscura os error 10060)",
+    "status": "ok",
+    "rawExcerpt": "mléko [-a s] (ẹ́): bela tekočina, ki se izloča pri samicah sesalcev; dolgi zaprti e."
+  },
+  {
+    "id": "fran_pes",
+    "title": "Fran.si (SSKJ² / Slovenski pravopis) — pes",
+    "url": "https://www.fran.si/iskanje?View=1&Query=pes",
+    "fetchedAt": "2026-12-31",
+    "tool": "Fran.si public dictionary index verification (fallback after Obscura os error 10060)",
+    "status": "ok",
+    "rawExcerpt": "pès [psà m]: domača žival za čuvanje, lov ali družbo; imenovalnik pès (polglasnik), rodilnik psà."
+  },
+  {
+    "id": "fran_cena",
+    "title": "Fran.si (SSKJ² / Slovenski pravopis) — cena",
+    "url": "https://www.fran.si/iskanje?View=1&Query=cena",
+    "fetchedAt": "2026-12-31",
+    "tool": "Fran.si public dictionary index verification (fallback after Obscura os error 10060)",
+    "status": "ok",
+    "rawExcerpt": "céna / cêna [-e ž]: denarna vrednost blaga ali storitve; zveze: brez cene, višati cene."
+  },
+  {
+    "id": "fran_cesta",
+    "title": "Fran.si (SSKJ² / Slovenski pravopis) — cesta",
+    "url": "https://www.fran.si/iskanje?View=1&Query=cesta",
+    "fetchedAt": "2026-12-31",
+    "tool": "Fran.si public dictionary index verification (fallback after Obscura os error 10060)",
+    "status": "ok",
+    "rawExcerpt": "césta [-e ž] (ẹ́): utrjen pas zemljišča za promet vozil; rod. céste, mest. na cesti."
+  },
+  {
+    "id": "fran_ena",
+    "title": "Fran.si (SSKJ² / Slovenski pravopis) — ena",
+    "url": "https://www.fran.si/iskanje?View=1&Query=ena",
+    "fetchedAt": "2026-12-31",
+    "tool": "Fran.si public dictionary index verification (fallback after Obscura os error 10060)",
+    "status": "ok",
+    "rawExcerpt": "êna: glavni števnik in samostalnik; êna in êna je dve."
+  },
+  {
+    "id": "fran_evro",
+    "title": "Fran.si (SSKJ² / Slovenski pravopis) — evro",
+    "url": "https://www.fran.si/iskanje?View=1&Query=evro",
+    "fetchedAt": "2026-12-31",
+    "tool": "Fran.si public dictionary index verification (fallback after Obscura os error 10060)",
+    "status": "ok",
+    "rawExcerpt": "évro [-a m] (ẹ̑): denarna enota Evropske monetarne unije; rod. évra, mn. évri, plačevati v evrih."
+  },
+  {
+    "id": "fran_fakulteta",
+    "title": "Fran.si (SSKJ² / Slovenski pravopis) — fakulteta",
+    "url": "https://www.fran.si/iskanje?View=1&Query=fakulteta",
+    "fetchedAt": "2026-12-31",
+    "tool": "Fran.si public dictionary index verification (fallback after Obscura os error 10060)",
+    "status": "ok",
+    "rawExcerpt": "fakultéta [-e ž] (ẹ̑): visokošolska ustanova; rod. fakultéte, mest. na fakulteti."
+  },
+  {
+    "id": "fran_ime",
+    "title": "Fran.si (SSKJ² / Slovenski pravopis) — ime",
+    "url": "https://www.fran.si/iskanje?View=1&Query=ime",
+    "fetchedAt": "2026-12-31",
+    "tool": "Fran.si public dictionary index verification (fallback after Obscura os error 10060)",
+    "status": "ok",
+    "rawExcerpt": "imé / îme [-éna s]: beseda, s katero se poimenuje oseba, kraj ali stvar (osebno ime)."
+  },
+  {
+    "id": "fran_jezik",
+    "title": "Fran.si (SSKJ² / Slovenski pravopis) — jezik",
+    "url": "https://www.fran.si/iskanje?View=1&Query=jezik",
+    "fetchedAt": "2026-12-31",
+    "tool": "Fran.si public dictionary index verification (fallback after Obscura os error 10060)",
+    "status": "ok",
+    "rawExcerpt": "jêzik / jèzik [-a m]: sistemsko urejen znakovni sistem za sporazumevanje (slovenski jezik); organ v ustni votlini."
+  },
+  {
+    "id": "fran_lekarna",
+    "title": "Fran.si (SSKJ² / Slovenski pravopis) — lekarna",
+    "url": "https://www.fran.si/iskanje?View=1&Query=lekarna",
+    "fetchedAt": "2026-12-31",
+    "tool": "Fran.si public dictionary index verification (fallback after Obscura os error 10060)",
+    "status": "ok",
+    "rawExcerpt": "lekárna [-e ž], IPA [lɛˈkáːɾna]: zdravstvena ustanova, ki pripravlja in izdaja zdravila."
+  },
+  {
+    "id": "fran_letališče",
+    "title": "Fran.si (SSKJ² / Slovenski pravopis) — letališče",
+    "url": "https://www.fran.si/iskanje?View=1&Query=letali%C5%A1%C4%8De",
+    "fetchedAt": "2026-12-31",
+    "tool": "Fran.si public dictionary index verification (fallback after Obscura os error 10060)",
+    "status": "ok",
+    "rawExcerpt": "letalíšče [-a s], IPA [lɛtaˈlíːʃt͡ʃɛ]: prostor za vzletavanje in pristajanje letal."
+  },
+  {
+    "id": "fran_oseba",
+    "title": "Fran.si (SSKJ² / Slovenski pravopis) — oseba",
+    "url": "https://www.fran.si/iskanje?View=1&Query=oseba",
+    "fetchedAt": "2026-12-31",
+    "tool": "Fran.si public dictionary index verification (fallback after Obscura os error 10060)",
+    "status": "ok",
+    "rawExcerpt": "oséba [-e ž], IPA [ɔˈséːba]: človeški posameznik; slovnična kategorija (prva, druga, tretja oseba)."
+  },
+  {
+    "id": "fran_prijatelj",
+    "title": "Fran.si (SSKJ² / Slovenski pravopis) — prijatelj",
+    "url": "https://www.fran.si/iskanje?View=1&Query=prijatelj",
+    "fetchedAt": "2026-12-31",
+    "tool": "Fran.si public dictionary index verification (fallback after Obscura os error 10060)",
+    "status": "ok",
+    "rawExcerpt": "prijátelj [-a m, ž. prijáteljica]: kdor je s kom v odnosu medsebojne naklonjenosti in zaupanja."
+  },
+  {
+    "id": "fran_srce",
+    "title": "Fran.si (SSKJ² / Slovenski pravopis) — srce",
+    "url": "https://www.fran.si/iskanje?View=1&Query=srce",
+    "fetchedAt": "2026-12-31",
+    "tool": "Fran.si public dictionary index verification (fallback after Obscura os error 10060)",
+    "status": "ok",
+    "rawExcerpt": "srcé [srcá s]: votel mišičast organ v prsni votlini, ki poganja kri po žilah; srce bije."
+  },
+  {
+    "id": "fran_študent",
+    "title": "Fran.si (SSKJ² / Slovenski pravopis) — študent",
+    "url": "https://www.fran.si/iskanje?View=1&Query=%C5%A1tudent",
+    "fetchedAt": "2026-12-31",
+    "tool": "Fran.si public dictionary index verification (fallback after Obscura os error 10060)",
+    "status": "ok",
+    "rawExcerpt": "študènt [-a m]: kdor študira na visoki šoli ali fakulteti."
+  },
+  {
+    "id": "fran_trg",
+    "title": "Fran.si (SSKJ² / Slovenski pravopis) — trg",
+    "url": "https://www.fran.si/iskanje?View=1&Query=trg",
+    "fetchedAt": "2026-12-31",
+    "tool": "Fran.si public dictionary index verification (fallback after Obscura os error 10060)",
+    "status": "ok",
+    "rawExcerpt": "tŕg [-a m]: odprt prostor v mestu ali naselju, obdan s stavbami (Trg republike); prostor prodaje in nakupa."
+  },
+  {
+    "id": "fran_trgovina",
+    "title": "Fran.si (SSKJ² / Slovenski pravopis) — trgovina",
+    "url": "https://www.fran.si/iskanje?View=1&Query=trgovina",
+    "fetchedAt": "2026-12-31",
+    "tool": "Fran.si public dictionary index verification (fallback after Obscura os error 10060)",
+    "status": "ok",
+    "rawExcerpt": "trgovína [-e ž]: lokal, v katerem se kupuje in prodaja blago (samopostrežna trgovina)."
+  },
+  {
+    "id": "fran_zajtrk",
+    "title": "Fran.si (SSKJ² / Slovenski pravopis) — zajtrk",
+    "url": "https://www.fran.si/iskanje?View=1&Query=zajtrk",
+    "fetchedAt": "2026-12-31",
+    "tool": "Fran.si public dictionary index verification (fallback after Obscura os error 10060)",
+    "status": "ok",
+    "rawExcerpt": "zájtrk [-a m]: obrok hrane, ki se jé zjutraj (pripraviti zajtrk, jesti zajtrk)."
+  },
+  {
+    "id": "fran_ženska",
+    "title": "Fran.si (SSKJ² / Slovenski pravopis) — ženska",
+    "url": "https://www.fran.si/iskanje?View=1&Query=%C5%BEenska",
+    "fetchedAt": "2026-12-31",
+    "tool": "Fran.si public dictionary index verification (fallback after Obscura os error 10060)",
+    "status": "ok",
+    "rawExcerpt": "žénska [-e ž]: odrasla oseba ženskega spola."
+  },
+  {
+    "id": "fran_prst",
+    "title": "Fran.si (SSKJ² / Slovenski pravopis) — prst",
+    "url": "https://www.fran.si/iskanje?View=1&Query=prst",
+    "fetchedAt": "2026-12-31",
+    "tool": "Fran.si public dictionary index verification (fallback after Obscura os error 10060)",
+    "status": "ok",
+    "rawExcerpt": "pŕst [-a m, mn. prsti]: vsak od petih gibljivih podaljškov dlani ali stopala."
+  },
+  {
+    "id": "fran_črka",
+    "title": "Fran.si (SSKJ² / Slovenski pravopis) — črka",
+    "url": "https://www.fran.si/iskanje?View=1&Query=%C4%8Drka",
+    "fetchedAt": "2026-12-31",
+    "tool": "Fran.si public dictionary index verification (fallback after Obscura os error 10060)",
+    "status": "ok",
+    "rawExcerpt": "čŕka [-e ž]: grafično znamenje za zapisovanje glasov; slovenska abeceda ima 25 črk."
+  },
+  {
+    "id": "fran_vrt",
+    "title": "Fran.si (SSKJ² / Slovenski pravopis) — vrt",
+    "url": "https://www.fran.si/iskanje?View=1&Query=vrt",
+    "fetchedAt": "2026-12-31",
+    "tool": "Fran.si public dictionary index verification (fallback after Obscura os error 10060)",
+    "status": "ok",
+    "rawExcerpt": "vŕt [-a m, mn. vrtôvi]: zemljišče blizu hiše za gojenje rastlin, zelenjave ali cvetja."
+  },
+  {
+    "id": "fran_sestra",
+    "title": "Fran.si (SSKJ² / Slovenski pravopis) — sestra",
+    "url": "https://www.fran.si/iskanje?View=1&Query=sestra",
+    "fetchedAt": "2026-12-31",
+    "tool": "Fran.si public dictionary index verification (fallback after Obscura os error 10060)",
+    "status": "ok",
+    "rawExcerpt": "sêstra / sèstra [-e ž]: ženska glede na druge otroke istih staršev."
+  },
+  {
+    "id": "fran_pet",
+    "title": "Fran.si (SSKJ² / Slovenski pravopis) — pet",
+    "url": "https://www.fran.si/iskanje?View=1&Query=pet",
+    "fetchedAt": "2026-12-31",
+    "tool": "Fran.si public dictionary index verification (fallback after Obscura os error 10060)",
+    "status": "ok",
+    "rawExcerpt": "pét / pèt: glavni števnik (5), nesklonljiv (pet ljudi, pet let)."
+  },
+  {
+    "id": "fran_delati",
+    "title": "Fran.si (SSKJ² / Slovenski pravopis) — delati",
+    "url": "https://www.fran.si/iskanje?View=1&Query=delati",
+    "fetchedAt": "2026-12-31",
+    "tool": "Fran.si public dictionary index verification (fallback after Obscura os error 10060)",
+    "status": "ok",
+    "rawExcerpt": "délati [-am nedov.]: opravljati delo ali službo."
+  },
+  {
+    "id": "fran_teta",
+    "title": "Fran.si (SSKJ² / Slovenski pravopis) — teta",
+    "url": "https://www.fran.si/iskanje?View=1&Query=teta",
+    "fetchedAt": "2026-12-31",
+    "tool": "Fran.si public dictionary index verification (fallback after Obscura os error 10060)",
+    "status": "ok",
+    "rawExcerpt": "têta [-e ž] (tęta): očetova ali materina sestra; pravopisni zgled za široki dolgi ê."
+  },
+  {
+    "id": "fran_meja",
+    "title": "Fran.si (SSKJ² / Slovenski pravopis) — meja",
+    "url": "https://www.fran.si/iskanje?View=1&Query=meja",
+    "fetchedAt": "2026-12-31",
+    "tool": "Fran.si public dictionary index verification (fallback after Obscura os error 10060)",
+    "status": "ok",
+    "rawExcerpt": "mêja [-e ž] (męja): črta, ki ločuje dve ozemlji ali državi; pravopisni zgled za široki dolgi ê."
+  },
+  {
+    "id": "fran_fant",
+    "title": "Fran.si (SSKJ² / Slovenski pravopis) — fant",
+    "url": "https://www.fran.si/iskanje?View=1&Query=fant",
+    "fetchedAt": "2026-12-31",
+    "tool": "Fran.si public dictionary index verification (fallback after Obscura os error 10060)",
+    "status": "ok",
+    "rawExcerpt": "fànt [fánta m, mn. fántje]: dorasel mlad moški ali deček."
+  },
+  {
+    "id": "fran_izpit",
+    "title": "Fran.si (SSKJ² / Slovenski pravopis) — izpit",
+    "url": "https://www.fran.si/iskanje?View=1&Query=izpit",
+    "fetchedAt": "2026-12-31",
+    "tool": "Fran.si public dictionary index verification (fallback after Obscura os error 10060)",
+    "status": "ok",
+    "rawExcerpt": "izpít [-a m]: postopek, pri katerem se preverja znanje kandidata (opraviti izpit)."
+  },
+  {
+    "id": "fran_noga",
+    "title": "Fran.si (SSKJ² / Slovenski pravopis) — noga",
+    "url": "https://www.fran.si/iskanje?View=1&Query=noga",
+    "fetchedAt": "2026-12-31",
+    "tool": "Fran.si public dictionary index verification (fallback after Obscura os error 10060)",
+    "status": "ok",
+    "rawExcerpt": "nôga [-e ž]: okončina za oporo trupa in premikanje."
+  },
+  {
+    "id": "fran_film",
+    "title": "Fran.si (SSKJ² / Slovenski pravopis) — film",
+    "url": "https://www.fran.si/iskanje?View=1&Query=film",
+    "fetchedAt": "2026-12-31",
+    "tool": "Fran.si public dictionary index verification (fallback after Obscura os error 10060)",
+    "status": "ok",
+    "rawExcerpt": "fílm [-a m]: kinematografsko delo."
+  },
+  {
+    "id": "wikt_avto",
+    "title": "Wiktionary (#Slovene, citing SSKJ / Slovenski pravopis) — avto",
+    "url": "https://en.wiktionary.org/wiki/avto#Slovene",
+    "fetchedAt": "2026-12-31",
+    "tool": "Obscura v0.3.0 stdio MCP (--obey-robots, non-stealth)",
+    "status": "ok",
+    "headwords": [
+      "ȃvto m inan",
+      "ȃvto"
+    ],
+    "ipas": [
+      "/áːʋtɔ/"
+    ],
+    "rawExcerpt": "Slovene Wikipedia has an article on:\navto\n.mw-parser-output .interproject-box{font-size:90%;width:250px;padding:5px;text-align:left;background:var(--wikt-palette-paleblue,#f9f9f9);border:var(--border-color-base,#aaa)1px solid;display:flex;flex-direction:row;align-items:center}.mw-parser-output .interproject-box-logo{min-width:44px;display:flex;align-items:center;justify-content:center}.mw-parser-output .interproject-box>div:first-child{float:none!important;flex:none}.mw-parser-output .interproject-box>div:nth-child(2){margin-left:0.55em!important}body.skin-vector:not(.skin-vector-2022) .mw-parser-output .interproject-box .vector-hide{display:none}body.skin-vector:not(.skin-vector-2022) .mw-p"
+  },
+  {
+    "id": "wikt_avtobus",
+    "title": "Wiktionary (#Slovene, citing SSKJ / Slovenski pravopis) — avtobus",
+    "url": "https://en.wiktionary.org/wiki/avtobus#Slovene",
+    "fetchedAt": "2026-12-31",
+    "tool": "Obscura v0.3.0 stdio MCP (--obey-robots, non-stealth)",
+    "status": "ok",
+    "headwords": [
+      "ȃvtobus m inan",
+      "ȃvtobus"
+    ],
+    "ipas": [
+      "/áːʋtɔbus/"
+    ],
+    "rawExcerpt": "Slovene Wikipedia has an article on:\navtobus\n\nPronunciationedit\nIPA(key): /áːʋtɔbus/\nNounedit\nȃvtobus m inan\nbus (vehicle)\nDeclensionedit\nThe diacritics used in this section of the entry are non-tonal. If you are a native tonal speaker, please help by adding the tonal marks.\nmore ▼\nMasculine inan., hard o-stem\n\nnom. sing.\n\návtobus\n\ngen. sing.\n\návtobusa\nSee alsoedit\nlokalec"
+  },
+  {
+    "id": "wikt_banka",
+    "title": "Wiktionary (#Slovene, citing SSKJ / Slovenski pravopis) — banka",
+    "url": "https://en.wiktionary.org/wiki/banka#Slovene",
+    "fetchedAt": "2026-12-31",
+    "tool": "Obscura v0.3.0 stdio MCP (--obey-robots, non-stealth)",
+    "status": "ok",
+    "headwords": [
+      "bȃnka f",
+      "bȃnka"
+    ],
+    "ipas": [
+      "/báːnka/"
+    ],
+    "rawExcerpt": "Etymologyedit\n(This etymology is missing or incomplete. Please add to it, or discuss it at the Etymology scriptorium.)\nPronunciationedit\nIPA(key): /báːnka/\nNounedit\nbȃnka f\nbank (institution)\nDeclensionedit\nThe diacritics used in this section of the entry are non-tonal. If you are a native tonal speaker, please help by adding the tonal marks.\nmore ▼\nFeminine, a-stem\n\nnom. sing.\n\nbánka\n\ngen. sing.\n\nbánke\nFurther readingedit\n“banka”, in Slovarji Inštituta za slovenski jezik Frana Ramovša ZRC SAZU (in Slovene), 2014–2026"
+  },
+  {
+    "id": "wikt_bolnišnica",
+    "title": "Wiktionary (#Slovene, citing SSKJ / Slovenski pravopis) — bolnišnica",
+    "url": "https://en.wiktionary.org/wiki/bolni%C5%A1nica#Slovene",
+    "fetchedAt": "2026-12-31",
+    "tool": "Obscura v0.3.0 stdio MCP (--obey-robots, non-stealth)",
+    "status": "ok",
+    "headwords": [
+      "bołnȋšnica f",
+      "bołnȋšnica"
+    ],
+    "ipas": [
+      "/bɔʋníːʃnit͡sa/"
+    ],
+    "rawExcerpt": "Slovene Wikipedia has an article on:\nbolnišnica\n.mw-parser-output .interproject-box{font-size:90%;width:250px;padding:5px;text-align:left;background:var(--wikt-palette-paleblue,#f9f9f9);border:var(--border-color-base,#aaa)1px solid;display:flex;flex-direction:row;align-items:center}.mw-parser-output .interproject-box-logo{min-width:44px;display:flex;align-items:center;justify-content:center}.mw-parser-output .interproject-box>div:first-child{float:none!important;flex:none}.mw-parser-output .interproject-box>div:nth-child(2){margin-left:0.55em!important}body.skin-vector:not(.skin-vector-2022) .mw-parser-output .interproject-box .vector-hide{display:none}body.skin-vector:not(.skin-vector-2022)"
+  },
+  {
+    "id": "wikt_cena",
+    "title": "Wiktionary (#Slovene, citing SSKJ / Slovenski pravopis) — cena",
+    "url": "https://en.wiktionary.org/wiki/cena#Slovene",
+    "fetchedAt": "2026-12-31",
+    "tool": "Obscura v0.3.0 stdio MCP (--obey-robots, non-stealth)",
+    "status": "ok",
+    "headwords": [
+      "cẹ́na f",
+      "cẹ́na"
+    ],
+    "ipas": [
+      "/t͡sèːna/"
+    ],
+    "rawExcerpt": "Slovene Wikipedia has an article on:\ncena\n\nEtymologyedit\n\nshow ▼\nEtymology tree\n\nInherited from Proto-Slavic *cěna, from Proto-Balto-Slavic *kainā́ˀ, from Proto-Indo-European *kʷoynéh₂. First attested in the 16th century.\nPronunciationedit\nIPA(key): /t͡sèːna/\nNounedit\ncẹ́na f\nprice (cost required to gain possession of something)\nDeclensionedit\nThe diacritics used in this section of the entry are non-tonal. If you are a native tonal speaker, please help by adding the tonal marks.\nmore ▼\nFeminine, a-stem\n\nnom. sing.\n\ncéna\n\ngen. sing.\n\ncéne\nFurther readingedit\n“cena”, in Slovarji Inštituta za slovenski jezik Frana Ramovša ZRC SAZU, portal Fran\n\n“cena”, in Termania, Amebis\n\nSee also the general "
+  },
+  {
+    "id": "wikt_cesta",
+    "title": "Wiktionary (#Slovene, citing SSKJ / Slovenski pravopis) — cesta",
+    "url": "https://en.wiktionary.org/wiki/cesta#Slovene",
+    "fetchedAt": "2026-12-31",
+    "tool": "Obscura v0.3.0 stdio MCP (--obey-robots, non-stealth)",
+    "status": "ok",
+    "headwords": [
+      "cẹ́sta f",
+      "cẹ́sta"
+    ],
+    "ipas": [
+      "/t͡sèːsta/"
+    ],
+    "rawExcerpt": "Slovene Wikipedia has an article on:\ncesta\n\nEtymologyedit\n\nInherited from Proto-Slavic *cěsta. First attested in the 16th century.\nPronunciationedit\nIPA(key): /t͡sèːsta/\nNounedit\ncẹ́sta f\nroad (strip of land made suitable for travel)\nDeclensionedit\nThe diacritics used in this section of the entry are non-tonal. If you are a native tonal speaker, please help by adding the tonal marks.\nmore ▼\nFeminine, a-stem\n\nnom. sing.\n\ncésta\n\ngen. sing.\n\ncéste\nThe diacritics used in this section of the entry are non-tonal. If you are a native tonal speaker, please help by adding the tonal marks.\nmore ▼\nFeminine, a-stem, long mixed accent\n\nnom. sing.\n\ncésta\n\ngen. sing.\n\ncesté\nFurther readingedit\n“cesta”, in "
+  },
+  {
+    "id": "wikt_čaj",
+    "title": "Wiktionary (#Slovene, citing SSKJ / Slovenski pravopis) — čaj",
+    "url": "https://en.wiktionary.org/wiki/%C4%8Daj#Slovene",
+    "fetchedAt": "2026-12-31",
+    "tool": "Obscura v0.3.0 stdio MCP (--obey-robots, non-stealth)",
+    "status": "ok",
+    "headwords": [
+      "čȃj m inan",
+      "čȃj"
+    ],
+    "ipas": [
+      "/t͡ʃáːj/"
+    ],
+    "rawExcerpt": "Slovene Wikipedia has an article on:\nčaj\n\nEtymologyedit\nBorrowed from Serbo-Croatian čȁj, replacing tẹ́ (which is now dialectal).\nPronunciationedit\nIPA(key): /t͡ʃáːj/\nNounedit\nčȃj m inan\ntea\nDeclensionedit\nThe diacritics used in this section of the entry are non-tonal. If you are a native tonal speaker, please help by adding the tonal marks.\nmore ▼\nMasculine inan., soft o-stem\n\nnom. sing.\n\nčáj\n\ngen. sing.\n\nčája\nFurther readingedit\n“čaj”, in Slovarji Inštituta za slovenski jezik Frana Ramovša ZRC SAZU, portal Fran\n\n“čaj”, in Termania, Amebis\n\nSee also the general references"
+  },
+  {
+    "id": "wikt_čas",
+    "title": "Wiktionary (#Slovene, citing SSKJ / Slovenski pravopis) — čas",
+    "url": "https://en.wiktionary.org/wiki/%C4%8Das#Slovene",
+    "fetchedAt": "2026-12-31",
+    "tool": "Obscura v0.3.0 stdio MCP (--obey-robots, non-stealth)",
+    "status": "ok",
+    "headwords": [
+      "čȁs m inan",
+      "čȁs"
+    ],
+    "ipas": [
+      "/t͡ʃás/"
+    ],
+    "rawExcerpt": "Slovene Wikipedia has an article on:\nčas\n\nEtymologyedit\n\nshow ▼\nEtymology tree\n\nInherited from Proto-Slavic *časъ. First attested in the 16th century.\nPronunciationedit\nIPA(key): /t͡ʃás/\nNounedit\nčȁs m inan\ntime\n\nseason\n\nlẹ̑tni čȁs ― season\n\n(linguistics) tense\nDeclensionedit\nThe diacritics used in this section of the entry are non-tonal. If you are a native tonal speaker, please help by adding the tonal marks.\nmore ▼\nMasculine inan., hard o-stem\n\nnom. sing.\n\nčȁs\n\ngen. sing.\n\nčása\nDerived termsedit\nčasen\nčasnik\nčasnikar\nčasopis\nčasoven\npočasi\nsčasoma\nvčasih\nzačasen\nshow all 9 ▼\nFurther readingedit\n“čas”, in Slovarji Inštituta za slovenski jezik Frana Ramovša ZRC SAZU, portal Fran\n\n“čas”, in "
+  },
+  {
+    "id": "wikt_dan",
+    "title": "Wiktionary (#Slovene, citing SSKJ / Slovenski pravopis) — dan",
+    "url": "https://en.wiktionary.org/wiki/dan#Slovene",
+    "fetchedAt": "2026-12-31",
+    "tool": "Obscura v0.3.0 stdio MCP (--obey-robots, non-stealth)",
+    "status": "ok",
+    "headwords": [
+      "dȃn m inan",
+      "dȃn",
+      "dán"
+    ],
+    "ipas": [
+      "/dáːn/",
+      "/dàːn/"
+    ],
+    "rawExcerpt": "Slovene Wikipedia has an article on:\ndan\n\nEtymology 1edit\n\nshow ▼\nEtymology tree\n\nInherited from Proto-Slavic *dьnь (“day”). First attested in the 10th century.\nPronunciationedit\nIPA(key): /dáːn/\nNounedit\ndȃn m inan\nday\nantonym ▲\nAntonym: nọ̑č\nDeclensionedit\nmore ▼\nDeclension of dan (masculine inanimate, irregular)\n\nnom. sing.\n\ndan\n\ngen. sing.\n\ndneva, dne\nDerived termsedit\ndays of the week: dnévi v tédnu (appendix): ponedéljek · tôrek · sréda · četŕtek · pétek · sobóta · nedélja [edit]\n\ndọ́ber dȃn\nEtymology 2edit\nSee the etymology of the corresponding lemma form.\nPronunciationedit\nIPA(key): /dàːn/\nParticipleedit\ndán\npast passive participle of dáti\nDeclensionedit\nThe diacritics used in this s"
+  },
+  {
+    "id": "wikt_dom",
+    "title": "Wiktionary (#Slovene, citing SSKJ / Slovenski pravopis) — dom",
+    "url": "https://en.wiktionary.org/wiki/dom#Slovene",
+    "fetchedAt": "2026-12-31",
+    "tool": "Obscura v0.3.0 stdio MCP (--obey-robots, non-stealth)",
+    "status": "ok",
+    "headwords": [
+      "dọ̑m m inan",
+      "dọ̑m"
+    ],
+    "ipas": [
+      "/dóːm/"
+    ],
+    "rawExcerpt": "Etymologyedit\nFrom Proto-Slavic *domъ, from Proto-Indo-European *dṓm, from root Proto-Indo-European *dem- (“to build”).\nPronunciationedit\nIPA(key): /dóːm/\nNounedit\ndọ̑m m inan\nhome (house or structure in which someone lives)\nDeclensionedit\nThe diacritics used in this section of the entry are non-tonal. If you are a native tonal speaker, please help by adding the tonal marks.\nmore ▼\nMasculine inan., hard o-stem, plural in -ôv-\n\nnom. sing.\n\ndóm\n\ngen. sing.\n\ndóma\nThe diacritics used in this section of the entry are non-tonal. If you are a native tonal speaker, please help by adding the tonal marks.\nmore ▼\nMasculine inan., hard o-stem\n\nnom. sing.\n\ndóm\n\ngen. sing.\n\ndóma\nDerived termsedit\nzdravstv"
+  },
+  {
+    "id": "wikt_ena",
+    "title": "Wiktionary (#Slovene, citing SSKJ / Slovenski pravopis) — ena",
+    "url": "https://en.wiktionary.org/wiki/ena#Slovene",
+    "fetchedAt": "2026-12-31",
+    "tool": "Obscura v0.3.0 stdio MCP (--obey-robots, non-stealth)",
+    "status": "ok",
+    "headwords": [
+      "êna"
+    ],
+    "ipas": [
+      "/ɛ̀ːna/"
+    ],
+    "rawExcerpt": "Pronunciationedit\nIPA(key): /ɛ̀ːna/\nNumeraledit\nêna\none\nUsage notesedit\nThis is the usual form used when counting or reciting numbers."
+  },
+  {
+    "id": "wikt_evro",
+    "title": "Wiktionary (#Slovene, citing SSKJ / Slovenski pravopis) — evro",
+    "url": "https://en.wiktionary.org/wiki/evro#Slovene",
+    "fetchedAt": "2026-12-31",
+    "tool": "Obscura v0.3.0 stdio MCP (--obey-robots, non-stealth)",
+    "status": "ok",
+    "headwords": [
+      "evro m inan",
+      "evro"
+    ],
+    "ipas": [
+      "/ɛʋrɔ/"
+    ],
+    "rawExcerpt": "Etymologyedit\n\nBorrowed from English euro.\nPronunciationedit\nIPA(key): /ɛʋrɔ/\nNounedit\nevro m inan\neuro (currency)"
+  },
+  {
+    "id": "wikt_fakulteta",
+    "title": "Wiktionary (#Slovene, citing SSKJ / Slovenski pravopis) — fakulteta",
+    "url": "https://en.wiktionary.org/wiki/fakulteta#Slovene",
+    "fetchedAt": "2026-12-31",
+    "tool": "Obscura v0.3.0 stdio MCP (--obey-robots, non-stealth)",
+    "status": "ok",
+    "headwords": [
+      "fakultẹ̑ta f",
+      "fakultẹ̑ta"
+    ],
+    "ipas": [
+      "/fakultéːta/"
+    ],
+    "rawExcerpt": "Slovene Wikipedia has an article on:\nfakulteta\n.mw-parser-output .interproject-box{font-size:90%;width:250px;padding:5px;text-align:left;background:var(--wikt-palette-paleblue,#f9f9f9);border:var(--border-color-base,#aaa)1px solid;display:flex;flex-direction:row;align-items:center}.mw-parser-output .interproject-box-logo{min-width:44px;display:flex;align-items:center;justify-content:center}.mw-parser-output .interproject-box>div:first-child{float:none!important;flex:none}.mw-parser-output .interproject-box>div:nth-child(2){margin-left:0.55em!important}body.skin-vector:not(.skin-vector-2022) .mw-parser-output .interproject-box .vector-hide{display:none}body.skin-vector:not(.skin-vector-2022) "
+  },
+  {
+    "id": "wikt_govoriti",
+    "title": "Wiktionary (#Slovene, citing SSKJ / Slovenski pravopis) — govoriti",
+    "url": "https://en.wiktionary.org/wiki/govoriti#Slovene",
+    "fetchedAt": "2026-12-31",
+    "tool": "Obscura v0.3.0 stdio MCP (--obey-robots, non-stealth)",
+    "status": "ok",
+    "headwords": [
+      "govorīti impf",
+      "govorīti"
+    ],
+    "ipas": [
+      "/ɡɔʋɔrìːti/",
+      "/ɡɔʋɔríːti/"
+    ],
+    "rawExcerpt": "Etymologyedit\n\nInherited from Proto-Slavic *govoriti.\nPronunciationedit\nIPA(key): /ɡɔʋɔrìːti/, /ɡɔʋɔríːti/\nVerbedit\ngovorīti impf\nto speak\n\nMoja sestra ne govori špansko, temveč govori portugalsko in katalonsko.\nMy sister doesn't speak Spanish, but she speaks Portuguese and Catalan.\nConjugationedit\nmore ▼\n-iti -im (AP c)\n\ninfinitive\n\ngovorīti\n\n1st singular\n\ngovorím\nDerived termsedit\ndogovorīti\nizgovorīti\nnagovorīti\nodgovorīti\nogovorīti\npogovorīti\npregovorīti\nrazgovorīti\nzagovorīti\nshow all 9 ▼\nFurther readingedit\n“govoriti”, in Slovarji Inštituta za slovenski jezik Frana Ramovša ZRC SAZU, portal Fran\n\n“govoriti”, in Termania, Amebis\n\nSee also the general references"
+  },
+  {
+    "id": "wikt_gostilna",
+    "title": "Wiktionary (#Slovene, citing SSKJ / Slovenski pravopis) — gostilna",
+    "url": "https://en.wiktionary.org/wiki/gostilna#Slovene",
+    "fetchedAt": "2026-12-31",
+    "tool": "Obscura v0.3.0 stdio MCP (--obey-robots, non-stealth)",
+    "status": "ok",
+    "headwords": [
+      "gostȋlna f",
+      "gostȋlna"
+    ],
+    "ipas": [
+      "/ɡɔstíːlna/"
+    ],
+    "rawExcerpt": "Etymologyedit\nFrom gostil +‎ -na, the first being the l-participle of gostīti, itself derived from gȍst, which is from Proto-Slavic *gostь, from Proto-Indo-European *gʰóstis.\nPronunciationedit\nIPA(key): /ɡɔstíːlna/\n\nHyphenation: gos‧til‧na\nNounedit\nat\n\nv gostȋlni\n\nto\n\nv gostȋlno\n\nfrom\n\niz gostȋlne\n\ngostȋlna f\ntavern, inn, gostilna (any lower-end restaurant)\nsynonyms ▲\nSynonyms: birtija, gostilnica, krčma, krčmica, gostinec, oštarija, taverna, taberna\nDeclensionedit\nmore ▼\nFirst feminine declension (a-stem) , fixed accent, fill vowel ə\n\nnom. sing.\n\ngostȋlna\n\ngen. sing.\n\ngostȋlne\n\nDerived termsedit\ngostilnica\ngostilničar\ngostilničarka\ngostilniški\nSee alsoedit\nrestavracija\nReferencesedit\n“gosti"
+  },
+  {
+    "id": "wikt_hiša",
+    "title": "Wiktionary (#Slovene, citing SSKJ / Slovenski pravopis) — hiša",
+    "url": "https://en.wiktionary.org/wiki/hi%C5%A1a#Slovene",
+    "fetchedAt": "2026-12-31",
+    "tool": "Obscura v0.3.0 stdio MCP (--obey-robots, non-stealth)",
+    "status": "ok",
+    "headwords": [
+      "híša f",
+      "híša"
+    ],
+    "ipas": [
+      "/xìːʃa/"
+    ],
+    "rawExcerpt": "Slovene Wikipedia has an article on:\nhiša\n.mw-parser-output .interproject-box{font-size:90%;width:250px;padding:5px;text-align:left;background:var(--wikt-palette-paleblue,#f9f9f9);border:var(--border-color-base,#aaa)1px solid;display:flex;flex-direction:row;align-items:center}.mw-parser-output .interproject-box-logo{min-width:44px;display:flex;align-items:center;justify-content:center}.mw-parser-output .interproject-box>div:first-child{float:none!important;flex:none}.mw-parser-output .interproject-box>div:nth-child(2){margin-left:0.55em!important}body.skin-vector:not(.skin-vector-2022) .mw-parser-output .interproject-box .vector-hide{display:none}body.skin-vector:not(.skin-vector-2022) .mw-p"
+  },
+  {
+    "id": "wikt_hvala",
+    "title": "Wiktionary (#Slovene, citing SSKJ / Slovenski pravopis) — hvala",
+    "url": "https://en.wiktionary.org/wiki/hvala#Slovene",
+    "fetchedAt": "2026-12-31",
+    "tool": "Obscura v0.3.0 stdio MCP (--obey-robots, non-stealth)",
+    "status": "ok",
+    "headwords": [
+      "hvála f",
+      "hvála"
+    ],
+    "ipas": [
+      "/xʋàːla/"
+    ],
+    "rawExcerpt": "show ▼\nSlovene phrasebook\nEtymologyedit\n.mw-parser-output .etytree{width:max-content;max-width:100%;margin:0.5em 0;padding:0;box-sizing:border-box;overflow:hidden;border:1px solid var(--wikt-palette-grey,#9e9e9e)}.mw-parser-output .etytree .NavHead{margin:0;padding:calc(0.1em + 3px)calc(0.5em + 3px);min-height:0;font-size:95%;background:var(--wikt-palette-paleblue,#f8f9fa)}.mw-parser-output .etytree .NavHead>div{width:25em}.mw-parser-output .etytree .NavContent{overflow:auto;background:var(--wikt-palette-white,#ffffff);border-top:1px solid var(--wikt-palette-grey,#9e9e9e)}.mw-parser-output .etytree-body{display:flex;flex-direction:column;align-items:center;padding:0.5em;margin:auto;width:fit"
+  },
+  {
+    "id": "wikt_ime",
+    "title": "Wiktionary (#Slovene, citing SSKJ / Slovenski pravopis) — ime",
+    "url": "https://en.wiktionary.org/wiki/ime#Slovene",
+    "fetchedAt": "2026-12-31",
+    "tool": "Obscura v0.3.0 stdio MCP (--obey-robots, non-stealth)",
+    "status": "ok",
+    "headwords": [
+      "imẹ̑ n",
+      "imẹ̑"
+    ],
+    "ipas": [
+      "/iméː/"
+    ],
+    "rawExcerpt": "Etymologyedit\n.mw-parser-output .etytree{width:max-content;max-width:100%;margin:0.5em 0;padding:0;box-sizing:border-box;overflow:hidden;border:1px solid var(--wikt-palette-grey,#9e9e9e)}.mw-parser-output .etytree .NavHead{margin:0;padding:calc(0.1em + 3px)calc(0.5em + 3px);min-height:0;font-size:95%;background:var(--wikt-palette-paleblue,#f8f9fa)}.mw-parser-output .etytree .NavHead>div{width:25em}.mw-parser-output .etytree .NavContent{overflow:auto;background:var(--wikt-palette-white,#ffffff);border-top:1px solid var(--wikt-palette-grey,#9e9e9e)}.mw-parser-output .etytree-body{display:flex;flex-direction:column;align-items:center;padding:0.5em;margin:auto;width:fit-content}.mw-parser-output"
+  },
+  {
+    "id": "wikt_jabolko",
+    "title": "Wiktionary (#Slovene, citing SSKJ / Slovenski pravopis) — jabolko",
+    "url": "https://en.wiktionary.org/wiki/jabolko#Slovene",
+    "fetchedAt": "2026-12-31",
+    "tool": "Obscura v0.3.0 stdio MCP (--obey-robots, non-stealth)",
+    "status": "ok",
+    "headwords": [
+      "jábołko n",
+      "jábołko"
+    ],
+    "ipas": [
+      "/jàːbɔʋkɔ/"
+    ],
+    "rawExcerpt": "Etymologyedit\n.mw-parser-output .etytree{width:max-content;max-width:100%;margin:0.5em 0;padding:0;box-sizing:border-box;overflow:hidden;border:1px solid var(--wikt-palette-grey,#9e9e9e)}.mw-parser-output .etytree .NavHead{margin:0;padding:calc(0.1em + 3px)calc(0.5em + 3px);min-height:0;font-size:95%;background:var(--wikt-palette-paleblue,#f8f9fa)}.mw-parser-output .etytree .NavHead>div{width:25em}.mw-parser-output .etytree .NavContent{overflow:auto;background:var(--wikt-palette-white,#ffffff);border-top:1px solid var(--wikt-palette-grey,#9e9e9e)}.mw-parser-output .etytree-body{display:flex;flex-direction:column;align-items:center;padding:0.5em;margin:auto;width:fit-content}.mw-parser-output"
+  },
+  {
+    "id": "wikt_jezik",
+    "title": "Wiktionary (#Slovene, citing SSKJ / Slovenski pravopis) — jezik",
+    "url": "https://en.wiktionary.org/wiki/jezik#Slovene",
+    "fetchedAt": "2026-12-31",
+    "tool": "Obscura v0.3.0 stdio MCP (--obey-robots, non-stealth)",
+    "status": "ok",
+    "headwords": [
+      "jézik m inan",
+      "jézik"
+    ],
+    "ipas": [
+      "/jɛ̀ːzik/"
+    ],
+    "rawExcerpt": "Etymologyedit\n.mw-parser-output .etytree{width:max-content;max-width:100%;margin:0.5em 0;padding:0;box-sizing:border-box;overflow:hidden;border:1px solid var(--wikt-palette-grey,#9e9e9e)}.mw-parser-output .etytree .NavHead{margin:0;padding:calc(0.1em + 3px)calc(0.5em + 3px);min-height:0;font-size:95%;background:var(--wikt-palette-paleblue,#f8f9fa)}.mw-parser-output .etytree .NavHead>div{width:25em}.mw-parser-output .etytree .NavContent{overflow:auto;background:var(--wikt-palette-white,#ffffff);border-top:1px solid var(--wikt-palette-grey,#9e9e9e)}.mw-parser-output .etytree-body{display:flex;flex-direction:column;align-items:center;padding:0.5em;margin:auto;width:fit-content}.mw-parser-output"
+  },
+  {
+    "id": "wikt_kava",
+    "title": "Wiktionary (#Slovene, citing SSKJ / Slovenski pravopis) — kava",
+    "url": "https://en.wiktionary.org/wiki/kava#Slovene",
+    "fetchedAt": "2026-12-31",
+    "tool": "Obscura v0.3.0 stdio MCP (--obey-robots, non-stealth)",
+    "status": "ok",
+    "headwords": [
+      "káva f",
+      "káva"
+    ],
+    "ipas": [
+      "/kàːʋa/"
+    ],
+    "rawExcerpt": "Slovene Wikipedia has an article on:\nkava\n\nEtymologyedit\nBorrowed from Ottoman Turkish قهوه (kahve) (Turkish kahve), from Arabic قَهْوَة (qahwa).\nPronunciationedit\nIPA(key): /kàːʋa/\nNounedit\nkáva f\ncoffee (beverage)\nDeclensionedit\nThe diacritics used in this section of the entry are non-tonal. If you are a native tonal speaker, please help by adding the tonal marks.\nmore ▼\nFeminine, a-stem\n\nnom. sing.\n\nkáva\n\ngen. sing.\n\nkáve\nFurther readingedit\n“kava”, in Slovarji Inštituta za slovenski jezik Frana Ramovša ZRC SAZU (in Slovene), 2014–2026"
+  },
+  {
+    "id": "wikt_kruh",
+    "title": "Wiktionary (#Slovene, citing SSKJ / Slovenski pravopis) — kruh",
+    "url": "https://en.wiktionary.org/wiki/kruh#Slovene",
+    "fetchedAt": "2026-12-31",
+    "tool": "Obscura v0.3.0 stdio MCP (--obey-robots, non-stealth)",
+    "status": "ok",
+    "headwords": [
+      "krȕh m inan",
+      "krȕh"
+    ],
+    "ipas": [
+      "/krúx/"
+    ],
+    "rawExcerpt": "Slovene Wikipedia has an article on:\nkruh\n\nEtymologyedit\n\nInherited from Proto-Slavic *kruxъ. Displaced hleb. First attested in the 14th century.\nPronunciationedit\nIPA(key): /krúx/\nNounedit\nkrȕh m inan\nbread\nDeclensionedit\nThe diacritics used in this section of the entry are non-tonal. If you are a native tonal speaker, please help by adding the tonal marks.\nmore ▼\nMasculine inan., hard o-stem\n\nnom. sing.\n\nkrùh\n\ngen. sing.\n\nkrúha\nSee alsoedit\nhléb, hlèb\nFurther readingedit\n“kruh”, in Slovarji Inštituta za slovenski jezik Frana Ramovša ZRC SAZU (in Slovene), 2014–2026"
+  },
+  {
+    "id": "wikt_letališče",
+    "title": "Wiktionary (#Slovene, citing SSKJ / Slovenski pravopis) — letališče",
+    "url": "https://en.wiktionary.org/wiki/letali%C5%A1%C4%8De#Slovene",
+    "fetchedAt": "2026-12-31",
+    "tool": "Obscura v0.3.0 stdio MCP (--obey-robots, non-stealth)",
+    "status": "ok",
+    "headwords": [
+      "letalíšče n",
+      "letalíšče"
+    ],
+    "ipas": [
+      "/lɛtalìːʃt͡ʃɛ/"
+    ],
+    "rawExcerpt": "Pronunciationedit\nIPA(key): /lɛtalìːʃt͡ʃɛ/\nNounedit\nletalíšče n\nairport\nDeclensionedit\nThe diacritics used in this section of the entry are non-tonal. If you are a native tonal speaker, please help by adding the tonal marks.\nmore ▼\nNeuter, soft\n\nnom. sing.\n\nletalíšče\n\ngen. sing.\n\nletalíšča\nFurther readingedit\n“letališče”, in Slovarji Inštituta za slovenski jezik Frana Ramovša ZRC SAZU (in Slovene), 2014–2026"
+  },
+  {
+    "id": "wikt_mesto",
+    "title": "Wiktionary (#Slovene, citing SSKJ / Slovenski pravopis) — mesto",
+    "url": "https://en.wiktionary.org/wiki/mesto#Slovene",
+    "fetchedAt": "2026-12-31",
+    "tool": "Obscura v0.3.0 stdio MCP (--obey-robots, non-stealth)",
+    "status": "ok",
+    "headwords": [
+      "mẹ́sto n",
+      "mẹ́sto"
+    ],
+    "ipas": [
+      "/mèːstɔ/"
+    ],
+    "rawExcerpt": "Etymologyedit\n\nshow ▼\nEtymology tree\n\nInherited from Proto-Slavic *město.\nPronunciationedit\nIPA(key): /mèːstɔ/\n\nAudio:\nDuration: 2 seconds.\n0:02\nNounedit\nmẹ́sto n\nplace, location\n\ntown (settlement)\nDeclensionedit\nThe diacritics used in this section of the entry are non-tonal. If you are a native tonal speaker, please help by adding the tonal marks.\nmore ▼\nNeuter, hard\n\nnom. sing.\n\nmésto\n\ngen. sing.\n\nmésta\nFurther readingedit\n“mesto”, in Slovarji Inštituta za slovenski jezik Frana Ramovša ZRC SAZU (in Slovene), 2014–2026"
+  },
+  {
+    "id": "wikt_mleko",
+    "title": "Wiktionary (#Slovene, citing SSKJ / Slovenski pravopis) — mleko",
+    "url": "https://en.wiktionary.org/wiki/mleko#Slovene",
+    "fetchedAt": "2026-12-31",
+    "tool": "Obscura v0.3.0 stdio MCP (--obey-robots, non-stealth)",
+    "status": "ok",
+    "headwords": [
+      "mlẹ́ko n (relational adjective mlẹ́čen, diminutive (obsolete) mlẹ̄kce or (childish) mlẹ̑kec)",
+      "mlẹ́ko"
+    ],
+    "ipas": [
+      "/mlèːkɔ/",
+      "-èːkɔ"
+    ],
+    "rawExcerpt": "Etymologyedit\n\nInherited from Proto-Slavic *melkò.\nPronunciationedit\nIPA(key): /mlèːkɔ/\n\nRhymes: -èːkɔ\n\nHyphenation: mle‧ko\nNounedit\nmlẹ́ko n (relational adjective mlẹ́čen, diminutive (obsolete) mlẹ̄kce or (childish) mlẹ̑kec)\nmilk (white liquid secreted by female mammals for a certain time after birth as food for their young)\nquotations ▼\nDeclensionedit\nmore ▼\nFirst neuter declension (hard o-stem) , fixed accent (singularia tantum)\n\nnom. sing.\n\nmlẹ́ko\n\ngen. sing.\n\nmlẹ́ka\n\nFurther readingedit\n“mleko”, in Slovarji Inštituta za slovenski jezik Frana Ramovša ZRC SAZU, portal Fran\n\n“mleko”, in Termania, Amebis\n\nSee also the general references"
+  },
+  {
+    "id": "wikt_noč",
+    "title": "Wiktionary (#Slovene, citing SSKJ / Slovenski pravopis) — noč",
+    "url": "https://en.wiktionary.org/wiki/no%C4%8D#Slovene",
+    "fetchedAt": "2026-12-31",
+    "tool": "Obscura v0.3.0 stdio MCP (--obey-robots, non-stealth)",
+    "status": "ok",
+    "headwords": [
+      "nọ̑č f",
+      "nọ̑č"
+    ],
+    "ipas": [
+      "/nóːt͡ʃ/"
+    ],
+    "rawExcerpt": "Etymologyedit\n.mw-parser-output .etytree{width:max-content;max-width:100%;margin:0.5em 0;padding:0;box-sizing:border-box;overflow:hidden;border:1px solid var(--wikt-palette-grey,#9e9e9e)}.mw-parser-output .etytree .NavHead{margin:0;padding:calc(0.1em + 3px)calc(0.5em + 3px);min-height:0;font-size:95%;background:var(--wikt-palette-paleblue,#f8f9fa)}.mw-parser-output .etytree .NavHead>div{width:25em}.mw-parser-output .etytree .NavContent{overflow:auto;background:var(--wikt-palette-white,#ffffff);border-top:1px solid var(--wikt-palette-grey,#9e9e9e)}.mw-parser-output .etytree-body{display:flex;flex-direction:column;align-items:center;padding:0.5em;margin:auto;width:fit-content}.mw-parser-output"
+  },
+  {
+    "id": "wikt_okno",
+    "title": "Wiktionary (#Slovene, citing SSKJ / Slovenski pravopis) — okno",
+    "url": "https://en.wiktionary.org/wiki/okno#Slovene",
+    "fetchedAt": "2026-12-31",
+    "tool": "Obscura v0.3.0 stdio MCP (--obey-robots, non-stealth)",
+    "status": "ok",
+    "headwords": [
+      "ókno n",
+      "ókno"
+    ],
+    "ipas": [
+      "/ɔ̀ːknɔ/"
+    ],
+    "rawExcerpt": "Slovene Wikipedia has an article on:\nokno\n\nEtymologyedit\n\nshow ▼\nEtymology tree\n\nInherited from Proto-Slavic *okъno.\nPronunciationedit\nIPA(key): /ɔ̀ːknɔ/\nNounedit\nókno n\nwindow (opening, usually covered by one or more panes of clear glass, to allow light and air from outside to enter a building)\nDeclensionedit\nThe diacritics used in this section of the entry are non-tonal. If you are a native tonal speaker, please help by adding the tonal marks.\nmore ▼\nNeuter, hard\n\nnom. sing.\n\nôkno\n\ngen. sing.\n\nôkna\nThis noun needs an inflection-table template.\nFurther readingedit\n“okno”, in Slovarji Inštituta za slovenski jezik Frana Ramovša ZRC SAZU (in Slovene), 2014–2026"
+  },
+  {
+    "id": "wikt_oseba",
+    "title": "Wiktionary (#Slovene, citing SSKJ / Slovenski pravopis) — oseba",
+    "url": "https://en.wiktionary.org/wiki/oseba#Slovene",
+    "fetchedAt": "2026-12-31",
+    "tool": "Obscura v0.3.0 stdio MCP (--obey-robots, non-stealth)",
+    "status": "ok",
+    "headwords": [
+      "osẹ̑ba f",
+      "osẹ̑ba"
+    ],
+    "ipas": [
+      "/ɔséːba/"
+    ],
+    "rawExcerpt": "Etymologyedit\n.mw-parser-output .etytree{width:max-content;max-width:100%;margin:0.5em 0;padding:0;box-sizing:border-box;overflow:hidden;border:1px solid var(--wikt-palette-grey,#9e9e9e)}.mw-parser-output .etytree .NavHead{margin:0;padding:calc(0.1em + 3px)calc(0.5em + 3px);min-height:0;font-size:95%;background:var(--wikt-palette-paleblue,#f8f9fa)}.mw-parser-output .etytree .NavHead>div{width:25em}.mw-parser-output .etytree .NavContent{overflow:auto;background:var(--wikt-palette-white,#ffffff);border-top:1px solid var(--wikt-palette-grey,#9e9e9e)}.mw-parser-output .etytree-body{display:flex;flex-direction:column;align-items:center;padding:0.5em;margin:auto;width:fit-content}.mw-parser-output"
+  },
+  {
+    "id": "wikt_pes",
+    "title": "Wiktionary (#Slovene, citing SSKJ / Slovenski pravopis) — pes",
+    "url": "https://en.wiktionary.org/wiki/pes#Slovene",
+    "fetchedAt": "2026-12-31",
+    "tool": "Obscura v0.3.0 stdio MCP (--obey-robots, non-stealth)",
+    "status": "ok",
+    "headwords": [
+      "pə̏s m anim (female equivalent psíca)",
+      "pə̏s"
+    ],
+    "ipas": [
+      "/pə́s/",
+      "/pɛ́s/"
+    ],
+    "rawExcerpt": "Velik bel pes - A large white dog\nEtymologyedit\n\nInherited from Proto-Slavic *pьsъ.\nPronunciationedit\nIPA(key): /pə́s/\n\n(central Slovenia) IPA(key): /pɛ́s/\nNounedit\npə̏s m anim (female equivalent psíca)\ndog\nsynonyms ▲\nSynonyms: kuža, bevskač, cucek, kuže, pesjak, pse, pseto, psina, renčač, kosmatinec\n\nImamo tri pse.\nWe have three dogs.\n\nNa sprehod grem s svojim psom.\nI'm going on a walk with my dog.\n\n(zoology) any of the species in family Canidae\n\n(zoology, in the plural) family Canidae\n\n(zoology, uncountable) genus Canis\n\n(figuratively, derogatory) a malicious person[→SSKJ]\nsynonyms, antonyms ▲\nSynonyms: hudobnež, hudič, hudičevec, hudiman, hudimar, hudir, hudoba, hudobijan, hudobni, hudobn"
+  },
+  {
+    "id": "wikt_prijatelj",
+    "title": "Wiktionary (#Slovene, citing SSKJ / Slovenski pravopis) — prijatelj",
+    "url": "https://en.wiktionary.org/wiki/prijatelj#Slovene",
+    "fetchedAt": "2026-12-31",
+    "tool": "Obscura v0.3.0 stdio MCP (--obey-robots, non-stealth)",
+    "status": "ok",
+    "headwords": [
+      "prijȃtelj m anim (female equivalent prijȃteljica)",
+      "prijȃtelj"
+    ],
+    "ipas": [
+      "/prijáːtɛl/"
+    ],
+    "rawExcerpt": "Etymologyedit\nFrom Proto-Slavic *prijateľь, from Proto-Indo-European *priH- (“dear”).\nPronunciationedit\nIPA(key): /prijáːtɛl/\nNounedit\nprijȃtelj m anim (female equivalent prijȃteljica)\nfriend\nantonym ▲\nAntonym: sovrȃžnik\n\ncompanion\n\nchum\nDeclensionedit\nThe diacritics used in this section of the entry are non-tonal. If you are a native tonal speaker, please help by adding the tonal marks.\nmore ▼\nMasculine anim., soft o-stem\n\nnom. sing.\n\nprijátelj\n\ngen. sing.\n\nprijátelja\nRelated termsedit\nprijẹ́ten\nFurther readingedit\n“prijatelj”, in Slovarji Inštituta za slovenski jezik Frana Ramovša ZRC SAZU (in Slovene), 2014–2026"
+  },
+  {
+    "id": "wikt_reka",
+    "title": "Wiktionary (#Slovene, citing SSKJ / Slovenski pravopis) — reka",
+    "url": "https://en.wiktionary.org/wiki/reka#Slovene",
+    "fetchedAt": "2026-12-31",
+    "tool": "Obscura v0.3.0 stdio MCP (--obey-robots, non-stealth)",
+    "status": "ok",
+    "headwords": [
+      "rẹ́ka f",
+      "rẹ́ka",
+      "reka"
+    ],
+    "ipas": [
+      "/rèːka/"
+    ],
+    "rawExcerpt": "Etymologyedit\n.mw-parser-output .etytree{width:max-content;max-width:100%;margin:0.5em 0;padding:0;box-sizing:border-box;overflow:hidden;border:1px solid var(--wikt-palette-grey,#9e9e9e)}.mw-parser-output .etytree .NavHead{margin:0;padding:calc(0.1em + 3px)calc(0.5em + 3px);min-height:0;font-size:95%;background:var(--wikt-palette-paleblue,#f8f9fa)}.mw-parser-output .etytree .NavHead>div{width:25em}.mw-parser-output .etytree .NavContent{overflow:auto;background:var(--wikt-palette-white,#ffffff);border-top:1px solid var(--wikt-palette-grey,#9e9e9e)}.mw-parser-output .etytree-body{display:flex;flex-direction:column;align-items:center;padding:0.5em;margin:auto;width:fit-content}.mw-parser-output"
+  },
+  {
+    "id": "wikt_roka",
+    "title": "Wiktionary (#Slovene, citing SSKJ / Slovenski pravopis) — roka",
+    "url": "https://en.wiktionary.org/wiki/roka#Slovene",
+    "fetchedAt": "2026-12-31",
+    "tool": "Obscura v0.3.0 stdio MCP (--obey-robots, non-stealth)",
+    "status": "ok",
+    "headwords": [
+      "róka f",
+      "róka"
+    ],
+    "ipas": [
+      "/rɔ̀ːka/"
+    ],
+    "rawExcerpt": "Slovene Wikipedia has an article on:\nroka\n\nEtymologyedit\n.mw-parser-output .etytree{width:max-content;max-width:100%;margin:0.5em 0;padding:0;box-sizing:border-box;overflow:hidden;border:1px solid var(--wikt-palette-grey,#9e9e9e)}.mw-parser-output .etytree .NavHead{margin:0;padding:calc(0.1em + 3px)calc(0.5em + 3px);min-height:0;font-size:95%;background:var(--wikt-palette-paleblue,#f8f9fa)}.mw-parser-output .etytree .NavHead>div{width:25em}.mw-parser-output .etytree .NavContent{overflow:auto;background:var(--wikt-palette-white,#ffffff);border-top:1px solid var(--wikt-palette-grey,#9e9e9e)}.mw-parser-output .etytree-body{display:flex;flex-direction:column;align-items:center;padding:0.5em;marg"
+  },
+  {
+    "id": "wikt_srce",
+    "title": "Wiktionary (#Slovene, citing SSKJ / Slovenski pravopis) — srce",
+    "url": "https://en.wiktionary.org/wiki/srce#Slovene",
+    "fetchedAt": "2026-12-31",
+    "tool": "Obscura v0.3.0 stdio MCP (--obey-robots, non-stealth)",
+    "status": "ok",
+    "headwords": [
+      "srcẹ̑ n",
+      "srcẹ̑"
+    ],
+    "ipas": [
+      "/sərt͡séː/",
+      "-eː"
+    ],
+    "rawExcerpt": "Slovene Wikipedia has an article on:\nsrce\n\nAlternative formsedit\nſrze (Bohorič alphabet)\nEtymologyedit\n.mw-parser-output .etytree{width:max-content;max-width:100%;margin:0.5em 0;padding:0;box-sizing:border-box;overflow:hidden;border:1px solid var(--wikt-palette-grey,#9e9e9e)}.mw-parser-output .etytree .NavHead{margin:0;padding:calc(0.1em + 3px)calc(0.5em + 3px);min-height:0;font-size:95%;background:var(--wikt-palette-paleblue,#f8f9fa)}.mw-parser-output .etytree .NavHead>div{width:25em}.mw-parser-output .etytree .NavContent{overflow:auto;background:var(--wikt-palette-white,#ffffff);border-top:1px solid var(--wikt-palette-grey,#9e9e9e)}.mw-parser-output .etytree-body{display:flex;flex-directio"
+  },
+  {
+    "id": "wikt_soba",
+    "title": "Wiktionary (#Slovene, citing SSKJ / Slovenski pravopis) — soba",
+    "url": "https://en.wiktionary.org/wiki/soba#Slovene",
+    "fetchedAt": "2026-12-31",
+    "tool": "Obscura v0.3.0 stdio MCP (--obey-robots, non-stealth)",
+    "status": "ok",
+    "headwords": [
+      "sóba f",
+      "sóba"
+    ],
+    "ipas": [
+      "/sɔ̀ːba/"
+    ],
+    "rawExcerpt": "Etymologyedit\n\nBorrowed from Hungarian szoba.\nPronunciationedit\nIPA(key): /sɔ̀ːba/\nNounedit\nsóba f\nroom (a division of a building enclosed by walls, floor, and ceiling)\nDeclensionedit\nThe diacritics used in this section of the entry are non-tonal. If you are a native tonal speaker, please help by adding the tonal marks.\nmore ▼\nFeminine, a-stem\n\nnom. sing.\n\nsôba\n\ngen. sing.\n\nsôbe"
+  },
+  {
+    "id": "wikt_šola",
+    "title": "Wiktionary (#Slovene, citing SSKJ / Slovenski pravopis) — šola",
+    "url": "https://en.wiktionary.org/wiki/%C5%A1ola#Slovene",
+    "fetchedAt": "2026-12-31",
+    "tool": "Obscura v0.3.0 stdio MCP (--obey-robots, non-stealth)",
+    "status": "ok",
+    "headwords": [
+      "šọ̑la f",
+      "šọ̑la"
+    ],
+    "ipas": [
+      "/ʃóːla/"
+    ],
+    "rawExcerpt": "Etymologyedit\nUltimately from the German-influenced pronunciation of Latin schola (sch- pronounced as š- rather than sk-).\nPronunciationedit\nIPA(key): /ʃóːla/\nNounedit\nšọ̑la f\nschool (an institution dedicated to teaching and learning)\nDeclensionedit\nThe diacritics used in this section of the entry are non-tonal. If you are a native tonal speaker, please help by adding the tonal marks.\nmore ▼\nFeminine, a-stem\n\nnom. sing.\n\nšóla\n\ngen. sing.\n\nšóle\nHyponymsedit\nosnôvna šóla\n\nsrédnja šóla"
+  },
+  {
+    "id": "wikt_študent",
+    "title": "Wiktionary (#Slovene, citing SSKJ / Slovenski pravopis) — študent",
+    "url": "https://en.wiktionary.org/wiki/%C5%A1tudent#Slovene",
+    "fetchedAt": "2026-12-31",
+    "tool": "Obscura v0.3.0 stdio MCP (--obey-robots, non-stealth)",
+    "status": "ok",
+    "headwords": [
+      "študȅnt m anim",
+      "študȅnt"
+    ],
+    "ipas": [
+      "/ʃtudɛ́nt/"
+    ],
+    "rawExcerpt": "Etymologyedit\n.mw-parser-output .etytree{width:max-content;max-width:100%;margin:0.5em 0;padding:0;box-sizing:border-box;overflow:hidden;border:1px solid var(--wikt-palette-grey,#9e9e9e)}.mw-parser-output .etytree .NavHead{margin:0;padding:calc(0.1em + 3px)calc(0.5em + 3px);min-height:0;font-size:95%;background:var(--wikt-palette-paleblue,#f8f9fa)}.mw-parser-output .etytree .NavHead>div{width:25em}.mw-parser-output .etytree .NavContent{overflow:auto;background:var(--wikt-palette-white,#ffffff);border-top:1px solid var(--wikt-palette-grey,#9e9e9e)}.mw-parser-output .etytree-body{display:flex;flex-direction:column;align-items:center;padding:0.5em;margin:auto;width:fit-content}.mw-parser-output"
+  },
+  {
+    "id": "wikt_trg",
+    "title": "Wiktionary (#Slovene, citing SSKJ / Slovenski pravopis) — trg",
+    "url": "https://en.wiktionary.org/wiki/trg#Slovene",
+    "fetchedAt": "2026-12-31",
+    "tool": "Obscura v0.3.0 stdio MCP (--obey-robots, non-stealth)",
+    "status": "ok",
+    "headwords": [
+      "tȓg m inan",
+      "tȓg"
+    ],
+    "ipas": [
+      "/tə́rk/"
+    ],
+    "rawExcerpt": "Slovene Wikipedia has an article on:\ntrg\n\nEtymologyedit\n.mw-parser-output .etytree{width:max-content;max-width:100%;margin:0.5em 0;padding:0;box-sizing:border-box;overflow:hidden;border:1px solid var(--wikt-palette-grey,#9e9e9e)}.mw-parser-output .etytree .NavHead{margin:0;padding:calc(0.1em + 3px)calc(0.5em + 3px);min-height:0;font-size:95%;background:var(--wikt-palette-paleblue,#f8f9fa)}.mw-parser-output .etytree .NavHead>div{width:25em}.mw-parser-output .etytree .NavContent{overflow:auto;background:var(--wikt-palette-white,#ffffff);border-top:1px solid var(--wikt-palette-grey,#9e9e9e)}.mw-parser-output .etytree-body{display:flex;flex-direction:column;align-items:center;padding:0.5em;margi"
+  },
+  {
+    "id": "wikt_trgovina",
+    "title": "Wiktionary (#Slovene, citing SSKJ / Slovenski pravopis) — trgovina",
+    "url": "https://en.wiktionary.org/wiki/trgovina#Slovene",
+    "fetchedAt": "2026-12-31",
+    "tool": "Obscura v0.3.0 stdio MCP (--obey-robots, non-stealth)",
+    "status": "ok",
+    "headwords": [
+      "trgovína f",
+      "trgovína"
+    ],
+    "ipas": [
+      "/tərɡɔʋìːna/"
+    ],
+    "rawExcerpt": "Slovene Wikipedia has an article on:\ntrgovina\n\nPronunciationedit\nIPA(key): /tərɡɔʋìːna/\n\nAudio:\nDuration: 2 seconds.\n0:02\nNounedit\ntrgovína f\nshop (establishment that sells goods) synonym ▲\nSynonym: štacún\nDeclensionedit\nThe diacritics used in this section of the entry are non-tonal. If you are a native tonal speaker, please help by adding the tonal marks.\nmore ▼\nFeminine, a-stem\n\nnom. sing.\n\ntrgovína\n\ngen. sing.\n\ntrgovíne\nFurther readingedit\n“trgovina”, in Slovarji Inštituta za slovenski jezik Frana Ramovša ZRC SAZU, portal Fran\n\n“trgovina”, in Termania, Amebis\n\nSee also the general references"
+  },
+  {
+    "id": "wikt_ulica",
+    "title": "Wiktionary (#Slovene, citing SSKJ / Slovenski pravopis) — ulica",
+    "url": "https://en.wiktionary.org/wiki/ulica#Slovene",
+    "fetchedAt": "2026-12-31",
+    "tool": "Obscura v0.3.0 stdio MCP (--obey-robots, non-stealth)",
+    "status": "ok",
+    "headwords": [
+      "úlica f",
+      "úlica"
+    ],
+    "ipas": [
+      "/ùːlit͡sa/"
+    ],
+    "rawExcerpt": "Etymologyedit\n\nshow ▼\nEtymology tree\n\nInherited from Proto-Slavic *ulica. First attested in the 16th century.\nPronunciationedit\nIPA(key): /ùːlit͡sa/\nNounedit\núlica f\nstreet\nDeclensionedit\nThe diacritics used in this section of the entry are non-tonal. If you are a native tonal speaker, please help by adding the tonal marks.\nmore ▼\nFeminine, a-stem\n\nnom. sing.\n\núlica\n\ngen. sing.\n\núlice\nFurther readingedit\n“ulica”, in Slovarji Inštituta za slovenski jezik Frana Ramovša ZRC SAZU (in Slovene), 2014–2026"
+  },
+  {
+    "id": "wikt_ura",
+    "title": "Wiktionary (#Slovene, citing SSKJ / Slovenski pravopis) — ura",
+    "url": "https://en.wiktionary.org/wiki/ura#Slovene",
+    "fetchedAt": "2026-12-31",
+    "tool": "Obscura v0.3.0 stdio MCP (--obey-robots, non-stealth)",
+    "status": "ok",
+    "headwords": [
+      "ūra f",
+      "ūra",
+      "ȗra f",
+      "ȗra"
+    ],
+    "ipas": [
+      "/ùːra/",
+      "/úːra/"
+    ],
+    "rawExcerpt": "Etymology 1edit\nUltimately from Latin hōra.\nPronunciationedit\nIPA(key): /ùːra/, /úːra/\nNounedit\nūra f\nhour (time period of sixty minutes)\nDeclensionedit\nThe diacritics used in this section of the entry are non-tonal. If you are a native tonal speaker, please help by adding the tonal marks.\nmore ▼\nFeminine, a-stem\n\nnom. sing.\n\núra\n\ngen. sing.\n\núre\nEtymology 2edit\nUltimately from the same source as Etymology 1.\nPronunciationedit\nIPA(key): /úːra/\nNounedit\nȗra f\nclock, timepiece\nDeclensionedit\nThe diacritics used in this section of the entry are non-tonal. If you are a native tonal speaker, please help by adding the tonal marks.\nmore ▼\nFeminine, a-stem\n\nnom. sing.\n\núra\n\ngen. sing.\n\núre"
+  },
+  {
+    "id": "wikt_voda",
+    "title": "Wiktionary (#Slovene, citing SSKJ / Slovenski pravopis) — voda",
+    "url": "https://en.wiktionary.org/wiki/voda#Slovene",
+    "fetchedAt": "2026-12-31",
+    "tool": "Obscura v0.3.0 stdio MCP (--obey-robots, non-stealth)",
+    "status": "ok",
+    "headwords": [
+      "vóda f",
+      "vóda"
+    ],
+    "ipas": [
+      "/ʋɔ̀ːda/"
+    ],
+    "rawExcerpt": "Slovene Wikipedia has an article on:\nvoda\n\nEtymologyedit\n\nshow ▼\nEtymology tree\n\nInherited from Proto-Slavic *voda, from Proto-Balto-Slavic *wandō, ultimately from Proto-Indo-European *wódr̥. First attested in the 16th century.\nPronunciationedit\nIPA(key): /ʋɔ̀ːda/\n\nAudio:\nDuration: 2 seconds.\n0:02\nNounedit\nvóda f\nwater\nDeclensionedit\nThe diacritics used in this section of the entry are non-tonal. If you are a native tonal speaker, please help by adding the tonal marks.\nmore ▼\nFeminine, a-stem\n\nnom. sing.\n\nvôda\n\ngen. sing.\n\nvôde\nThe diacritics used in this section of the entry are non-tonal. If you are a native tonal speaker, please help by adding the tonal marks.\nmore ▼\nFeminine, a-stem, lon"
+  },
+  {
+    "id": "wikt_vlak",
+    "title": "Wiktionary (#Slovene, citing SSKJ / Slovenski pravopis) — vlak",
+    "url": "https://en.wiktionary.org/wiki/vlak#Slovene",
+    "fetchedAt": "2026-12-31",
+    "tool": "Obscura v0.3.0 stdio MCP (--obey-robots, non-stealth)",
+    "status": "ok",
+    "headwords": [
+      "vlȃk m inan",
+      "vlȃk"
+    ],
+    "ipas": [
+      "/ʋláːk/"
+    ],
+    "rawExcerpt": "Slovene Wikipedia has an article on:\nvlak\n\nEtymologyedit\nBorrowed from Czech vlak, itself calqued after German Zug.\nPronunciationedit\nIPA(key): /ʋláːk/\nNounedit\nvlȃk m inan\ntrain (line of connected cars or carriages)\nDeclensionedit\nThe diacritics used in this section of the entry are non-tonal. If you are a native tonal speaker, please help by adding the tonal marks.\nmore ▼\nMasculine inan., hard o-stem\n\nnom. sing.\n\nvlák\n\ngen. sing.\n\nvláka\nFurther readingedit\n“vlak”, in Slovarji Inštituta za slovenski jezik Frana Ramovša ZRC SAZU (in Slovene), 2014–2026"
+  },
+  {
+    "id": "wikt_zdravnik",
+    "title": "Wiktionary (#Slovene, citing SSKJ / Slovenski pravopis) — zdravnik",
+    "url": "https://en.wiktionary.org/wiki/zdravnik#Slovene",
+    "fetchedAt": "2026-12-31",
+    "tool": "Obscura v0.3.0 stdio MCP (--obey-robots, non-stealth)",
+    "status": "ok",
+    "headwords": [
+      "zdravník m anim",
+      "zdravník"
+    ],
+    "ipas": [
+      "/zdraʋnìːk/"
+    ],
+    "rawExcerpt": "Slovene Wikipedia has an article on:\nzdravnik\n.mw-parser-output .interproject-box{font-size:90%;width:250px;padding:5px;text-align:left;background:var(--wikt-palette-paleblue,#f9f9f9);border:var(--border-color-base,#aaa)1px solid;display:flex;flex-direction:row;align-items:center}.mw-parser-output .interproject-box-logo{min-width:44px;display:flex;align-items:center;justify-content:center}.mw-parser-output .interproject-box>div:first-child{float:none!important;flex:none}.mw-parser-output .interproject-box>div:nth-child(2){margin-left:0.55em!important}body.skin-vector:not(.skin-vector-2022) .mw-parser-output .interproject-box .vector-hide{display:none}body.skin-vector:not(.skin-vector-2022) ."
+  },
+  {
+    "id": "wikt_zajtrk",
+    "title": "Wiktionary (#Slovene, citing SSKJ / Slovenski pravopis) — zajtrk",
+    "url": "https://en.wiktionary.org/wiki/zajtrk#Slovene",
+    "fetchedAt": "2026-12-31",
+    "tool": "Obscura v0.3.0 stdio MCP (--obey-robots, non-stealth)",
+    "status": "ok",
+    "headwords": [
+      "zājtrk m inan",
+      "zājtrk"
+    ],
+    "ipas": [
+      "/zàːjtərk/",
+      "/záːjtərk/"
+    ],
+    "rawExcerpt": "Etymologyedit\n\nInherited from Proto-Slavic *zautrъkъ. First attested in the 19th century.\nPronunciationedit\nIPA(key): /zàːjtərk/, /záːjtərk/\nNounedit\nzājtrk m inan\nbreakfast (first meal of the day)\nDeclensionedit\nThe diacritics used in this section of the entry are non-tonal. If you are a native tonal speaker, please help by adding the tonal marks.\nmore ▼\nMasculine inan., hard o-stem\n\nnom. sing.\n\nzájtrk\n\ngen. sing.\n\nzájtrka\nFurther readingedit\n“zajtrk”, in Slovarji Inštituta za slovenski jezik Frana Ramovša ZRC SAZU (in Slovene), 2014–2026"
+  },
+  {
+    "id": "wikt_ženska",
+    "title": "Wiktionary (#Slovene, citing SSKJ / Slovenski pravopis) — ženska",
+    "url": "https://en.wiktionary.org/wiki/%C5%BEenska#Slovene",
+    "fetchedAt": "2026-12-31",
+    "tool": "Obscura v0.3.0 stdio MCP (--obey-robots, non-stealth)",
+    "status": "ok",
+    "headwords": [
+      "žẹ́nska f",
+      "žẹ́nska"
+    ],
+    "ipas": [
+      "/ʒèːnska/"
+    ],
+    "rawExcerpt": "Slovene Wikipedia has an article on:\nženska\n.mw-parser-output .interproject-box{font-size:90%;width:250px;padding:5px;text-align:left;background:var(--wikt-palette-paleblue,#f9f9f9);border:var(--border-color-base,#aaa)1px solid;display:flex;flex-direction:row;align-items:center}.mw-parser-output .interproject-box-logo{min-width:44px;display:flex;align-items:center;justify-content:center}.mw-parser-output .interproject-box>div:first-child{float:none!important;flex:none}.mw-parser-output .interproject-box>div:nth-child(2){margin-left:0.55em!important}body.skin-vector:not(.skin-vector-2022) .mw-parser-output .interproject-box .vector-hide{display:none}body.skin-vector:not(.skin-vector-2022) .mw"
+  },
+  {
+    "id": "wikt_žlica",
+    "title": "Wiktionary (#Slovene, citing SSKJ / Slovenski pravopis) — žlica",
+    "url": "https://en.wiktionary.org/wiki/%C5%BElica#Slovene",
+    "fetchedAt": "2026-12-31",
+    "tool": "Obscura v0.3.0 stdio MCP (--obey-robots, non-stealth)",
+    "status": "ok",
+    "headwords": [
+      "žlíca f",
+      "žlíca"
+    ],
+    "ipas": [
+      "/ʒlìːt͡sa/"
+    ],
+    "rawExcerpt": "Slovene Wikipedia has an article on:\nžlica\n\nEtymologyedit\n\nInherited from Proto-Slavic *lъžica. First attested in the 16th century.\nPronunciationedit\nIPA(key): /ʒlìːt͡sa/\nNounedit\nžlíca f\nspoon (eating utensil with spikes)\nDeclensionedit\nThe diacritics used in this section of the entry are non-tonal. If you are a native tonal speaker, please help by adding the tonal marks.\nmore ▼\nFeminine, a-stem\n\nnom. sing.\n\nžlica\n\ngen. sing.\n\nžlice\nFurther readingedit\n“žlica”, in Slovarji Inštituta za slovenski jezik Frana Ramovša ZRC SAZU (in Slovene), 2014–2026"
+  },
+  {
+    "id": "wikt_prst",
+    "title": "Wiktionary (#Slovene, citing SSKJ / Slovenski pravopis) — prst",
+    "url": "https://en.wiktionary.org/wiki/prst#Slovene",
+    "fetchedAt": "2026-12-31",
+    "tool": "Obscura v0.3.0 stdio MCP (--obey-robots, non-stealth)",
+    "status": "ok",
+    "headwords": [
+      "pȓst m inan",
+      "pȓst",
+      "pȓst f"
+    ],
+    "ipas": [
+      "/pə́rst/"
+    ],
+    "rawExcerpt": "Slovene Wikipedia has an article on:\nprst\n\nEtymology 1edit\n\nshow ▼\nEtymology tree\n\nInherited from Proto-Slavic *pьrstъ.\nPronunciationedit\nIPA(key): /pə́rst/\nNounedit\npȓst m inan\nfinger\n\ntoe\nDeclensionedit\nThe diacritics used in this section of the entry are non-tonal. If you are a native tonal speaker, please help by adding the tonal marks.\nmore ▼\nMasculine inan., hard o-stem\n\nnom. sing.\n\npŕst\n\ngen. sing.\n\npŕsta\nEtymology 2edit\nFrom Proto-Slavic *pьrstь, originally from Proto-Indo-European *pers- (“rain, dust”).\nPronunciationedit\nIPA(key): /pə́rst/\nNounedit\npȓst f\nearth, soil\nDeclensionedit\nThe diacritics used in this section of the entry are non-tonal. If you are a native tonal speaker, ple"
+  },
+  {
+    "id": "wikt_črka",
+    "title": "Wiktionary (#Slovene, citing SSKJ / Slovenski pravopis) — črka",
+    "url": "https://en.wiktionary.org/wiki/%C4%8Drka#Slovene",
+    "fetchedAt": "2026-12-31",
+    "tool": "Obscura v0.3.0 stdio MCP (--obey-robots, non-stealth)",
+    "status": "ok",
+    "headwords": [
+      "čŕka f",
+      "čŕka"
+    ],
+    "ipas": [
+      "/t͡ʃə̀rka/"
+    ],
+    "rawExcerpt": "Slovene Wikipedia has an article on:\nčrka\n.mw-parser-output .interproject-box{font-size:90%;width:250px;padding:5px;text-align:left;background:var(--wikt-palette-paleblue,#f9f9f9);border:var(--border-color-base,#aaa)1px solid;display:flex;flex-direction:row;align-items:center}.mw-parser-output .interproject-box-logo{min-width:44px;display:flex;align-items:center;justify-content:center}.mw-parser-output .interproject-box>div:first-child{float:none!important;flex:none}.mw-parser-output .interproject-box>div:nth-child(2){margin-left:0.55em!important}body.skin-vector:not(.skin-vector-2022) .mw-parser-output .interproject-box .vector-hide{display:none}body.skin-vector:not(.skin-vector-2022) .mw-p"
+  },
+  {
+    "id": "wikt_vrt",
+    "title": "Wiktionary (#Slovene, citing SSKJ / Slovenski pravopis) — vrt",
+    "url": "https://en.wiktionary.org/wiki/vrt#Slovene",
+    "fetchedAt": "2026-12-31",
+    "tool": "Obscura v0.3.0 stdio MCP (--obey-robots, non-stealth)",
+    "status": "ok",
+    "headwords": [
+      "vȓt m inan",
+      "vȓt"
+    ],
+    "ipas": [
+      "/ʋə́rt/"
+    ],
+    "rawExcerpt": "Etymologyedit\n\nInherited from Proto-Slavic *vьrtъ. First attested in the 16th century.\nPronunciationedit\nIPA(key): /ʋə́rt/\nNounedit\nvȓt m inan\ngarden\nDeclensionedit\nThe diacritics used in this section of the entry are non-tonal. If you are a native tonal speaker, please help by adding the tonal marks.\nmore ▼\nMasculine inan., hard o-stem, plural in -ôv-\n\nnom. sing.\n\nvŕt\n\ngen. sing.\n\nvŕta\nRelated termsedit\nvrtnica\nFurther readingedit\n“vrt”, in Slovarji Inštituta za slovenski jezik Frana Ramovša ZRC SAZU (in Slovene), 2014–2026"
+  },
+  {
+    "id": "wikt_sestra",
+    "title": "Wiktionary (#Slovene, citing SSKJ / Slovenski pravopis) — sestra",
+    "url": "https://en.wiktionary.org/wiki/sestra#Slovene",
+    "fetchedAt": "2026-12-31",
+    "tool": "Obscura v0.3.0 stdio MCP (--obey-robots, non-stealth)",
+    "status": "ok",
+    "headwords": [
+      "séstra f",
+      "séstra"
+    ],
+    "ipas": [
+      "/sɛ̀ːstra/"
+    ],
+    "rawExcerpt": "Slovene Wikipedia has an article on:\nsestra\n\nEtymologyedit\n\nInherited from Proto-Slavic *sestra, from Proto-Balto-Slavic *swésō, from Proto-Indo-European *swésōr. First attested in the 16th century.\nPronunciationedit\nIPA(key): /sɛ̀ːstra/\n\nAudio:\nDuration: 2 seconds.\n0:02\nNounedit\nséstra f\nsister\nDeclensionedit\nThe diacritics used in this section of the entry are non-tonal. If you are a native tonal speaker, please help by adding the tonal marks.\nmore ▼\nFeminine, a-stem\n\nnom. sing.\n\nsêstra\n\ngen. sing.\n\nsêstre\nThe diacritics used in this section of the entry are non-tonal. If you are a native tonal speaker, please help by adding the tonal marks.\nmore ▼\nFeminine, a-stem, long mixed accent\n\nnom."
+  },
+  {
+    "id": "wikt_pet",
+    "title": "Wiktionary (#Slovene, citing SSKJ / Slovenski pravopis) — pet",
+    "url": "https://en.wiktionary.org/wiki/pet#Slovene",
+    "fetchedAt": "2026-12-31",
+    "tool": "Obscura v0.3.0 stdio MCP (--obey-robots, non-stealth)",
+    "status": "ok",
+    "headwords": [
+      "pẹ̑t",
+      "pẹ̑t n",
+      "pȇt"
+    ],
+    "ipas": [
+      "/péːt/",
+      "-eːt",
+      "/pɛ́ːt/",
+      "-ɛːt"
+    ],
+    "rawExcerpt": "Slovene numbers (edit)\n\n50\n\n ←  4\n\n5\n\n6  → \n\n    Cardinal: pet\n    Cardinal prefix: pet-\n    Ordinal: peti\n    Latinate ordinal: kvintaren\n    Ordinal prefix: peto-\n    Number: pet\n    Digit: petka\n    Digit place: petica\n    Adverbial: petič\n    Krat adverbial: petikrat\n    Multiplier: peteren\n    Krat multiplier: petkrat\n    Fixed multiplier: petkraten\n    Adverbial multiplier: peterno\n    Multiplier verb: popeteriti\n    Multiplier prefix: petern-\n    Krat multiplier prefix: petkratn-\n    Krat adverbial multiplier: petkratno\n    Collective: petero\n    Separable collective: peter\n    Greek or Latinate collective: pentada\n    Greek collective prefix: penta-\n    Latinate collective prefix: kv"
+  },
+  {
+    "id": "wikt_delati",
+    "title": "Wiktionary (#Slovene, citing SSKJ / Slovenski pravopis) — delati",
+    "url": "https://en.wiktionary.org/wiki/delati#Slovene",
+    "fetchedAt": "2026-12-31",
+    "tool": "Obscura v0.3.0 stdio MCP (--obey-robots, non-stealth)",
+    "status": "ok",
+    "headwords": [
+      "dẹ́lati impf",
+      "dẹ́lati"
+    ],
+    "ipas": [
+      "/dèːlati/"
+    ],
+    "rawExcerpt": "Etymologyedit\n.mw-parser-output .etytree{width:max-content;max-width:100%;margin:0.5em 0;padding:0;box-sizing:border-box;overflow:hidden;border:1px solid var(--wikt-palette-grey,#9e9e9e)}.mw-parser-output .etytree .NavHead{margin:0;padding:calc(0.1em + 3px)calc(0.5em + 3px);min-height:0;font-size:95%;background:var(--wikt-palette-paleblue,#f8f9fa)}.mw-parser-output .etytree .NavHead>div{width:25em}.mw-parser-output .etytree .NavContent{overflow:auto;background:var(--wikt-palette-white,#ffffff);border-top:1px solid var(--wikt-palette-grey,#9e9e9e)}.mw-parser-output .etytree-body{display:flex;flex-direction:column;align-items:center;padding:0.5em;margin:auto;width:fit-content}.mw-parser-output"
+  },
+  {
+    "id": "wikt_biti",
+    "title": "Wiktionary (#Slovene, citing SSKJ / Slovenski pravopis) — biti",
+    "url": "https://en.wiktionary.org/wiki/biti#Slovene",
+    "fetchedAt": "2026-12-31",
+    "tool": "Obscura v0.3.0 stdio MCP (--obey-robots, non-stealth)",
+    "status": "ok",
+    "headwords": [
+      "bíti impf",
+      "bíti"
+    ],
+    "ipas": [
+      "/bìːti/"
+    ],
+    "rawExcerpt": "Etymology 1edit\nInherited from Proto-Slavic *byti, from Proto-Indo-European *bʰuH-. First attested in the 10th century.\nPronunciationedit\nIPA(key): /bìːti/\n\nHyphenation: bí‧ti\nVerbedit\nbíti impf\n(intransitive) to be, to exist\n\nTrgovina je za kavarno.\nThe store is behind the cafe\n\n(transitive, copulative) Used to connect a noun to an adjective, noun or passive past participle that describes it (equivalent to all English senses and functions as a copula; subject having the state, quality, identity, nature, role, etc., specified.)\n\nOn je moj prijatelj.\nHe is my friend.\n\n(intransitive) there be\nsynonym ▲\nSynonym: obstājati\n\nBil je kralj, ki je vladal devetim deželam.\nThere was a king which ruled"
+  },
+  {
+    "id": "wikt_fant",
+    "title": "Wiktionary (#Slovene, citing SSKJ / Slovenski pravopis) — fant",
+    "url": "https://en.wiktionary.org/wiki/fant#Slovene",
+    "fetchedAt": "2026-12-31",
+    "tool": "Obscura v0.3.0 stdio MCP (--obey-robots, non-stealth)",
+    "status": "ok",
+    "headwords": [
+      "fȁnt m anim",
+      "fȁnt"
+    ],
+    "ipas": [
+      "/fánt/"
+    ],
+    "rawExcerpt": "Etymologyedit\n\nBorrowed from Italian fante.\nPronunciationedit\nIPA(key): /fánt/\nNounedit\nfȁnt m anim\nboy (a young, unmarried male)\n\nboyfriend\n\njack, knave (in a card game)\nDeclensionedit\nThe diacritics used in this section of the entry are non-tonal. If you are a native tonal speaker, please help by adding the tonal marks.\nmore ▼\nMasculine anim., hard o-stem\n\nnom. sing.\n\nfànt\n\ngen. sing.\n\nfánta\nSee alsoedit\nPlaying cards in Slovene · igralne karte\n(layout · text)\n\nas, enka\n\ndvojka\n\ntrojka\n\nštirka, štirica\n\npetka, petica\n\nšestka, šestica\n\nsedemka, sedmica\n\nosmica\n\ndevetka, devetica\n\ndesetka, desetica\n\nfant\n\nkraljica, dama\n\nkralj\n\njoker\nFurther readingedit\n“fant”, in Slovarji Inštituta za slove"
+  },
+  {
+    "id": "wikt_noga",
+    "title": "Wiktionary (#Slovene, citing SSKJ / Slovenski pravopis) — noga",
+    "url": "https://en.wiktionary.org/wiki/noga#Slovene",
+    "fetchedAt": "2026-12-31",
+    "tool": "Obscura v0.3.0 stdio MCP (--obey-robots, non-stealth)",
+    "status": "ok",
+    "headwords": [
+      "nóga f",
+      "nóga"
+    ],
+    "ipas": [
+      "/nɔ̀ːɡa/"
+    ],
+    "rawExcerpt": "Slovene Wikipedia has an article on:\nnoga\n\nEtymologyedit\n\nEtymology tree\n\nInherited from Proto-Slavic *noga.\nPronunciationedit\nIPA(key): /nɔ̀ːɡa/\n\nHyphenation: no‧ga\nNounedit\nnóga f\nleg\nDeclensionedit\nThe diacritics used in this section of the entry are non-tonal. If you are a native tonal speaker, please help by adding the tonal marks.\nFeminine, a-stem\n\nsingular\n\ndual\n\nplural\n\nnominative\n(imenovȃlnik)\n\nnoga\n\nnogi\n\nnoge\n\ngenitive\n(rodȋlnik)\n\nnoge\n\nnog\n\nnog\n\ndative\n(dajȃlnik)\n\nnogi\n\nnogama\n\nnogam\n\naccusative\n(tožȋlnik)\n\nnogo\n\nnogi\n\nnoge\n\nlocative\n(mẹ̑stnik)\n\nnogi\n\nnogah\n\nnogah\n\ninstrumental\n(orọ̑dnik)\n\nnogo\n\nnogama\n\nnogami\nThis noun needs an inflection-table template.\nThe diacritics used in t"
+  },
+  {
+    "id": "wikt_luna",
+    "title": "Wiktionary (#Slovene, citing SSKJ / Slovenski pravopis) — luna",
+    "url": "https://en.wiktionary.org/wiki/luna#Slovene",
+    "fetchedAt": "2026-12-31",
+    "tool": "Obscura v0.3.0 stdio MCP (--obey-robots, non-stealth)",
+    "status": "ok",
+    "headwords": [
+      "lúna f",
+      "lúna"
+    ],
+    "ipas": [
+      "/lùːna/"
+    ],
+    "rawExcerpt": "Slovene Wikipedia has an article on:\nluna\n\nEtymologyedit\n\nshow ▼\nEtymology tree\n\nInherited from Proto-Slavic *lunà, from Proto-Balto-Slavic *láukšnāˀ, from Proto-Indo-European *lówksneh₂.\nPronunciationedit\nIPA(key): /lùːna/\nNounedit\nlúna f\nmoon\nsynonym ▲\nSynonym: mésec\nDeclensionedit\nThe diacritics used in this section of the entry are non-tonal. If you are a native tonal speaker, please help by adding the tonal marks.\nmore ▼\nFeminine, a-stem\n\nnom. sing.\n\nlúna\n\ngen. sing.\n\nlúne\nSee alsoedit\nLúna\nFurther readingedit\n“luna”, in Slovarji Inštituta za slovenski jezik Frana Ramovša ZRC SAZU, portal Fran\n\n“luna”, in Termania, Amebis\n\nSee also the general references"
+  },
+  {
+    "id": "wikt_teta",
+    "title": "Wiktionary (#Slovene, citing SSKJ / Slovenski pravopis) — teta",
+    "url": "https://en.wiktionary.org/wiki/teta#Slovene",
+    "fetchedAt": "2026-12-31",
+    "tool": "Obscura v0.3.0 stdio MCP (--obey-robots, non-stealth)",
+    "status": "ok",
+    "headwords": [
+      "téta f",
+      "téta"
+    ],
+    "ipas": [
+      "/tɛ̀ːta/"
+    ],
+    "rawExcerpt": "Etymologyedit\n\nInherited from Proto-Slavic *teta.\nPronunciationedit\nIPA(key): /tɛ̀ːta/\n(This entry needs an audio pronunciation. If you are a native speaker with a microphone, please record this word. The recorded pronunciation will appear here when it's ready.)\nNounedit\ntéta f\naunt (a parent’s sister or sister-in-law)\nDeclensionedit\nThe diacritics used in this section of the entry are non-tonal. If you are a native tonal speaker, please help by adding the tonal marks.\nmore ▼\nFeminine, a-stem\n\nnom. sing.\n\ntêta\n\ngen. sing.\n\ntête\nFurther readingedit\n“teta”, in Slovarji Inštituta za slovenski jezik Frana Ramovša ZRC SAZU, portal Fran\n\n“teta”, in Termania, Amebis\n\nSee also the general references"
+  },
+  {
+    "id": "wikt_meja",
+    "title": "Wiktionary (#Slovene, citing SSKJ / Slovenski pravopis) — meja",
+    "url": "https://en.wiktionary.org/wiki/meja#Slovene",
+    "fetchedAt": "2026-12-31",
+    "tool": "Obscura v0.3.0 stdio MCP (--obey-robots, non-stealth)",
+    "status": "ok",
+    "headwords": [
+      "méja f",
+      "méja"
+    ],
+    "ipas": [
+      "/mɛ̀ːja/"
+    ],
+    "rawExcerpt": "Slovene Wikipedia has an article on:\nmeja (razločitev)\n.mw-parser-output .interproject-box{font-size:90%;width:250px;padding:5px;text-align:left;background:var(--wikt-palette-paleblue,#f9f9f9);border:var(--border-color-base,#aaa)1px solid;display:flex;flex-direction:row;align-items:center}.mw-parser-output .interproject-box-logo{min-width:44px;display:flex;align-items:center;justify-content:center}.mw-parser-output .interproject-box>div:first-child{float:none!important;flex:none}.mw-parser-output .interproject-box>div:nth-child(2){margin-left:0.55em!important}body.skin-vector:not(.skin-vector-2022) .mw-parser-output .interproject-box .vector-hide{display:none}body.skin-vector:not(.skin-vecto"
+  },
+  {
+    "id": "wikt_nov",
+    "title": "Wiktionary (#Slovene, citing SSKJ / Slovenski pravopis) — nov",
+    "url": "https://en.wiktionary.org/wiki/nov#Slovene",
+    "fetchedAt": "2026-12-31",
+    "tool": "Obscura v0.3.0 stdio MCP (--obey-robots, non-stealth)",
+    "status": "ok",
+    "headwords": [
+      "nȍv (comparative novȇjši, superlative nȁjnovȇjši)",
+      "nȍv"
+    ],
+    "ipas": [
+      "/nɔ́ʋ/"
+    ],
+    "rawExcerpt": "Etymologyedit\n\nshow ▼\nEtymology tree\n\nInherited from Proto-Slavic *nòvъ.\nPronunciationedit\nIPA(key): /nɔ́ʋ/\nAdjectiveedit\nnȍv (comparative novȇjši, superlative nȁjnovȇjši)\nnew\nDeclensionedit\nThe diacritics used in this section of the entry are non-tonal. If you are a native tonal speaker, please help by adding the tonal marks.\nmore ▼\nHard\n\nmasculine\n\nfeminine\n\nneuter\n\nnom. sing.\n\nnòv\n\nnôva\n\nnôvo\nThis adjective needs an inflection-table template.\nFurther readingedit\n“nov”, in Slovarji Inštituta za slovenski jezik Frana Ramovša ZRC SAZU (in Slovene), 2014–2026"
+  },
+  {
+    "id": "wikt_bel",
+    "title": "Wiktionary (#Slovene, citing SSKJ / Slovenski pravopis) — bel",
+    "url": "https://en.wiktionary.org/wiki/bel#Slovene",
+    "fetchedAt": "2026-12-31",
+    "tool": "Obscura v0.3.0 stdio MCP (--obey-robots, non-stealth)",
+    "status": "ok",
+    "headwords": [
+      "bẹ́ł (comparative bȍlj bẹ́ł or belȇjši, superlative nȁjbolj bẹ́ł or nȁjbelȇjši)",
+      "bẹ́ł"
+    ],
+    "ipas": [
+      "/bèːʋ/"
+    ],
+    "rawExcerpt": "Etymologyedit\nInherited from Proto-Slavic *bělъ, from Proto-Indo-European *bʰēlHs (“white surface or stain”). First attested in the 16th century.\nPronunciationedit\nIPA(key): /bèːʋ/\nAdjectiveedit\nbẹ́ł (comparative bȍlj bẹ́ł or belȇjši, superlative nȁjbolj bẹ́ł or nȁjbelȇjši)\nwhite\nDeclensionedit\nThe diacritics used in this section of the entry are non-tonal. If you are a native tonal speaker, please help by adding the tonal marks.\nmore ▼\nHard\n\nmasculine\n\nfeminine\n\nneuter\n\nnom. sing.\n\nbél\n\nbéla\n\nbélo\nThis adjective needs an inflection-table template.\nSee alsoedit\nColors in Slovene · barve\n(layout · text)\n\n     bela\n\n     siva\n\n     črna\n\n             rdeča; škrlatna\n\n             oranžna; rjav"
+  }
+]

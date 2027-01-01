@@ -1,0 +1,905 @@
+{
+  "pronunciation": [
+    {
+      "id": "pron_alphabet",
+      "titleZh": "25 個斯洛維尼亞語字母（A–Ž）",
+      "badge": "字母總覽",
+      "points": [
+        "斯洛維尼亞語共有 25 個拉丁字母：A, B, C, Č, D, E, F, G, H, I, J, K, L, M, N, O, P, R, S, Š, T, U, V, Z, Ž。",
+        "字母表不含 Q、W、X、Y（只在外來專有名詞出現）。",
+        "要注意 C 永遠讀作 /t͡s/（近似注音「ㄘ」，絕不讀成 k），J 永遠讀作 /j/（近似「ㄧ」，如英文 yes）。"
+      ],
+      "items": [
+        {
+          "sl": "A a",
+          "sampleAccented": "ávto",
+          "samplePlain": "avto",
+          "ipa": "/a/",
+          "noteZh": "開口清楚的「阿」，代表詞：汽車"
+        },
+        {
+          "sl": "B b",
+          "sampleAccented": "bánka",
+          "samplePlain": "banka",
+          "ipa": "/b/",
+          "noteZh": "有聲雙唇音，代表詞：銀行"
+        },
+        {
+          "sl": "C c",
+          "sampleAccented": "césta",
+          "samplePlain": "cesta",
+          "ipa": "/t͡s/",
+          "noteZh": "舌尖塞擦音（似「ㄘ」），代表詞：道路"
+        },
+        {
+          "sl": "Č č",
+          "sampleAccented": "čáj",
+          "samplePlain": "čaj",
+          "ipa": "/t͡ʃ/",
+          "noteZh": "似英文 ch，代表詞：茶"
+        },
+        {
+          "sl": "D d",
+          "sampleAccented": "dán",
+          "samplePlain": "dan",
+          "ipa": "/d/",
+          "noteZh": "有聲舌尖音，代表詞：天"
+        },
+        {
+          "sl": "E e",
+          "sampleAccented": "êna",
+          "samplePlain": "ena",
+          "ipa": "/eː, ɛː, ɛ, ə/",
+          "noteZh": "依詞彙有窄 e、寬 e 與半母音，代表詞：一"
+        },
+        {
+          "sl": "F f",
+          "sampleAccented": "fànt",
+          "samplePlain": "fant",
+          "ipa": "/f/",
+          "noteZh": "唇齒清擦音，代表詞：男孩"
+        },
+        {
+          "sl": "G g",
+          "sampleAccented": "gostílna",
+          "samplePlain": "gostilna",
+          "ipa": "/ɡ/",
+          "noteZh": "永遠讀硬音 /ɡ/（似 go），代表詞：傳統餐館"
+        },
+        {
+          "sl": "H h",
+          "sampleAccented": "híša",
+          "samplePlain": "hiša",
+          "ipa": "/x/",
+          "noteZh": "舌根擦音（較英文 h 更有摩擦感），代表詞：房子"
+        },
+        {
+          "sl": "I i",
+          "sampleAccented": "imé",
+          "samplePlain": "ime",
+          "ipa": "/i/",
+          "noteZh": "清楚的「衣」，代表詞：名字"
+        },
+        {
+          "sl": "J j",
+          "sampleAccented": "jábolko",
+          "samplePlain": "jabolko",
+          "ipa": "/j/",
+          "noteZh": "永遠讀「ㄧ」（似 yes），代表詞：蘋果"
+        },
+        {
+          "sl": "K k",
+          "sampleAccented": "káva",
+          "samplePlain": "kava",
+          "ipa": "/k/",
+          "noteZh": "不送氣清音，代表詞：咖啡"
+        },
+        {
+          "sl": "L l",
+          "sampleAccented": "lekárna",
+          "samplePlain": "lekarna",
+          "ipa": "/l/ 或 [w]",
+          "noteZh": "母音前讀 /l/，特定詞尾或子音前讀 [w]，代表詞：藥局"
+        },
+        {
+          "sl": "M m",
+          "sampleAccented": "mésto",
+          "samplePlain": "mesto",
+          "ipa": "/m/",
+          "noteZh": "雙唇鼻音，代表詞：城市"
+        },
+        {
+          "sl": "N n",
+          "sampleAccented": "nóč",
+          "samplePlain": "noč",
+          "ipa": "/n/",
+          "noteZh": "舌尖鼻音，代表詞：夜晚"
+        },
+        {
+          "sl": "O o",
+          "sampleAccented": "oséba",
+          "samplePlain": "oseba",
+          "ipa": "/oː, ɔː, ɔ/",
+          "noteZh": "分窄圓唇 ó 與寬口 ô，代表詞：人"
+        },
+        {
+          "sl": "P p",
+          "sampleAccented": "pès",
+          "samplePlain": "pes",
+          "ipa": "/p/",
+          "noteZh": "不送氣雙唇清音，代表詞：狗"
+        },
+        {
+          "sl": "R r",
+          "sampleAccented": "réka",
+          "samplePlain": "reka",
+          "ipa": "/ɾ, r/",
+          "noteZh": "舌尖彈音，無母音時可自成音節，代表詞：河流"
+        },
+        {
+          "sl": "S s",
+          "sampleAccented": "sôba",
+          "samplePlain": "soba",
+          "ipa": "/s/",
+          "noteZh": "清齒齦擦音（似「ㄙ」），代表詞：房間"
+        },
+        {
+          "sl": "Š š",
+          "sampleAccented": "šóla",
+          "samplePlain": "šola",
+          "ipa": "/ʃ/",
+          "noteZh": "似英文 sh，代表詞：學校"
+        },
+        {
+          "sl": "T t",
+          "sampleAccented": "tŕg",
+          "samplePlain": "trg",
+          "ipa": "/t/",
+          "noteZh": "不送氣舌尖清音，代表詞：廣場"
+        },
+        {
+          "sl": "U u",
+          "sampleAccented": "úlica",
+          "samplePlain": "ulica",
+          "ipa": "/u/",
+          "noteZh": "圓唇「烏」，代表詞：街道"
+        },
+        {
+          "sl": "V v",
+          "sampleAccented": "vôda",
+          "samplePlain": "voda",
+          "ipa": "/ʋ/ 或 [w]",
+          "noteZh": "母音前讀輕唇齒音 /ʋ/，子音前或詞尾讀 [w]，代表詞：水"
+        },
+        {
+          "sl": "Z z",
+          "sampleAccented": "zájtrk",
+          "samplePlain": "zajtrk",
+          "ipa": "/z/",
+          "noteZh": "有聲擦音（似英文 zoo），代表詞：早餐"
+        },
+        {
+          "sl": "Ž ž",
+          "sampleAccented": "žénska",
+          "samplePlain": "ženska",
+          "ipa": "/ʒ/",
+          "noteZh": "有聲版 š（似英文 pleasure 的 s），代表詞：女性"
+        }
+      ],
+      "sourceIds": [
+        "slonline_public",
+        "wiki_orthography"
+      ]
+    },
+    {
+      "id": "pron_csz",
+      "titleZh": "帶勾子音：č ／ š ／ ž",
+      "badge": "三個關鍵子音",
+      "points": [
+        "字母上方的倒小勾稱為 strešica（對應捷克式抑揚符），用來表示舌葉往硬顎微抬的摩擦或塞擦音。",
+        "č 讀 /t͡ʃ/（不送氣，嘴唇微圓，像英文 cherry 開頭）；š 讀 /ʃ/（像英文 show 開頭）；ž 則是把 š 加上聲帶震動 /ʒ/（像英文 measure 中間的音）。",
+        "請特別區分無勾與有勾：c /t͡s/ ≠ č /t͡ʃ/、s /s/ ≠ š /ʃ/、z /z/ ≠ ž /ʒ/。"
+      ],
+      "items": [
+        {
+          "sl": "čáj",
+          "sampleAccented": "čáj",
+          "samplePlain": "čaj",
+          "ipa": "/ˈt͡ʃáːj/",
+          "noteZh": "茶（č 清塞擦音）"
+        },
+        {
+          "sl": "čàs",
+          "sampleAccented": "čàs",
+          "samplePlain": "čas",
+          "ipa": "/ˈt͡ʃás/",
+          "noteZh": "時間（短母音 à）"
+        },
+        {
+          "sl": "šóla",
+          "sampleAccented": "šóla",
+          "samplePlain": "šola",
+          "ipa": "/ˈʃóːla/",
+          "noteZh": "學校（š 無聲摩擦）"
+        },
+        {
+          "sl": "žénska",
+          "sampleAccented": "žénska",
+          "samplePlain": "ženska",
+          "ipa": "/ˈʒèːnska/",
+          "noteZh": "女性（ž 聲帶持續震動）"
+        },
+        {
+          "sl": "žlíca",
+          "sampleAccented": "žlíca",
+          "samplePlain": "žlica",
+          "ipa": "/ˈʒlìːt͡sa/",
+          "noteZh": "湯匙（詞首 ž + l 連讀）"
+        }
+      ],
+      "sourceIds": [
+        "slonline_public",
+        "wiki_orthography",
+        "fran_ženska"
+      ]
+    },
+    {
+      "id": "pron_e_variants",
+      "titleZh": "字母 e 的三種發音：é ／ ê ／ è",
+      "badge": "Fran.si 已核對",
+      "points": [
+        "日常書寫只寫成 e，但在《SSKJ²》與《Slovenski pravopis》字典裡會用重音符號標示三種不同讀法：",
+        "1. 窄長 é（/eː/）：嘴角微向兩側拉、開口較窄，聲音拉長，例如 réka、mléko、mésto。",
+        "2. 寬長 ê（/ɛː/）：下巴放鬆、嘴巴張得較開（接近英文 bed 的母音拉長），例如 êna、têta、mêja、jêzik。",
+        "3. 短音 è（/ɛ/ 或半母音 /ə/）：發音短促乾脆；有些詞是短開口 /ɛ/（如 študènt），有些詞則是中央半母音 polglasnik /ə/（如 pès）。"
+      ],
+      "items": [
+        {
+          "sl": "réka",
+          "sampleAccented": "réka",
+          "samplePlain": "reka",
+          "ipa": "/ˈrèːka/",
+          "noteZh": "窄長 é /eː/：河流（Fran.si 核對）"
+        },
+        {
+          "sl": "mléko",
+          "sampleAccented": "mléko",
+          "samplePlain": "mleko",
+          "ipa": "/ˈmlèːkɔ/",
+          "noteZh": "窄長 é /eː/：牛奶（Fran.si 核對）"
+        },
+        {
+          "sl": "mésto",
+          "sampleAccented": "mésto",
+          "samplePlain": "mesto",
+          "ipa": "/ˈmèːstɔ/",
+          "noteZh": "窄長 é /eː/：城市（Fran.si 核對）"
+        },
+        {
+          "sl": "êna",
+          "sampleAccented": "êna",
+          "samplePlain": "ena",
+          "ipa": "/ˈɛ̀ːna/",
+          "noteZh": "寬長 ê /ɛː/：數字一（Fran.si 核對）"
+        },
+        {
+          "sl": "têta",
+          "sampleAccented": "têta",
+          "samplePlain": "teta",
+          "ipa": "/ˈtɛ̀ːta/",
+          "noteZh": "寬長 ê /ɛː/：阿姨／姑姑（Fran.si 正字法範例）"
+        },
+        {
+          "sl": "mêja",
+          "sampleAccented": "mêja",
+          "samplePlain": "meja",
+          "ipa": "/ˈmɛ̀ːja/",
+          "noteZh": "寬長 ê /ɛː/：邊界（Fran.si 正字法範例）"
+        },
+        {
+          "sl": "študènt",
+          "sampleAccented": "študènt",
+          "samplePlain": "študent",
+          "ipa": "/ʃtuˈdɛ́nt/",
+          "noteZh": "短開口 è /ɛ/：男大學生（Fran.si 核對）"
+        },
+        {
+          "sl": "pès",
+          "sampleAccented": "pès",
+          "samplePlain": "pes",
+          "ipa": "/ˈpə́s/",
+          "noteZh": "短半母音 è /ə/：狗（Fran.si 核對）"
+        }
+      ],
+      "sourceIds": [
+        "fran_reka",
+        "fran_mleko",
+        "fran_mesto",
+        "fran_ena",
+        "fran_teta",
+        "fran_meja",
+        "fran_študent",
+        "fran_pes"
+      ]
+    },
+    {
+      "id": "pron_syllabic_r",
+      "titleZh": "無母音 r（成音節 r）",
+      "badge": "Fran.si 已核對",
+      "points": [
+        "看到沒有母音的詞（如 trg、vrt、prst）不用緊張：當 r 夾在兩個子音中間，或在詞首接子音時，r 自己就是音節核心。",
+        "實際發音竅門：在彈出舌尖 r 之前，先墊一個極輕、極短的半母音 [ə]（讀起來像 [ər]）。",
+        "注意詞尾清化：例如 tŕg 結尾的 g 在單唸或句尾會清化成 [k]，因此音標為 /ˈtə́rk/。"
+      ],
+      "items": [
+        {
+          "sl": "tŕg",
+          "sampleAccented": "tŕg",
+          "samplePlain": "trg",
+          "ipa": "/ˈtə́rk/",
+          "noteZh": "廣場；市集（[ər] + 詞尾 g→k 清化）"
+        },
+        {
+          "sl": "srcé",
+          "sampleAccented": "srcé",
+          "samplePlain": "srce",
+          "ipa": "/sərˈt͡séː/",
+          "noteZh": "心臟（第一音節 sr- 讀 [sər]，重音在第二音節 -cé）"
+        },
+        {
+          "sl": "trgovína",
+          "sampleAccented": "trgovína",
+          "samplePlain": "trgovina",
+          "ipa": "/tərɡɔˈʋìːna/",
+          "noteZh": "商店（詞首非重音 tr- 讀 [tər]）"
+        },
+        {
+          "sl": "zájtrk",
+          "sampleAccented": "zájtrk",
+          "samplePlain": "zajtrk",
+          "ipa": "/ˈzàːjtərk/",
+          "noteZh": "早餐（詞尾 -trk 讀 [tərk]）"
+        },
+        {
+          "sl": "pŕst",
+          "sampleAccented": "pŕst",
+          "samplePlain": "prst",
+          "ipa": "/ˈpə́rst/",
+          "noteZh": "手指（Fran.si 核對）"
+        },
+        {
+          "sl": "čŕka",
+          "sampleAccented": "čŕka",
+          "samplePlain": "črka",
+          "ipa": "/ˈt͡ʃə̀rka/",
+          "noteZh": "字母（Fran.si 核對）"
+        },
+        {
+          "sl": "vŕt",
+          "sampleAccented": "vŕt",
+          "samplePlain": "vrt",
+          "ipa": "/ˈʋə́rt/",
+          "noteZh": "花園（Fran.si 核對）"
+        }
+      ],
+      "sourceIds": [
+        "fran_trg",
+        "fran_srce",
+        "fran_trgovina",
+        "fran_zajtrk",
+        "fran_prst",
+        "fran_črka",
+        "fran_vrt"
+      ]
+    },
+    {
+      "id": "pron_polglasnik",
+      "titleZh": "半母音 polglasnik [ə]",
+      "badge": "輕短央母音",
+      "points": [
+        "polglasnik（音標 /ə/）是斯洛維尼亞語極具代表性的中央半母音，聽起來像放鬆嘴唇、很短促的「ㄜ」。",
+        "它沒有專屬字母：通常寫成字母 e（如 pès /ˈpə́s/），或是隱藏在成音節 r 前面（如 pŕst /ˈpə́rst/）。",
+        "流動現象：很多帶 polglasnik 的名詞在後面加上母音格位字尾時，這個 e 會直接消失，例如 pès（主格：狗）→ psà（所有格：狗的）。"
+      ],
+      "items": [
+        {
+          "sl": "pès",
+          "sampleAccented": "pès",
+          "samplePlain": "pes",
+          "ipa": "/ˈpə́s/",
+          "noteZh": "主格單數讀 [pəs]；所有格變為 psa（e 消失）"
+        },
+        {
+          "sl": "vŕt",
+          "sampleAccented": "vŕt",
+          "samplePlain": "vrt",
+          "ipa": "/ˈʋə́rt/",
+          "noteZh": "r 前自帶半母音 [ə]"
+        },
+        {
+          "sl": "zájtrk",
+          "sampleAccented": "zájtrk",
+          "samplePlain": "zajtrk",
+          "ipa": "/ˈzàːjtərk/",
+          "noteZh": "非重音音節 -trk 內含輕讀 [ə]"
+        }
+      ],
+      "sourceIds": [
+        "fran_pes",
+        "wiki_phonology"
+      ]
+    },
+    {
+      "id": "pron_lv_allophony",
+      "titleZh": "l 與 v 隨位置變音規則",
+      "badge": "自然口語關鍵",
+      "points": [
+        "字母 l：在母音前面讀清楚的舌尖音 [l]（如 lekárna、lúna）；但在多數本土詞的「詞尾」或「子音前」（包含動詞過去式陽性 -l），舌尖不碰上齒齦，改讀圓唇音 [w]／[ʋ]（聽起來像短 u，例如 bél 讀作 /ˈbèːʋ/、jábolko 讀作 /ˈjàːbɔʋkɔ/）。",
+        "字母 v：在母音前讀輕柔的唇齒近音 /ʋ/（比英文 v 輕，不太摩擦，如 vôda）；但在「子音前」或「詞尾」（甚至單獨當介詞 v「在…裡」時），一律讀成圓唇音 [w]／[u]（清子音前微清化），例如 vlák、zdravník、nòv。"
+      ],
+      "items": [
+        {
+          "sl": "lúna",
+          "sampleAccented": "lúna",
+          "samplePlain": "luna",
+          "ipa": "/ˈlùːna/",
+          "noteZh": "l 在母音前：維持一般舌邊音 [l]（月亮）"
+        },
+        {
+          "sl": "bél",
+          "sampleAccented": "bél",
+          "samplePlain": "bel",
+          "ipa": "/ˈbèːʋ/",
+          "noteZh": "l 在詞尾：變為圓唇音 [w]/[ʋ]（白色的）"
+        },
+        {
+          "sl": "jábolko",
+          "sampleAccented": "jábolko",
+          "samplePlain": "jabolko",
+          "ipa": "/ˈjàːbɔʋkɔ/",
+          "noteZh": "l 在子音 k 前：讀成圓唇音 [ʋ]（蘋果）"
+        },
+        {
+          "sl": "bolníšnica",
+          "sampleAccented": "bolníšnica",
+          "samplePlain": "bolnišnica",
+          "ipa": "/bɔʋˈníːʃnit͡sa/",
+          "noteZh": "l 在子音 n 前：讀成圓唇音 [ʋ]（醫院）"
+        },
+        {
+          "sl": "vôda",
+          "sampleAccented": "vôda",
+          "samplePlain": "voda",
+          "ipa": "/ˈʋɔ̀ːda/",
+          "noteZh": "v 在母音前：輕唇齒近音 /ʋ/（水）"
+        },
+        {
+          "sl": "vlák",
+          "sampleAccented": "vlák",
+          "samplePlain": "vlak",
+          "ipa": "/ˈʋláːk/",
+          "noteZh": "v 在子音 l 前：圓唇近音 [w]（火車）"
+        },
+        {
+          "sl": "nòv",
+          "sampleAccented": "nòv",
+          "samplePlain": "nov",
+          "ipa": "/ˈnɔ́ʋ/",
+          "noteZh": "v 在詞尾：圓唇音 [w]（新的）"
+        }
+      ],
+      "sourceIds": [
+        "wiki_phonology",
+        "wikt_bel",
+        "wikt_jabolko",
+        "wikt_bolnišnica",
+        "wikt_voda",
+        "wikt_vlak",
+        "wikt_nov"
+      ]
+    }
+  ],
+  "dailyPhrases": [
+    {
+      "id": "phr_greetings",
+      "topicZh": "問候與禮貌用語",
+      "sentences": [
+        {
+          "sl": "Dobro jutro!",
+          "zh": "早安！（約上午九點前）"
+        },
+        {
+          "sl": "Dober dan!",
+          "zh": "你好／日安！（白天通用正式問候）"
+        },
+        {
+          "sl": "Dober večer!",
+          "zh": "晚上好！"
+        },
+        {
+          "sl": "Živjo!",
+          "zh": "嗨！／掰掰！（朋友間最常用的口語招呼）"
+        },
+        {
+          "sl": "Hvala lepa. Prosim.",
+          "zh": "非常感謝。請／不客氣。"
+        },
+        {
+          "sl": "Nasvidenje!",
+          "zh": "再見！"
+        }
+      ]
+    },
+    {
+      "id": "phr_intro",
+      "topicZh": "自我介紹",
+      "sentences": [
+        {
+          "sl": "Ime mi je Maja.",
+          "zh": "我的名字叫瑪雅。"
+        },
+        {
+          "sl": "Prihajam iz Tajvana.",
+          "zh": "我來自臺灣。"
+        },
+        {
+          "sl": "Govorim malo slovensko.",
+          "zh": "我會說一點點斯洛維尼亞語。"
+        },
+        {
+          "sl": "Me veseli.",
+          "zh": "很高興認識你。"
+        },
+        {
+          "sl": "Oprostite, ne razumem dobro.",
+          "zh": "不好意思，我不太明白。"
+        },
+        {
+          "sl": "Lahko govorite malo počasneje, prosim?",
+          "zh": "請問您可以說慢一點嗎？"
+        }
+      ]
+    },
+    {
+      "id": "phr_shopping",
+      "topicZh": "購物",
+      "sentences": [
+        {
+          "sl": "Koliko stane to?",
+          "zh": "請問這個多少錢？"
+        },
+        {
+          "sl": "Rad bi kupil kruh in mleko.",
+          "zh": "我想買麵包和牛奶。（男性自稱）"
+        },
+        {
+          "sl": "Rada bi kupila dve jabolki.",
+          "zh": "我想買兩顆蘋果。（女性自稱）"
+        },
+        {
+          "sl": "Ali lahko plačam s kartico?",
+          "zh": "請問可以刷卡付款嗎？"
+        },
+        {
+          "sl": "Imate manjšo vrečko?",
+          "zh": "請問有小一點的袋子嗎？"
+        },
+        {
+          "sl": "Račun, prosim.",
+          "zh": "請給我收據（或帳單）。"
+        }
+      ]
+    },
+    {
+      "id": "phr_restaurant",
+      "topicZh": "餐廳與咖啡館",
+      "sentences": [
+        {
+          "sl": "Mizo za dve osebi, prosim.",
+          "zh": "請給我們兩位用的桌子。"
+        },
+        {
+          "sl": "Jedilni list, prosim.",
+          "zh": "請給我菜單。"
+        },
+        {
+          "sl": "Eno kavo z mlekom in kozarec vode, prosim.",
+          "zh": "請給我一杯拿鐵和一杯水。"
+        },
+        {
+          "sl": "Imate vegetarijansko jed?",
+          "zh": "請問有素食餐點嗎？"
+        },
+        {
+          "sl": "Zelo okusno je bilo!",
+          "zh": "剛才的餐點非常好吃！"
+        },
+        {
+          "sl": "Lahko plačam, prosim?",
+          "zh": "請問可以結帳嗎？"
+        }
+      ]
+    },
+    {
+      "id": "phr_directions",
+      "topicZh": "問路",
+      "sentences": [
+        {
+          "sl": "Oprostite, kje je glavni trg?",
+          "zh": "不好意思，請問主廣場在哪裡？"
+        },
+        {
+          "sl": "Kako pridem do železniške postaje?",
+          "zh": "請問要怎麼走到火車站？"
+        },
+        {
+          "sl": "Pojdite naravnost in nato zavijte levo.",
+          "zh": "請直走，然後向左轉。"
+        },
+        {
+          "sl": "Pri semaforju zavijte desno.",
+          "zh": "在紅綠燈處請向右轉。"
+        },
+        {
+          "sl": "Ali je daleč peš?",
+          "zh": "走路去會很遠嗎？"
+        },
+        {
+          "sl": "Tukaj je, čisto blizu.",
+          "zh": "就在這裡，非常近。"
+        }
+      ]
+    },
+    {
+      "id": "phr_transport",
+      "topicZh": "交通",
+      "sentences": [
+        {
+          "sl": "Eno vozovnico za vlak v Maribor, prosim.",
+          "zh": "請給我一張去馬里博爾的火車票。"
+        },
+        {
+          "sl": "Kdaj odpelje naslednji avtobus?",
+          "zh": "下一班公車幾點出發？"
+        },
+        {
+          "sl": "Kje je avtobusna postaja?",
+          "zh": "請問公車站在哪裡？"
+        },
+        {
+          "sl": "Ali ta avtobus pelje na letališče?",
+          "zh": "請問這班公車有開往機場嗎？"
+        },
+        {
+          "sl": "Na katerem tiru stoji vlak?",
+          "zh": "火車停在第幾月台（軌道）？"
+        }
+      ]
+    },
+    {
+      "id": "phr_hospital",
+      "topicZh": "醫院與藥局",
+      "sentences": [
+        {
+          "sl": "Potrebujem zdravnika.",
+          "zh": "我需要看醫生。"
+        },
+        {
+          "sl": "Kje je dežurna lekarna?",
+          "zh": "請問值班藥局在哪裡？"
+        },
+        {
+          "sl": "Boli me glava in imam vročino.",
+          "zh": "我頭痛而且發燒了。"
+        },
+        {
+          "sl": "Imam alergijo na penicilin.",
+          "zh": "我對盤尼西林過敏。"
+        },
+        {
+          "sl": "Vzemite eno tableto zjutraj in eno zvečer.",
+          "zh": "請早晚各服一顆藥錠。"
+        }
+      ]
+    },
+    {
+      "id": "phr_time",
+      "topicZh": "時間與日期",
+      "sentences": [
+        {
+          "sl": "Koliko je ura?",
+          "zh": "現在幾點鐘？"
+        },
+        {
+          "sl": "Ura je točno osem.",
+          "zh": "現在剛好八點整。"
+        },
+        {
+          "sl": "Dobimo se ob pol desetih.",
+          "zh": "我們九點半見。（注意：pol desetih 是十點的一半＝九點半）"
+        },
+        {
+          "sl": "Danes je ponedeljek, jutri je torek.",
+          "zh": "今天是星期一，明天是星期二。"
+        },
+        {
+          "sl": "Kdaj je trgovina odprta?",
+          "zh": "商店什麼時候營業？"
+        }
+      ]
+    },
+    {
+      "id": "phr_numbers",
+      "topicZh": "數字與計數",
+      "sentences": [
+        {
+          "sl": "nič, ena, dve, tri, štiri, pet",
+          "zh": "0、1、2、3、4、5"
+        },
+        {
+          "sl": "šest, sedem, osem, devet, deset",
+          "zh": "6、7、8、9、10"
+        },
+        {
+          "sl": "enajst, dvanajst, dvajset, sto",
+          "zh": "11、12、20、100"
+        },
+        {
+          "sl": "Enaindvajset evrov, prosim.",
+          "zh": "總共二十一歐元，謝謝。（個位數先唸：一與二十）"
+        },
+        {
+          "sl": "Moja telefonska številka je nič štiri ena ...",
+          "zh": "我的電話號碼是 041..."
+        }
+      ]
+    }
+  ],
+  "grammar": [
+    {
+      "id": "gram_gender",
+      "titleZh": "1. 名詞性別（陽性／陰性／中性）",
+      "summaryZh": "看單數主格的「最後一個字母」，九成都能直接判斷性別。",
+      "rules": [
+        "陽性（moški spol）：大多以「子音」結尾，例如 vlák（火車）、čáj（茶）、študènt（男學生）。",
+        "陰性（ženski spol）：大多以「-a」結尾，例如 káva（咖啡）、híša（房子）、knjíga（書）；少數以子音結尾如 nóč（夜晚）。",
+        "中性（srednji spol）：大多以「-o」或「-e」結尾，例如 mésto（城市）、mléko（牛奶）、srcé（心）。"
+      ],
+      "examples": [
+        {
+          "sl": "To je nov avto.",
+          "zh": "這是一輛新汽車。（陽性：nov + avto）"
+        },
+        {
+          "sl": "To je dobra kava.",
+          "zh": "這是好喝的咖啡。（陰性：dobra + kava）"
+        },
+        {
+          "sl": "To je veliko mesto.",
+          "zh": "這是一座大城市。（中性：veliko + mesto）"
+        }
+      ]
+    },
+    {
+      "id": "gram_number",
+      "titleZh": "2. 單數 ／ 雙數 ／ 複數",
+      "summaryZh": "斯洛維尼亞語保留了獨特的「雙數（dvojina）」：只要剛好是 2 個人或 2 樣東西，就用雙數！",
+      "rules": [
+        "單數（ednina，1 個）：en avtobus（一班公車）、ena kava（一杯咖啡）、eno jabolko（一顆蘋果）。",
+        "雙數（dvojina，剛好 2 個）：dva avtobusa（兩班公車，陽性加 -a）、dve kavi（兩杯咖啡，陰性 -a 變 -i）、dve jabolki（兩顆蘋果，中性 -o 變 -i）。",
+        "複數（množina，3 個或以上）：trije avtobusi（三班公車，陽性加 -i）、tri kave（三杯咖啡，陰性 -a 變 -e）、tri jabolka（三顆蘋果，中性 -o 變 -a）。"
+      ],
+      "examples": [
+        {
+          "sl": "Ena kava, prosim.",
+          "zh": "請給我一杯咖啡。（單數）"
+        },
+        {
+          "sl": "Dve kavi, prosim.",
+          "zh": "請給我們兩杯咖啡。（雙數）"
+        },
+        {
+          "sl": "Tri kave, prosim.",
+          "zh": "請給我們三杯咖啡。（複數）"
+        }
+      ]
+    },
+    {
+      "id": "gram_cases",
+      "titleZh": "3. 六格概念直覺入門",
+      "summaryZh": "先不用背整張詞尾表！所謂「六格」，只是用字尾告訴你這個名詞在句子裡扮演什麼角色：",
+      "rules": [
+        "第 1 格 主格（Kdo / Kaj? 誰／什麼）：句子的主角，也就是字典原形，如 Kava je dobra.（咖啡很好喝）。",
+        "第 2 格 所有格（Koga / Česa? 誰的／沒有什麼）：表示「…的」或否定「沒有…」，也接在 brez（無）後，如 Kava brez mleka.（不加牛奶的咖啡）。",
+        "第 3 格 與格（Komu / Čemu? 給誰／往哪個目標）：表示「給某人」，如 Dam knjigo prijatelju.（我把書給朋友）。",
+        "第 4 格 受格（Koga / Kaj? 把什麼／往哪裡去）：動作的直接對象或移動目的地，如 Pijem kavo.（我喝咖啡，陰性 -a 變 -o）。",
+        "第 5 格 處所格（Pri kom / V čem? 在哪裡）：一定要搭配介詞 v / na / pri，如 Živim v mestu.（我住在城裡）。",
+        "第 6 格 工具格（S kom / S čim? 和誰／用什麼）：搭配 s / z 表示「和…一起」或「加了…」，如 Kava z mlekom.（加牛奶的咖啡）。"
+      ],
+      "examples": [
+        {
+          "sl": "Pijem kavo.",
+          "zh": "我喝咖啡。（第 4 格受格：kava → kavo）"
+        },
+        {
+          "sl": "Kava brez sladkorja, prosim.",
+          "zh": "請給我無糖咖啡。（第 2 格所有格：sladkor → sladkorja）"
+        },
+        {
+          "sl": "Eno kavo z mlekom, prosim.",
+          "zh": "請給我一杯加牛奶的咖啡。（第 6 格工具格：mleko → z mlekom）"
+        }
+      ]
+    },
+    {
+      "id": "gram_present",
+      "titleZh": "4. 基本動詞現在式（biti 與一般動詞）",
+      "summaryZh": "斯洛維尼亞語通常會省略主詞代名詞（我、你、他），因為動詞字尾已經標明是誰做的。",
+      "rules": [
+        "最重要動詞 biti（是）：jaz sem（我是）、ti si（你是）、on/ona je（他／她是）；midva sva（我們倆是）、vidva sta（你們倆是）、onadva sta（他們倆是）；mi smo（我們是）、vi ste（你們／您是）、oni so（他們是）。",
+        "一般規則動詞（如 delati 工作、govoriti 說話）：去掉字尾後依人稱加上 -m（我）、-š（你）、無字尾（他／她）、-va（我們倆）、-ta（你們倆／他們倆）、-mo（我們）、-te（你們／您）、-jo（他們）。"
+      ],
+      "examples": [
+        {
+          "sl": "Jaz sem iz Tajvana. Kdo ste vi?",
+          "zh": "我來自臺灣。請問您是哪位？（您／敬稱用複數 ste）"
+        },
+        {
+          "sl": "Midva sva študenta.",
+          "zh": "我們兩個人是大學生。（雙數 sva）"
+        },
+        {
+          "sl": "Govorim slovensko, on pa govori angleško.",
+          "zh": "我說斯洛維尼亞語，而他說英語。（govorim / govori）"
+        }
+      ]
+    },
+    {
+      "id": "gram_questions",
+      "titleZh": "5. 疑問句（Ali 與常見疑問詞）",
+      "summaryZh": "造疑問句非常直接：是非問句在句首加 Ali（口語也可省略直接拉高語調），特殊問句把疑問詞放句首。",
+      "rules": [
+        "是非問句：Ali + 陳述句？例如 Ali govorite angleško?（請問您說英語嗎？）",
+        "5 個必備疑問詞：Kdo（誰）、Kaj（什麼）、Kje（在哪裡）、Kdaj（什麼時候）、Koliko（多少）。"
+      ],
+      "examples": [
+        {
+          "sl": "Ali imate prosto mizo?",
+          "zh": "請問你們有空桌嗎？"
+        },
+        {
+          "sl": "Kje je avtobusna postaja?",
+          "zh": "公車站在哪裡？"
+        },
+        {
+          "sl": "Koliko stane vozovnica?",
+          "zh": "車票多少錢？"
+        }
+      ]
+    },
+    {
+      "id": "gram_negation",
+      "titleZh": "6. 否定句（ne 與 nisem / ni）",
+      "summaryZh": "一般動詞只要在前面分開加 ne；只有「是（biti）」與「有（imeti）」有特別合寫形式。",
+      "rules": [
+        "一般動詞：ne + 動詞（分開寫），例如 Ne razumem.（我不懂）、Ne govorim nemško.（我不會說德語）。",
+        "動詞 biti（是）否定要合寫：nisem（我不是）、nisi（你不是）、ni（他／她／它不是）、nisva（我們倆不是）、nismo（我們不是）、niste（您／你們不是）、niso（他們不是）。",
+        "動詞 imeti（有）的否定：imam（我有）→ nimam（我沒有）；「某處沒有某物」直接用 ni + 第 2 格。"
+      ],
+      "examples": [
+        {
+          "sl": "Oprostite, ne razumem.",
+          "zh": "不好意思，我聽不懂。"
+        },
+        {
+          "sl": "Danes nisem v šoli.",
+          "zh": "我今天不在學校。"
+        },
+        {
+          "sl": "Žal nimam drobiža.",
+          "zh": "抱歉，我沒有零錢。"
+        }
+      ]
+    }
+  ]
+}
