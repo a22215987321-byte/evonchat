@@ -4499,11 +4499,11 @@ function ChatSession({ user }) {
           {/* Feed + 對話 + 排程：跟資料夾拖拉排序清單是分開的資料來源，永遠釘在
               最上方（跟 topItems 不同，不能被拖進資料夾）。 */}
           <div style={{ padding: "4px 4px 0 10px" }}>
-            <NavItem icon="📰" iconImg="/icons/feed.png" iconBg="linear-gradient(135deg,#ec4899,#f59e0b)" label="動態消息" sublabel="查看好友動態"
+            <NavItem icon="📰" iconImg="/icons/feed.png" iconImgFull hoverAccent="orange" iconBg="linear-gradient(135deg,#ec4899,#f59e0b)" label="動態消息" sublabel="查看好友動態"
               active={isTabActive("feed")} onClick={() => openTab("feed")} />
           </div>
           <div style={{ padding: "4px 4px 0 10px" }}>
-            <NavItem icon="💬" iconImg="/icons/conversations.png" iconBg="linear-gradient(135deg,var(--accent-2),#a855f7)" label="對話" sublabel="公共大廳・群組・好友"
+            <NavItem icon="💬" iconImg="/icons/conversations.png" iconImgFull hoverAccent="purple" iconBg="linear-gradient(135deg,var(--accent-2),#a855f7)" label="對話" sublabel="公共大廳・群組・好友"
               active={isTabActive("conversations")} onClick={() => openTab("conversations")} />
           </div>
           <div style={{ padding: "4px 4px 6px 10px" }} data-schedule-entry="desktop">
