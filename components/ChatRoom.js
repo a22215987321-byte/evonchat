@@ -4248,6 +4248,7 @@ function ChatSession({ user }) {
                 之前是另一顆按鈕、只會開個人資料編輯，選單本身在手機上完全打不開。
                 改成直接掛同一個 ThemeToggle，跟桌面版共用同一份選單內容。 */}
             <ThemeToggle {...workspaceSettings} mode="inline" onOpenProfile={() => setShowProfile(true)}
+              profile={myProfile} friends={myFriends} onSelectFriend={openFriendTab}
               msgFontSize={msgFontSize} onChangeMsgFontSize={setMsgFontSize}
               onResetMsgFontSize={() => { setMsgFontSize(DEFAULT_MSG_FONT_SIZE); resetPanelWidths(); }} />
           </div>
@@ -4421,6 +4422,7 @@ function ChatSession({ user }) {
                 </div>
               </div>
               <ThemeToggle {...workspaceSettings} mode="inline" onOpenProfile={() => setShowProfile(true)}
+                profile={myProfile} friends={myFriends} onSelectFriend={openFriendTab}
                 msgFontSize={msgFontSize} onChangeMsgFontSize={setMsgFontSize}
                 onResetMsgFontSize={() => { setMsgFontSize(DEFAULT_MSG_FONT_SIZE); resetPanelWidths(); }} />
             </div>
@@ -4441,6 +4443,7 @@ function ChatSession({ user }) {
                 </div>
                 <div style={{ display: "flex", gap: 4, alignItems: "center" }}>
                   <ThemeToggle {...workspaceSettings} mode="inline" onOpenProfile={() => setShowProfile(true)}
+                    profile={myProfile} friends={myFriends} onSelectFriend={openFriendTab}
                     msgFontSize={msgFontSize} onChangeMsgFontSize={setMsgFontSize}
                     onResetMsgFontSize={() => { setMsgFontSize(DEFAULT_MSG_FONT_SIZE); resetPanelWidths(); }} />
                 </div>

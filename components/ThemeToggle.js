@@ -1,14 +1,15 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/router";
-import { auth } from "../lib/firebase";
+import { auth, db } from "../lib/firebase";
 import { onAuthStateChanged } from "firebase/auth";
+import { doc, getDoc } from "firebase/firestore";
 import PortalPopover from "./PortalPopover";
 import { CHAT_WORLDS, getWorldById, getSavedWorldId, getSavedVariantId, applyWorld } from "../lib/chatWorlds";
 import { getSavedAccounts } from "../lib/accountSwitcher";
 import { restoreAccountSession, beginAccountLogin, logoutCurrentAccount } from "../lib/accountSessions";
 import { toast } from "../lib/toast";
-import { getLoginLabel } from '../lib/usernameAuth';
+import { getLoginLabel } from "../lib/usernameAuth";
 import SpanishConjugationSettings from "./SpanishConjugationSettings";
 
 // hidden:true 的主題暫時不在選單裡顯示（先隱藏、不是刪除）——如果使用者
@@ -36,6 +37,63 @@ const PASTEL_PALETTES = [
 const PASTEL_PALETTE_IDS = PASTEL_PALETTES.map(p => p.id);
 const DEFAULT_PASTEL_PALETTE = "mist-blue";
 
+function getStatusMeta(status) {
+  switch (status) {
+    case "online": return { label: "線上", color: "#22c55e" };
+    case "away": return { label: "離開", color: "#eab308" };
+    case "dnd": return { label: "勿擾", color: "#ef4444" };
+    default: return { label: "離線", color: "#6b7280" };
+  }
+}
+
+function AvatarCircle({ avatarImage, avatar, color, size = 40, status }) {
+  const statusMeta = status !== undefined ? getStatusMeta(status) : null;
+  const dotSize = size >= 44 ? 11 : 10;
+  return (
+    <div style={{ position: "relative", flexShrink: 0, width: size, height: size }}>
+      {avatarImage ? (
+        <img
+          src={avatarImage}
+          alt="頭像"
+          style={{ width: size, height: size, borderRadius: "50%", objectFit: "cover", display: "block" }}
+        />
+      ) : (
+        <div
+          style={{
+            width: size,
+            height: size,
+            borderRadius: "50%",
+            background: color || "var(--accent)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            fontSize: Math.round(size * 0.5),
+          }}
+        >
+          {avatar || "😊"}
+        </div>
+      )}
+      {statusMeta && (
+        <span
+          role="img"
+          aria-label={statusMeta.label}
+          title={statusMeta.label}
+          style={{
+            position: "absolute",
+            bottom: 0,
+            right: 0,
+            width: dotSize,
+            height: dotSize,
+            borderRadius: "50%",
+            background: statusMeta.color,
+            border: "2px solid var(--panel)",
+          }}
+        />
+      )}
+    </div>
+  );
+}
+
 function applyTheme(next) {
   localStorage.setItem("theme", next);
   if (next === "default") document.documentElement.removeAttribute("data-theme");
@@ -50,6 +108,7 @@ function applyPalette(id) {
 function PaletteSwatch({ palette, selected, onSelect }) {
   return (
     <button
+      type="button"
       onClick={() => onSelect(palette.id)}
       aria-label={`${palette.label}配色${selected ? "（目前選中）" : ""}`}
       aria-pressed={selected}
@@ -83,12 +142,10 @@ function PaletteGrid({ selected, onSelect }) {
   );
 }
 
-// Same swatch-grid interaction as PaletteSwatch/PaletteGrid above, but each
-// swatch previews an actual thumbnail crop of the world image instead of a
-// flat color circle. "無背景" has no thumbnail — falls back to its own emoji.
 function WorldSwatch({ world, thumbSrc, selected, onSelect }) {
   return (
     <button
+      type="button"
       onClick={() => onSelect(world.id)}
       aria-label={`${world.label}${selected ? "（目前選中）" : ""}`}
       aria-pressed={selected}
@@ -123,13 +180,11 @@ function WorldGrid({ selected, onSelect }) {
   );
 }
 
-// Sub-picker shown only for worlds with more than one image (currently just
-// 水世界's 皇宮/小怪物) — same swatch style, one level deeper.
 function WorldVariantGrid({ world, selected, onSelect }) {
   return (
     <div role="group" aria-label={`選擇${world.label}款式`} style={{ display: "flex", gap: 4, padding: "0 8px 10px", justifyContent: "center" }}>
       {world.variants.map(v => (
-        <button key={v.id} onClick={() => onSelect(v.id)}
+        <button key={v.id} type="button" onClick={() => onSelect(v.id)}
           aria-label={`${v.label}${selected === v.id ? "（目前選中）" : ""}`} aria-pressed={selected === v.id}
           style={{
             display: "flex", flexDirection: "column", alignItems: "center", gap: 4, padding: 4,
@@ -145,7 +200,7 @@ function WorldVariantGrid({ world, selected, onSelect }) {
   );
 }
 
-function SettingsSurface({ isPill, open, anchorRef, openUp, onClose, bodyRef, children }) {
+function SettingsSurface({ isPill, open, anchorRef, openUp, onClose, bodyRef, leftContent, rightContent, children }) {
   if (isPill) {
     return (
       <PortalPopover anchorRef={anchorRef} open={open} onClose={onClose}
@@ -177,6 +232,7 @@ function SettingsSurface({ isPill, open, anchorRef, openUp, onClose, bodyRef, ch
   if (!open || typeof document === "undefined") return null;
 
   // 尺寸對齊「專案檔案」寬版視窗（ProjectFilesPanel：min(90vw, 1180px) × min(86vh, 820px)）
+  // 三欄設計：左欄（左上角頭像/名字/狀態 + 固定收起的主題與背景等設定）、中間空白預留區、右欄好友清單。
   return createPortal(
     <div
       className="settings-modal-overlay"
@@ -218,10 +274,15 @@ function SettingsSurface({ isPill, open, anchorRef, openUp, onClose, bodyRef, ch
         <style>{`
           .profile-settings-menu button:focus-visible, .workspace-layout-settings input:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
           .settings-modal-close:hover { background: var(--panel-hover); color: var(--text); }
-          .profile-settings-body::-webkit-scrollbar { width: 6px; }
-          .profile-settings-body::-webkit-scrollbar-track { background: transparent; }
-          .profile-settings-body::-webkit-scrollbar-thumb { background: rgba(120, 120, 130, 0.42); border-radius: 999px; }
-          @media (max-width: 720px) {
+          .idcard-scroll::-webkit-scrollbar { width: 6px; }
+          .idcard-scroll::-webkit-scrollbar-track { background: transparent; }
+          .idcard-scroll::-webkit-scrollbar-thumb { background: rgba(120, 120, 130, 0.42); border-radius: 999px; }
+          .idcard-friend-btn:hover { background: var(--panel-hover); }
+          .idcard-columns { display: flex; flex: 1; min-height: 0; overflow: hidden; }
+          .idcard-col-left { width: 296px; flex-shrink: 0; border-right: 1px solid var(--border-soft); overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; }
+          .idcard-col-center { flex: 1; min-width: 0; background: var(--panel); overflow-y: auto; }
+          .idcard-col-right { width: 264px; flex-shrink: 0; border-left: 1px solid var(--border-soft); display: flex; flex-direction: column; min-height: 0; }
+          @media (max-width: 780px) {
             .settings-modal-overlay { padding: 0 !important; }
             .settings-modal-overlay .profile-settings-menu {
               width: 100% !important;
@@ -231,6 +292,10 @@ function SettingsSurface({ isPill, open, anchorRef, openUp, onClose, bodyRef, ch
               border-radius: 0 !important;
               border: none !important;
             }
+            .idcard-columns { flex-direction: column; overflow-y: auto; }
+            .idcard-col-left { width: 100%; border-right: none; border-bottom: 1px solid var(--border-soft); overflow-y: visible; }
+            .idcard-col-center { display: none; }
+            .idcard-col-right { width: 100%; border-left: none; }
           }
         `}</style>
         <div
@@ -238,19 +303,19 @@ function SettingsSurface({ isPill, open, anchorRef, openUp, onClose, bodyRef, ch
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
-            height: 66,
+            height: 58,
             flexShrink: 0,
-            padding: "0 16px 0 22px",
+            padding: "0 14px 0 20px",
             borderBottom: "1px solid var(--border-soft)",
           }}
         >
-          <div style={{ fontSize: 24, fontWeight: 700, letterSpacing: "-0.01em", color: "var(--text)" }}>設定</div>
+          <div style={{ fontSize: 18, fontWeight: 700, letterSpacing: "-0.01em", color: "var(--text)" }}>個人身份證</div>
           <button
             type="button"
             className="settings-modal-close"
             onClick={onClose}
             title="關閉"
-            aria-label="關閉設定"
+            aria-label="關閉個人身份證"
             style={{
               background: "none",
               border: "none",
@@ -269,17 +334,14 @@ function SettingsSurface({ isPill, open, anchorRef, openUp, onClose, bodyRef, ch
             ✕
           </button>
         </div>
-        <div
-          ref={bodyRef}
-          className="profile-settings-body"
-          style={{
-            flex: 1,
-            minHeight: 0,
-            overflowY: "auto",
-            overscrollBehavior: "contain",
-          }}
-        >
-          {children}
+        <div ref={bodyRef} className="idcard-columns">
+          <aside className="idcard-col-left idcard-scroll">
+            {leftContent}
+          </aside>
+          <div className="idcard-col-center" aria-label="中央保留區" />
+          <aside className="idcard-col-right">
+            {rightContent}
+          </aside>
         </div>
       </div>
     </div>,
@@ -287,17 +349,35 @@ function SettingsSurface({ isPill, open, anchorRef, openUp, onClose, bodyRef, ch
   );
 }
 
-export default function ThemeToggle({ mode = "floating", label, onOpenProfile, openUp = false, msgFontSize, onChangeMsgFontSize, onResetMsgFontSize,
-  keepWorkspaceTabs = true, onKeepWorkspaceTabsChange, workspaceLayout = "split", onWorkspaceLayoutChange }) {
+export default function ThemeToggle({
+  mode = "floating",
+  label,
+  onOpenProfile,
+  openUp = false,
+  msgFontSize,
+  onChangeMsgFontSize,
+  onResetMsgFontSize,
+  keepWorkspaceTabs = true,
+  onKeepWorkspaceTabsChange,
+  workspaceLayout = "split",
+  onWorkspaceLayoutChange,
+  profile,
+  friends,
+  onSelectFriend,
+}) {
   const [theme, setTheme] = useState("default");
   const [pastelPalette, setPastelPalette] = useState(DEFAULT_PASTEL_PALETTE);
   const [chatWorld, setChatWorld] = useState("none");
   const [chatWorldVariant, setChatWorldVariant] = useState(null);
   const [open, setOpen] = useState(false);
+  const [themesOpen, setThemesOpen] = useState(false);
+  const [worldsOpen, setWorldsOpen] = useState(false);
   const [spanishSettingsOpen, setSpanishSettingsOpen] = useState(false);
   const [loggedIn, setLoggedIn] = useState(false);
   const [savedAccounts, setSavedAccounts] = useState([]);
   const [switching, setSwitching] = useState(false);
+  const [fetchedProfile, setFetchedProfile] = useState(null);
+  const [fetchedFriends, setFetchedFriends] = useState([]);
   const buttonRef = useRef(null);
   const modalBodyRef = useRef(null);
   const workspaceLayoutName = useId();
@@ -309,10 +389,6 @@ export default function ThemeToggle({ mode = "floating", label, onOpenProfile, o
     if (THEMES.some(t => t.id === saved)) {
       setTheme(saved);
     } else {
-      // Mirrors the inline script in pages/_document.js: with no explicit
-      // choice saved, the OS dark-mode preference decides what's actually
-      // showing, so reflect that here instead of always showing "淺色預設"
-      // as checked.
       const prefersDark = window.matchMedia?.("(prefers-color-scheme: dark)").matches;
       setTheme(prefersDark ? "neon" : "default");
     }
@@ -324,29 +400,60 @@ export default function ThemeToggle({ mode = "floating", label, onOpenProfile, o
     const savedVariant = getSavedVariantId(savedWorld);
     setChatWorld(savedWorld);
     setChatWorldVariant(savedVariant);
-    // Unlike theme/palette (already set on <html> by the anti-flicker inline
-    // script in _document.js before React even mounts), nothing has applied
-    // the saved world's CSS variable yet — this is the first thing that does.
     applyWorld(savedWorld, savedVariant);
   }, []);
 
   useEffect(() => onAuthStateChanged(auth, u => setLoggedIn(!!u)), []);
 
-  // Refresh the switcher list each time the menu opens, so a nickname/avatar
-  // change made just now (which also re-saves the entry — see pages/index.js)
-  // shows up without needing a full reload.
-  // MUST stay above the "floating + loggedIn" early return below — every
-  // hook has to run unconditionally on every render (Rules of Hooks); this
-  // one used to sit after that return and only ran when it *didn't* fire,
-  // which crashed the whole app the moment loggedIn flipped true on any
-  // page using mode="floating" ("Rendered fewer hooks than expected").
+  // 每次開啟時更新已儲存帳號列表，並確保「主題顏色」與「聊天背景」維持預設收起狀態。
   useEffect(() => {
-    if (open) setSavedAccounts(getSavedAccounts());
+    if (open) {
+      setSavedAccounts(getSavedAccounts());
+      setThemesOpen(false);
+      setWorldsOpen(false);
+    }
   }, [open]);
 
   const isPill = mode === "floating" || mode === "card";
 
-  // 內嵌設定方塊改成置中大視窗後，維持原本開啟即聚焦第一個設定項與 Esc 關閉還原焦點的行為。
+  // 若呼叫端未傳入 profile / friends（例如 /feed 或 /profile 頁），開啟視窗時從 Firestore 補讀。
+  useEffect(() => {
+    if (!open || isPill || !loggedIn) return;
+    const uid = auth.currentUser?.uid;
+    if (!uid) return;
+    if (profile && Array.isArray(friends)) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const snap = await getDoc(doc(db, "users", uid));
+        if (!snap.exists() || cancelled) return;
+        const data = { uid, ...snap.data() };
+        if (!profile) setFetchedProfile(data);
+        if (!Array.isArray(friends)) {
+          const friendIds = Array.isArray(data.friends) ? data.friends : [];
+          if (friendIds.length === 0) {
+            if (!cancelled) setFetchedFriends([]);
+          } else {
+            const docs = await Promise.all(
+              friendIds.map(fid => getDoc(doc(db, "users", fid)).catch(() => null))
+            );
+            if (!cancelled) {
+              setFetchedFriends(
+                docs
+                  .filter(d => d && d.exists())
+                  .map(d => ({ uid: d.id, ...d.data() }))
+              );
+            }
+          }
+        }
+      } catch {
+        // 靜默忽略，避免影響設定操作
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [open, isPill, loggedIn, profile, friends]);
+
+  // 內嵌方塊改成置中大視窗後，維持開啟聚焦與 Esc 關閉還原焦點。
   useEffect(() => {
     if (!open || isPill) return;
     modalBodyRef.current?.querySelector("button:not(:disabled), [href], input")?.focus({ preventScroll: true });
@@ -360,25 +467,14 @@ export default function ThemeToggle({ mode = "floating", label, onOpenProfile, o
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [open, isPill, closeMenu]);
 
-  // Once logged in, the sidebar's own settings button takes over — avoid two settings buttons on screen.
   if (mode === "floating" && loggedIn) return null;
-
-  // "card" 模式跟 "floating" 長得一模一樣（同一顆膠囊鈕、同一份選單），差別
-  // 只在定位方式：floating 用 position:fixed 貼在瀏覽器視窗角落，card 用
-  // position:relative 留在呼叫端的容器裡。登入頁用 card，讓風格鈕跟登入／
-  // 註冊卡屬於同一個區塊、右緣對齊，而不是浮在視窗角落。
 
   const selectTheme = (id) => {
     setTheme(id);
     applyTheme(id);
     if (id === "pastel-pearl") {
-      // First-ever pick with nothing saved yet: persist the default palette
-      // immediately so a refresh right after this click still restores the
-      // same look via the anti-flicker script instead of guessing again.
       if (!localStorage.getItem("pastelPalette")) applyPalette(pastelPalette);
-      // Keep the menu open so the palette grid (rendered below, since
-      // theme === "pastel-pearl") is reachable in the same interaction.
-    } else {
+    } else if (isPill) {
       setOpen(false);
     }
   };
@@ -386,7 +482,7 @@ export default function ThemeToggle({ mode = "floating", label, onOpenProfile, o
   const selectPalette = (id) => {
     setPastelPalette(id);
     applyPalette(id);
-    setOpen(false);
+    if (isPill) setOpen(false);
   };
 
   const selectWorld = (id) => {
@@ -396,19 +492,17 @@ export default function ThemeToggle({ mode = "floating", label, onOpenProfile, o
       const variant = getSavedVariantId(id);
       setChatWorldVariant(variant);
       applyWorld(id, variant);
-      // Keep the menu open so 水世界's variant row (rendered below) is
-      // reachable in the same interaction — same reasoning as pastel-pearl.
     } else {
       setChatWorldVariant(null);
       applyWorld(id, null);
-      setOpen(false);
+      if (isPill) setOpen(false);
     }
   };
 
   const selectWorldVariant = (variantId) => {
     setChatWorldVariant(variantId);
     applyWorld(chatWorld, variantId);
-    setOpen(false);
+    if (isPill) setOpen(false);
   };
 
   const openProfile = () => {
@@ -436,17 +530,430 @@ export default function ThemeToggle({ mode = "floating", label, onOpenProfile, o
     finally { setSwitching(false); }
   };
 
-  const showPaletteGrid = open && theme === "pastel-pearl";
+  const activeProfile = profile || fetchedProfile || null;
+  const activeFriends = Array.isArray(friends) ? friends : fetchedFriends;
+  const currentThemeObj = THEMES.find(t => t.id === theme) || VISIBLE_THEMES[0];
+  const currentWorldObj = getWorldById(chatWorld) || CHAT_WORLDS[0];
+  const showPaletteGrid = open && theme === "pastel-pearl" && (isPill || themesOpen);
+  const myStatusMeta = getStatusMeta(activeProfile?.status || "online");
+  const mySubline = activeProfile?.statusText || activeProfile?.signature || "";
+
+  const identityCard = (loggedIn || activeProfile) && !isPill && (
+    <div
+      style={{
+        padding: "14px 14px 12px",
+        borderBottom: "1px solid var(--border-soft)",
+        display: "flex",
+        alignItems: "center",
+        gap: 11,
+      }}
+    >
+      <button
+        type="button"
+        onClick={openProfile}
+        title="編輯個人資料"
+        style={{ background: "none", border: "none", padding: 0, cursor: "pointer", flexShrink: 0 }}
+      >
+        <AvatarCircle
+          avatarImage={activeProfile?.avatarImage}
+          avatar={activeProfile?.avatar}
+          color={activeProfile?.color}
+          size={46}
+          status={activeProfile?.status || "online"}
+        />
+      </button>
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 6, minWidth: 0 }}>
+          <span
+            style={{
+              fontWeight: 700,
+              fontSize: 15,
+              color: "var(--text)",
+              overflow: "hidden",
+              textOverflow: "ellipsis",
+              whiteSpace: "nowrap",
+            }}
+          >
+            {activeProfile?.nickname || getLoginLabel(auth.currentUser?.email || "") || "使用者"}
+          </span>
+          <span
+            style={{
+              fontSize: 11,
+              fontWeight: 600,
+              color: myStatusMeta.color,
+              flexShrink: 0,
+            }}
+          >
+            {myStatusMeta.label}
+          </span>
+        </div>
+        {mySubline && (
+          <div
+            style={{
+              fontSize: 12,
+              color: "var(--text-muted)",
+              overflow: "hidden",
+              textOverflow: "ellipsis",
+              whiteSpace: "nowrap",
+              marginTop: 2,
+            }}
+          >
+            {mySubline}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+
+  const collapsibleThemeSection = (
+    <div style={{ borderBottom: "1px solid var(--border-soft)" }}>
+      <button
+        type="button"
+        onClick={() => setThemesOpen(v => !v)}
+        aria-expanded={themesOpen}
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: 8,
+          width: "100%",
+          minHeight: 42,
+          padding: "9px 14px",
+          background: "none",
+          border: "none",
+          color: "var(--text)",
+          fontSize: 13,
+          cursor: "pointer",
+          textAlign: "left",
+        }}
+        onMouseEnter={e => e.currentTarget.style.background = "var(--panel-hover)"}
+        onMouseLeave={e => e.currentTarget.style.background = "none"}
+      >
+        <span style={{ fontWeight: 600 }}>主題顏色</span>
+        <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12, color: "var(--text-muted)" }}>
+          <span>{currentThemeObj?.label}</span>
+          <span aria-hidden="true" style={{ fontSize: 11 }}>{themesOpen ? "▾" : "▸"}</span>
+        </span>
+      </button>
+      {themesOpen && (
+        <div style={{ paddingBottom: 4 }}>
+          {VISIBLE_THEMES.map(t => (
+            <button
+              key={t.id}
+              type="button"
+              onClick={() => selectTheme(t.id)}
+              style={{
+                display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, width: "100%",
+                padding: "8px 18px", background: "none", border: "none",
+                color: "var(--text)", fontSize: 13, textAlign: "left", cursor: "pointer",
+                userSelect: "text", WebkitUserSelect: "text",
+              }}
+              onMouseEnter={e => e.currentTarget.style.background = "var(--panel-hover)"}
+              onMouseLeave={e => e.currentTarget.style.background = "none"}
+            >
+              <span>{t.label}</span>
+              {theme === t.id && <span>✓</span>}
+            </button>
+          ))}
+          {showPaletteGrid && (
+            <PaletteGrid selected={pastelPalette} onSelect={selectPalette} />
+          )}
+        </div>
+      )}
+    </div>
+  );
+
+  const collapsibleWorldSection = (
+    <div style={{ borderBottom: "1px solid var(--border-soft)" }}>
+      <button
+        type="button"
+        onClick={() => setWorldsOpen(v => !v)}
+        aria-expanded={worldsOpen}
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: 8,
+          width: "100%",
+          minHeight: 42,
+          padding: "9px 14px",
+          background: "none",
+          border: "none",
+          color: "var(--text)",
+          fontSize: 13,
+          cursor: "pointer",
+          textAlign: "left",
+        }}
+        onMouseEnter={e => e.currentTarget.style.background = "var(--panel-hover)"}
+        onMouseLeave={e => e.currentTarget.style.background = "none"}
+      >
+        <span style={{ fontWeight: 600 }}>聊天背景</span>
+        <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12, color: "var(--text-muted)" }}>
+          <span>{currentWorldObj?.label}</span>
+          <span aria-hidden="true" style={{ fontSize: 11 }}>{worldsOpen ? "▾" : "▸"}</span>
+        </span>
+      </button>
+      {worldsOpen && (
+        <div>
+          <WorldGrid selected={chatWorld} onSelect={selectWorld} />
+          {chatWorld === "water" && (
+            <WorldVariantGrid world={getWorldById("water")} selected={chatWorldVariant} onSelect={selectWorldVariant} />
+          )}
+        </div>
+      )}
+    </div>
+  );
+
+  const sharedSettingsItems = (
+    <>
+      {identityCard}
+
+      {loggedIn && (
+        <button
+          type="button"
+          onClick={openProfile}
+          style={{
+            display: "flex", alignItems: "center", gap: 8, width: "100%",
+            padding: "10px 14px", background: "none", border: "none",
+            borderBottom: "1px solid var(--border-soft)", color: "var(--text)",
+            fontSize: 13, textAlign: "left", cursor: "pointer",
+            userSelect: "text", WebkitUserSelect: "text",
+          }}
+          onMouseEnter={e => e.currentTarget.style.background = "var(--panel-hover)"}
+          onMouseLeave={e => e.currentTarget.style.background = "none"}
+        >
+          👤 個人資料設定
+        </button>
+      )}
+
+      {loggedIn && savedAccounts.filter(a => a.uid !== auth.currentUser?.uid).length > 0 && (
+        <div style={{ borderBottom: "1px solid var(--border-soft)", padding: "6px 0" }}>
+          {savedAccounts.filter(a => a.uid !== auth.currentUser?.uid).map(a => (
+            <button key={a.uid} type="button" disabled={switching} onClick={() => switchToAccount(a)}
+              style={{
+                display: "flex", alignItems: "center", gap: 8, width: "100%",
+                padding: "8px 14px", background: "none", border: "none",
+                color: "var(--text)", fontSize: 13, textAlign: "left", cursor: "pointer",
+                userSelect: "text", WebkitUserSelect: "text",
+              }}
+              onMouseEnter={e => e.currentTarget.style.background = "var(--panel-hover)"}
+              onMouseLeave={e => e.currentTarget.style.background = "none"}>
+              {a.avatarImage ? (
+                <img src={a.avatarImage} alt="" style={{ width: 22, height: 22, borderRadius: "50%", objectFit: "cover", flexShrink: 0 }} />
+              ) : (
+                <span style={{ width: 22, height: 22, borderRadius: "50%", background: a.color || "var(--accent)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, flexShrink: 0 }}>{a.avatar || "😊"}</span>
+              )}
+              <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{a.nickname || getLoginLabel(a.email)}</span>
+            </button>
+          ))}
+        </div>
+      )}
+
+      {loggedIn && (
+        <button
+          type="button"
+          onClick={addAccount} disabled={switching}
+          style={{
+            display: "flex", alignItems: "center", gap: 8, width: "100%",
+            padding: "10px 14px", background: "none", border: "none",
+            borderBottom: "1px solid var(--border-soft)", color: "var(--text)",
+            fontSize: 13, textAlign: "left", cursor: "pointer",
+            userSelect: "text", WebkitUserSelect: "text",
+          }}
+          onMouseEnter={e => e.currentTarget.style.background = "var(--panel-hover)"}
+          onMouseLeave={e => e.currentTarget.style.background = "none"}
+        >
+          ➕ 新增帳號
+        </button>
+      )}
+      {onChangeMsgFontSize && (
+        <div style={{ padding: "10px 14px", borderBottom: "1px solid var(--border-soft)" }}>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 6 }}>
+            <span style={{ fontSize: 12, color: "var(--text-muted)" }}>訊息文字大小</span>
+            <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+              <span style={{ fontSize: 12, color: "var(--text-faint)" }}>{msgFontSize}</span>
+              <button type="button" onClick={onResetMsgFontSize} title="復原文字大小與側欄/日曆版面尺寸"
+                style={{ background: "none", border: "1px solid var(--border)", borderRadius: 6, padding: "1px 6px", color: "var(--text-faint)", fontSize: 11, cursor: "pointer", userSelect: "text", WebkitUserSelect: "text" }}>
+                復原
+              </button>
+            </div>
+          </div>
+          <input type="range" min={10} max={30} step={1} value={msgFontSize}
+            onChange={e => onChangeMsgFontSize(Number(e.target.value))}
+            style={{ width: "100%", cursor: "pointer" }} />
+        </div>
+      )}
+      {(typeof onKeepWorkspaceTabsChange === "function" || typeof onWorkspaceLayoutChange === "function") && (
+        <div className="workspace-layout-settings" style={{ padding: "8px 14px 12px", borderBottom: "1px solid var(--border-soft)", minWidth: 0 }}>
+          {typeof onKeepWorkspaceTabsChange === "function" && (
+            <label style={{ display: "flex", alignItems: "center", gap: 10, minHeight: 40, fontSize: 13, color: "var(--text)", cursor: "pointer" }}>
+              <input type="checkbox" checked={Boolean(keepWorkspaceTabs)} onChange={event => onKeepWorkspaceTabsChange(event.target.checked)}
+                style={{ width: 16, height: 16, margin: 0, flexShrink: 0, accentColor: "var(--accent)", cursor: "pointer" }} />
+              <span>保留分頁功能</span>
+            </label>
+          )}
+          {typeof onWorkspaceLayoutChange === "function" && (
+            <fieldset style={{ border: "none", padding: 0, margin: "4px 0 0", minWidth: 0 }}>
+              <legend style={{ fontSize: 12, color: "var(--text-muted)", padding: 0, marginBottom: 4 }}>版面設定</legend>
+              {[
+                { value: "single", label: "中間大方塊" },
+                { value: "split", label: "中間兩個方塊（左右）" },
+                { value: "quad", label: "中間四個方塊（上下各兩個）" },
+              ].map(option => (
+                <label key={option.value} style={{ display: "flex", alignItems: "center", gap: 10, minHeight: 38, padding: "4px 8px", boxSizing: "border-box", borderRadius: 8,
+                  background: workspaceLayout === option.value ? "var(--panel-hover)" : "transparent", fontSize: 13, color: "var(--text)", cursor: "pointer" }}>
+                  <input type="radio" name={workspaceLayoutName} value={option.value} checked={workspaceLayout === option.value}
+                    onChange={() => onWorkspaceLayoutChange(option.value)}
+                    style={{ width: 16, height: 16, margin: 0, flexShrink: 0, accentColor: "var(--accent)", cursor: "pointer" }} />
+                  <span style={{ minWidth: 0, overflowWrap: "anywhere" }}>{option.label}</span>
+                </label>
+              ))}
+            </fieldset>
+          )}
+        </div>
+      )}
+      <div style={{ padding: "8px 14px", borderBottom: "1px solid var(--border-soft)" }}>
+        <div style={{ fontSize: 12, color: "var(--text-muted)", padding: "2px 0 4px" }}>西語字典</div>
+        <button type="button" onClick={() => { setOpen(false); setSpanishSettingsOpen(true); }}
+          style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%", minHeight: 40, padding: "4px 0", border: 0, background: "transparent", color: "var(--text)", fontSize: 13, textAlign: "left", cursor: "pointer" }}>
+          <span>動詞變位顯示</span><span aria-hidden="true">›</span>
+        </button>
+      </div>
+
+      {isPill ? (
+        <>
+          {VISIBLE_THEMES.map(t => (
+            <button
+              key={t.id}
+              type="button"
+              onClick={() => selectTheme(t.id)}
+              style={{
+                display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, width: "100%",
+                padding: "9px 14px", background: "none", border: "none",
+                borderBottom: t.id === "pastel-pearl" && showPaletteGrid ? "1px solid var(--border-soft)" : "none",
+                color: "var(--text)", fontSize: 13, textAlign: "left", cursor: "pointer",
+                userSelect: "text", WebkitUserSelect: "text",
+              }}
+              onMouseEnter={e => e.currentTarget.style.background = "var(--panel-hover)"}
+              onMouseLeave={e => e.currentTarget.style.background = "none"}
+            >
+              <span>{t.label}</span>
+              {theme === t.id && <span>✓</span>}
+            </button>
+          ))}
+          {showPaletteGrid && (
+            <PaletteGrid selected={pastelPalette} onSelect={selectPalette} />
+          )}
+          <div style={{ borderTop: "1px solid var(--border-soft)", padding: "8px 14px 0" }}>
+            <div style={{ fontSize: 12, color: "var(--text-muted)" }}>聊天背景</div>
+          </div>
+          <WorldGrid selected={chatWorld} onSelect={selectWorld} />
+          {chatWorld === "water" && (
+            <WorldVariantGrid world={getWorldById("water")} selected={chatWorldVariant} onSelect={selectWorldVariant} />
+          )}
+        </>
+      ) : (
+        <>
+          {collapsibleThemeSection}
+          {collapsibleWorldSection}
+        </>
+      )}
+
+      {loggedIn && (
+        <button
+          type="button"
+          onClick={logout} disabled={switching}
+          style={{
+            display: "flex", alignItems: "center", gap: 8, width: "100%",
+            padding: "10px 14px", background: "none", border: "none",
+            borderTop: isPill ? "1px solid var(--border-soft)" : "none", color: "#ef4444",
+            fontSize: 13, textAlign: "left", cursor: "pointer",
+            userSelect: "text", WebkitUserSelect: "text",
+          }}
+          onMouseEnter={e => e.currentTarget.style.background = "var(--panel-hover)"}
+          onMouseLeave={e => e.currentTarget.style.background = "none"}
+        >
+          🚪 登出
+        </button>
+      )}
+    </>
+  );
+
+  const rightFriendsPanel = (
+    <>
+      <div
+        style={{
+          padding: "12px 14px",
+          borderBottom: "1px solid var(--border-soft)",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          flexShrink: 0,
+        }}
+      >
+        <span style={{ fontSize: 13, fontWeight: 700, color: "var(--text)" }}>好友清單</span>
+        <span style={{ fontSize: 12, color: "var(--text-muted)" }}>{activeFriends.length}</span>
+      </div>
+      <div className="idcard-scroll" style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: "6px 8px 12px" }}>
+        {activeFriends.length === 0 ? (
+          <div style={{ textAlign: "center", padding: "24px 12px", color: "var(--text-muted)", fontSize: 13 }}>
+            還沒有好友
+          </div>
+        ) : (
+          activeFriends.map(friend => {
+            const sub = friend.statusText || friend.signature || "";
+            return (
+              <button
+                key={friend.uid}
+                type="button"
+                className="idcard-friend-btn"
+                onClick={() => {
+                  if (typeof onSelectFriend === "function") {
+                    onSelectFriend(friend.uid);
+                    setOpen(false);
+                  }
+                }}
+                style={{
+                  width: "100%",
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 10,
+                  padding: "8px 10px",
+                  borderRadius: 10,
+                  border: "none",
+                  background: "transparent",
+                  color: "var(--text)",
+                  textAlign: "left",
+                  cursor: typeof onSelectFriend === "function" ? "pointer" : "default",
+                }}
+              >
+                <AvatarCircle
+                  avatarImage={friend.avatarImage}
+                  avatar={friend.avatar}
+                  color={friend.color}
+                  size={38}
+                  status={friend.status}
+                />
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={{ fontSize: 13.5, fontWeight: 600, color: "var(--text)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                    {friend.nickname || "好友"}
+                  </div>
+                  {sub && (
+                    <div style={{ fontSize: 11.5, color: "var(--text-muted)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", marginTop: 1 }}>
+                      {sub}
+                    </div>
+                  )}
+                </div>
+              </button>
+            );
+          })
+        )}
+      </div>
+    </>
+  );
 
   return (
     <div className={mode === "floating" ? "theme-toggle-floating" : undefined} style={mode === "floating"
-      // floating 模式是「固定在瀏覽器視窗上的 UI 控制元件」，不是頁面內容的
-      // 一部分——捲動時必須一直待在視窗右上角。它掛在 pages/_app.js 最外層、
-      // 跟 <Component> 同層，不在任何頁面容器裡面，所以 fixed 是相對視窗定位。
-      // ⚠️ 注意：如果之後有人在 html／body／#__next 任一層加上 transform、
-      // filter、backdrop-filter、perspective、will-change 或 contain，那一層
-      // 會變成 fixed 的 containing block，這顆按鈕就會開始跟著頁面捲動。改那
-      // 幾層的樣式前請先確認這裡。
       ? { position: "fixed", top: 12, right: 12, zIndex: 2147483000 }
       : mode === "card"
       ? { position: "relative", display: "inline-flex", zIndex: 20 }
@@ -455,7 +962,7 @@ export default function ThemeToggle({ mode = "floating", label, onOpenProfile, o
         ref={buttonRef}
         type="button"
         onClick={() => setOpen(v => !v)}
-        title="設定"
+        title="個人身份證"
         aria-label="設定選單"
         aria-expanded={open}
         style={isPill ? {
@@ -472,9 +979,6 @@ export default function ThemeToggle({ mode = "floating", label, onOpenProfile, o
         }}
       >
         {isPill ? (
-          /* 未登入（登入頁）才會走到這裡——顯示目前風格名稱的膠囊鈕，比原本
-             一顆 ⚙️ 更清楚知道按下去是切換佈景。選單內容完全沒變，還是同一份
-             4 種風格＋柔和珠光 6 種配色，讀寫的也是同一個 theme state。 */
           <>
             <span aria-hidden="true">{(THEMES.find(t => t.id === theme)?.label || "☀️ 淺色預設").slice(0, 2)}</span>
             <span>{(THEMES.find(t => t.id === theme)?.label || "☀️ 淺色預設").slice(2).trim()}</span>
@@ -483,169 +987,17 @@ export default function ThemeToggle({ mode = "floating", label, onOpenProfile, o
         ) : <><span aria-hidden="true">⚙️</span>{label && <span style={{ fontSize: 13, fontWeight: 700, color: "var(--text)" }}>{label}</span>}</>}
       </button>
 
-      <SettingsSurface isPill={isPill} open={open} anchorRef={buttonRef} openUp={openUp} onClose={closeMenu} bodyRef={modalBodyRef}>
-
-
-          {loggedIn && (
-            <button
-              onClick={openProfile}
-              style={{
-                display: "flex", alignItems: "center", gap: 8, width: "100%",
-                padding: "10px 14px", background: "none", border: "none",
-                borderBottom: "1px solid var(--border-soft)", color: "var(--text)",
-                fontSize: 13, textAlign: "left", cursor: "pointer",
-                userSelect: "text", WebkitUserSelect: "text",
-              }}
-              onMouseEnter={e => e.currentTarget.style.background = "var(--panel-hover)"}
-              onMouseLeave={e => e.currentTarget.style.background = "none"}
-            >
-              👤 個人資料設定
-            </button>
-          )}
-
-          {loggedIn && savedAccounts.filter(a => a.uid !== auth.currentUser?.uid).length > 0 && (
-            <div style={{ borderBottom: "1px solid var(--border-soft)", padding: "6px 0" }}>
-              {savedAccounts.filter(a => a.uid !== auth.currentUser?.uid).map(a => (
-                <button key={a.uid} disabled={switching} onClick={() => switchToAccount(a)}
-                  style={{
-                    display: "flex", alignItems: "center", gap: 8, width: "100%",
-                    padding: "8px 14px", background: "none", border: "none",
-                    color: "var(--text)", fontSize: 13, textAlign: "left", cursor: "pointer",
-                    userSelect: "text", WebkitUserSelect: "text",
-                  }}
-                  onMouseEnter={e => e.currentTarget.style.background = "var(--panel-hover)"}
-                  onMouseLeave={e => e.currentTarget.style.background = "none"}>
-                  {a.avatarImage ? (
-                    <img src={a.avatarImage} alt="" style={{ width: 22, height: 22, borderRadius: "50%", objectFit: "cover", flexShrink: 0 }} />
-                  ) : (
-                    <span style={{ width: 22, height: 22, borderRadius: "50%", background: a.color || "var(--accent)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, flexShrink: 0 }}>{a.avatar || "😊"}</span>
-                  )}
-                  <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{a.nickname || getLoginLabel(a.email)}</span>
-                </button>
-              ))}
-            </div>
-          )}
-
-          {loggedIn && (
-            <button
-              onClick={addAccount} disabled={switching}
-              style={{
-                display: "flex", alignItems: "center", gap: 8, width: "100%",
-                padding: "10px 14px", background: "none", border: "none",
-                borderBottom: "1px solid var(--border-soft)", color: "var(--text)",
-                fontSize: 13, textAlign: "left", cursor: "pointer",
-                userSelect: "text", WebkitUserSelect: "text",
-              }}
-              onMouseEnter={e => e.currentTarget.style.background = "var(--panel-hover)"}
-              onMouseLeave={e => e.currentTarget.style.background = "none"}
-            >
-              ➕ 新增帳號
-            </button>
-          )}
-          {onChangeMsgFontSize && (
-            <div style={{ padding: "10px 14px", borderBottom: "1px solid var(--border-soft)" }}>
-              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 6 }}>
-                <span style={{ fontSize: 12, color: "var(--text-muted)" }}>訊息文字大小</span>
-                <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                  <span style={{ fontSize: 12, color: "var(--text-faint)" }}>{msgFontSize}</span>
-                  <button onClick={onResetMsgFontSize} title="復原文字大小與側欄/日曆版面尺寸"
-                    style={{ background: "none", border: "1px solid var(--border)", borderRadius: 6, padding: "1px 6px", color: "var(--text-faint)", fontSize: 11, cursor: "pointer", userSelect: "text", WebkitUserSelect: "text" }}>
-                    復原
-                  </button>
-                </div>
-              </div>
-              <input type="range" min={10} max={30} step={1} value={msgFontSize}
-                onChange={e => onChangeMsgFontSize(Number(e.target.value))}
-                style={{ width: "100%", cursor: "pointer" }} />
-            </div>
-          )}
-          {(typeof onKeepWorkspaceTabsChange === "function" || typeof onWorkspaceLayoutChange === "function") && (
-            <div className="workspace-layout-settings" style={{ padding: "8px 14px 12px", borderBottom: "1px solid var(--border-soft)", minWidth: 0 }}>
-              {typeof onKeepWorkspaceTabsChange === "function" && (
-                <label style={{ display: "flex", alignItems: "center", gap: 10, minHeight: 44, fontSize: 13, color: "var(--text)", cursor: "pointer" }}>
-                  <input type="checkbox" checked={Boolean(keepWorkspaceTabs)} onChange={event => onKeepWorkspaceTabsChange(event.target.checked)}
-                    style={{ width: 16, height: 16, margin: 0, flexShrink: 0, accentColor: "var(--accent)", cursor: "pointer" }} />
-                  <span>保留分頁功能</span>
-                </label>
-              )}
-              {typeof onWorkspaceLayoutChange === "function" && (
-                <fieldset style={{ border: "none", padding: 0, margin: "4px 0 0", minWidth: 0 }}>
-                  <legend style={{ fontSize: 12, color: "var(--text-muted)", padding: 0, marginBottom: 4 }}>版面設定</legend>
-                  {[
-                    { value: "single", label: "中間大方塊" },
-                    { value: "split", label: "中間兩個方塊（左右）" },
-                    { value: "quad", label: "中間四個方塊（上下各兩個）" },
-                  ].map(option => (
-                    <label key={option.value} style={{ display: "flex", alignItems: "center", gap: 10, minHeight: 44, padding: "4px 8px", boxSizing: "border-box", borderRadius: 8,
-                      background: workspaceLayout === option.value ? "var(--panel-hover)" : "transparent", fontSize: 13, color: "var(--text)", cursor: "pointer" }}>
-                      <input type="radio" name={workspaceLayoutName} value={option.value} checked={workspaceLayout === option.value}
-                        onChange={() => onWorkspaceLayoutChange(option.value)}
-                        style={{ width: 16, height: 16, margin: 0, flexShrink: 0, accentColor: "var(--accent)", cursor: "pointer" }} />
-                      <span style={{ minWidth: 0, overflowWrap: "anywhere" }}>{option.label}</span>
-                    </label>
-                  ))}
-                </fieldset>
-              )}
-            </div>
-          )}
-          <div style={{ padding: "8px 14px", borderBottom: "1px solid var(--border-soft)" }}>
-            <div style={{ fontSize: 12, color: "var(--text-muted)", padding: "2px 0 4px" }}>西語字典</div>
-            <button type="button" onClick={() => { setOpen(false); setSpanishSettingsOpen(true); }}
-              style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%", minHeight: 44, padding: "4px 0", border: 0, background: "transparent", color: "var(--text)", fontSize: 13, textAlign: "left", cursor: "pointer" }}>
-              <span>動詞變位顯示</span><span aria-hidden="true">›</span>
-            </button>
-          </div>
-          {VISIBLE_THEMES.map(t => (
-            <button
-              key={t.id}
-              onClick={() => selectTheme(t.id)}
-              style={{
-                display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, width: "100%",
-                padding: "9px 14px", background: "none", border: "none",
-                borderBottom: t.id === "pastel-pearl" && showPaletteGrid ? "1px solid var(--border-soft)" : "none",
-                color: "var(--text)", fontSize: 13, textAlign: "left", cursor: "pointer",
-                userSelect: "text", WebkitUserSelect: "text",
-              }}
-              onMouseEnter={e => e.currentTarget.style.background = "var(--panel-hover)"}
-              onMouseLeave={e => e.currentTarget.style.background = "none"}
-            >
-              <span>{t.label}</span>
-              {theme === t.id && <span>✓</span>}
-            </button>
-          ))}
-
-          {/* The viewport-bounded menu scrolls on small screens, so the palette
-              can stay in the same accessible panel on mobile and desktop. */}
-          {showPaletteGrid && (
-            <PaletteGrid selected={pastelPalette} onSelect={selectPalette} />
-          )}
-
-          {/* Chat background ("世界") — per-device/browser only, applied to
-              大廳/私訊/群組 message areas via a CSS variable (see chatWorlds.js). */}
-          <div style={{ borderTop: "1px solid var(--border-soft)", padding: "8px 14px 0" }}>
-            <div style={{ fontSize: 12, color: "var(--text-muted)" }}>聊天背景</div>
-          </div>
-          <WorldGrid selected={chatWorld} onSelect={selectWorld} />
-          {chatWorld === "water" && (
-            <WorldVariantGrid world={getWorldById("water")} selected={chatWorldVariant} onSelect={selectWorldVariant} />
-          )}
-
-          {loggedIn && (
-            <button
-              onClick={logout} disabled={switching}
-              style={{
-                display: "flex", alignItems: "center", gap: 8, width: "100%",
-                padding: "10px 14px", background: "none", border: "none",
-                borderTop: "1px solid var(--border-soft)", color: "#ef4444",
-                fontSize: 13, textAlign: "left", cursor: "pointer",
-                userSelect: "text", WebkitUserSelect: "text",
-              }}
-              onMouseEnter={e => e.currentTarget.style.background = "var(--panel-hover)"}
-              onMouseLeave={e => e.currentTarget.style.background = "none"}
-            >
-              🚪 登出
-            </button>
-          )}
+      <SettingsSurface
+        isPill={isPill}
+        open={open}
+        anchorRef={buttonRef}
+        openUp={openUp}
+        onClose={closeMenu}
+        bodyRef={modalBodyRef}
+        leftContent={sharedSettingsItems}
+        rightContent={rightFriendsPanel}
+      >
+        {sharedSettingsItems}
       </SettingsSurface>
       <SpanishConjugationSettings open={spanishSettingsOpen} onClose={() => setSpanishSettingsOpen(false)} returnFocusRef={buttonRef} />
     </div>

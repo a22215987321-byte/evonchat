@@ -99,10 +99,43 @@ test("Escape closes the expanded preferences and restores settings-button focus"
   expect(document.activeElement).toBe(trigger);
 });
 
-test("existing theme switching still persists its setting and closes the menu", async () => {
-  await open({ onKeepWorkspaceTabsChange: jest.fn(), onWorkspaceLayoutChange: jest.fn() });
-  const themeButton = [...menu().querySelectorAll("button")].find(button => button.textContent.includes("淺色預設"));
-  await click(themeButton);
-  expect(localStorage.getItem("theme")).toBe("default");
-  expect(menu()).toBeNull();
+test("theme colors and chat backgrounds default to collapsed and expand on click", async () => {
+  await open({
+    onKeepWorkspaceTabsChange: jest.fn(),
+    onWorkspaceLayoutChange: jest.fn(),
+    profile: { nickname: "大大的香腸", avatar: "😎", color: "#3b82f6", status: "online", signature: "所以愛是會消失的嗎" },
+    friends: [{ uid: "f1", nickname: "懶人", avatar: "🧑", status: "away", signature: "休息中" }],
+  });
+  const m = menu();
+  // 左上角頭像、名字、狀態
+  const left = m.querySelector(".idcard-col-left");
+  expect(left.textContent).toContain("大大的香腸");
+  expect(left.textContent).toContain("線上");
+  expect(left.textContent).toContain("所以愛是會消失的嗎");
+  // 中間先空白
+  const center = m.querySelector(".idcard-col-center");
+  expect(center).not.toBeNull();
+  expect(center.textContent.trim()).toBe("");
+  // 右邊好友清單
+  const right = m.querySelector(".idcard-col-right");
+  expect(right.textContent).toContain("好友清單");
+  expect(right.textContent).toContain("懶人");
+  // 主題顏色與聊天背景預設收起
+  const themeToggleBtn = [...left.querySelectorAll("button")].find(b => b.textContent.includes("主題顏色"));
+  const worldToggleBtn = [...left.querySelectorAll("button")].find(b => b.textContent.includes("聊天背景"));
+  expect(themeToggleBtn.getAttribute("aria-expanded")).toBe("false");
+  expect(worldToggleBtn.getAttribute("aria-expanded")).toBe("false");
+  expect(left.textContent).not.toContain("幽影深窗");
+  expect(left.querySelector('[aria-label="選擇聊天背景"]')).toBeNull();
+  // 點擊展開主題顏色並切換
+  await click(themeToggleBtn);
+  expect(themeToggleBtn.getAttribute("aria-expanded")).toBe("true");
+  expect(left.textContent).toContain("幽影深窗");
+  const shadowBtn = [...left.querySelectorAll("button")].find(b => b.textContent.includes("幽影深窗"));
+  await click(shadowBtn);
+  expect(localStorage.getItem("theme")).toBe("shadow-window");
+  // 點擊展開聊天背景
+  await click(worldToggleBtn);
+  expect(worldToggleBtn.getAttribute("aria-expanded")).toBe("true");
+  expect(left.querySelector('[aria-label="選擇聊天背景"]')).not.toBeNull();
 });
