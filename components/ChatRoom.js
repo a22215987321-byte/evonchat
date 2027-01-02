@@ -3537,7 +3537,7 @@ function ChatSession({ user }) {
             }}
           >
             <iframe
-              src="/fluffy-room.html"
+              src="/fluffy-room.html?v=2"
               title="毛茸茸的房間"
               allow="autoplay"
               style={{
