@@ -100,6 +100,15 @@ export default function MuseSpaceChat({ uid, myProfile, isMobile }) {
   }, [input, sending, uid, myProfile]);
 
   const thinBorder = "1px solid color-mix(in srgb, var(--text) 24%, transparent)";
+  const paneBorder = "1px solid #d1d5db";
+  const headerDivider = "1px solid #e5e7eb";
+  const gradientTextBase = {
+    display: "inline-block",
+    WebkitBackgroundClip: "text",
+    backgroundClip: "text",
+    color: "transparent",
+    WebkitTextFillColor: "transparent",
+  };
 
   return (
     <div
@@ -176,7 +185,7 @@ export default function MuseSpaceChat({ uid, myProfile, isMobile }) {
             boxSizing: "border-box",
           }}
         >
-          {/* 左側：muse（專門給 Muse API 使用，深藍高飽和低明度標題） */}
+          {/* 左側：muse（直角、淺灰邊框、白底深藍漸變淺藍標題） */}
           <section
             aria-label="muse 對話框"
             data-muse-pane="api"
@@ -186,8 +195,8 @@ export default function MuseSpaceChat({ uid, myProfile, isMobile }) {
               minWidth: 0,
               minHeight: 0,
               overflow: "hidden",
-              borderRadius: 8,
-              border: thinBorder,
+              borderRadius: 0,
+              border: paneBorder,
               background: "var(--panel)",
               boxSizing: "border-box",
             }}
@@ -195,20 +204,26 @@ export default function MuseSpaceChat({ uid, myProfile, isMobile }) {
             <div
               data-muse-pane-header="muse"
               style={{
-                background: "#061b6e",
-                color: "#f0f5ff",
+                background: "#ffffff",
                 padding: "6px 10px",
                 fontSize: 12,
                 fontWeight: 700,
                 letterSpacing: "0.04em",
-                borderBottom: "1px solid #04124d",
+                borderBottom: headerDivider,
                 flexShrink: 0,
                 whiteSpace: "nowrap",
                 overflow: "hidden",
                 textOverflow: "ellipsis",
               }}
             >
-              muse
+              <span
+                style={{
+                  ...gradientTextBase,
+                  backgroundImage: "linear-gradient(90deg, #1d4ed8 0%, #3b82f6 52%, #7dd3fc 100%)",
+                }}
+              >
+                muse
+              </span>
             </div>
             <div
               style={{
@@ -264,7 +279,7 @@ export default function MuseSpaceChat({ uid, myProfile, isMobile }) {
             </div>
           </section>
 
-          {/* 右側：用戶使用 */}
+          {/* 右側：用戶使用（直角、淺灰邊框、白底深綠漸變淺藍標題） */}
           <section
             aria-label="用戶對話框"
             data-muse-pane="user"
@@ -274,8 +289,8 @@ export default function MuseSpaceChat({ uid, myProfile, isMobile }) {
               minWidth: 0,
               minHeight: 0,
               overflow: "hidden",
-              borderRadius: 8,
-              border: thinBorder,
+              borderRadius: 0,
+              border: paneBorder,
               background: "var(--panel)",
               boxSizing: "border-box",
             }}
@@ -283,20 +298,26 @@ export default function MuseSpaceChat({ uid, myProfile, isMobile }) {
             <div
               data-muse-pane-header="user"
               style={{
-                background: "#164e54",
-                color: "#eef8f8",
+                background: "#ffffff",
                 padding: "6px 10px",
                 fontSize: 12,
                 fontWeight: 700,
                 letterSpacing: "0.04em",
-                borderBottom: "1px solid rgba(0, 0, 0, 0.16)",
+                borderBottom: headerDivider,
                 flexShrink: 0,
                 whiteSpace: "nowrap",
                 overflow: "hidden",
                 textOverflow: "ellipsis",
               }}
             >
-              用戶
+              <span
+                style={{
+                  ...gradientTextBase,
+                  backgroundImage: "linear-gradient(90deg, #15803d 0%, #10b981 50%, #7dd3fc 100%)",
+                }}
+              >
+                用戶
+              </span>
             </div>
             <div
               style={{
@@ -356,7 +377,7 @@ export default function MuseSpaceChat({ uid, myProfile, isMobile }) {
                 alignItems: "center",
                 gap: 4,
                 padding: 5,
-                borderTop: thinBorder,
+                borderTop: headerDivider,
                 background: "var(--panel-alt)",
                 flexShrink: 0,
               }}
@@ -376,7 +397,7 @@ export default function MuseSpaceChat({ uid, myProfile, isMobile }) {
                   padding: "4px 7px",
                   fontSize: 16,
                   borderRadius: 0,
-                  border: thinBorder,
+                  border: paneBorder,
                   background: "var(--panel)",
                   color: "var(--text)",
                   outline: "none",
