@@ -426,19 +426,38 @@ function useSidebarLayout(storageKey, legacyKey, defaultOrder) {
       if (raw) {
         const saved = JSON.parse(raw);
         if (saved && Array.isArray(saved.layout) && saved.folders && typeof saved.folders === "object") {
-          const folderIds = new Set(Object.keys(saved.folders).map(id => `folder:${id}`));
-          const validLayout = saved.layout.filter(k => defaultOrder.includes(k) || folderIds.has(k));
-          const placed = new Set([
-            ...validLayout.filter(k => !k.startsWith("folder:")),
-            ...Object.values(saved.folders).flatMap(f => Array.isArray(f.items) ? f.items.filter(k => defaultOrder.includes(k)) : []),
-          ]);
-          const missing = defaultOrder.filter(k => !placed.has(k));
-          const cleanedFolders = {};
-          for (const [fid, f] of Object.entries(saved.folders)) {
-            cleanedFolders[fid] = { name: f.name || "資料夾", open: !!f.open, items: Array.isArray(f.items) ? f.items.filter(k => defaultOrder.includes(k)) : [] };
+          // 資料夾 rail 目前已隱藏，載入舊設定時把曾收進資料夾的項目（例如「字典」）攤平還原回主清單，
+          // 避免被困在看不見的資料夾裡而從左側功能頁消失。
+          const validLayout = [];
+          const placed = new Set();
+          for (const k of saved.layout) {
+            if (typeof k !== "string") continue;
+            if (k.startsWith("folder:")) {
+              const fid = k.slice(7);
+              const fItems = Array.isArray(saved.folders[fid]?.items) ? saved.folders[fid].items : [];
+              for (const itemKey of fItems) {
+                if (defaultOrder.includes(itemKey) && !placed.has(itemKey)) {
+                  placed.add(itemKey);
+                  validLayout.push(itemKey);
+                }
+              }
+            } else if (defaultOrder.includes(k) && !placed.has(k)) {
+              placed.add(k);
+              validLayout.push(k);
+            }
           }
-          setLayout(restoreSidebarItems(validLayout, missing, cleanedFolders));
-          setFolders(cleanedFolders);
+          for (const f of Object.values(saved.folders)) {
+            const fItems = Array.isArray(f?.items) ? f.items : [];
+            for (const itemKey of fItems) {
+              if (defaultOrder.includes(itemKey) && !placed.has(itemKey)) {
+                placed.add(itemKey);
+                validLayout.push(itemKey);
+              }
+            }
+          }
+          const missing = defaultOrder.filter(k => !placed.has(k));
+          setLayout(restoreSidebarItems(validLayout, missing, {}));
+          setFolders({});
           loadedRef.current = true;
           return;
         }
