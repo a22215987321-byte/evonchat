@@ -440,27 +440,181 @@ export function PostCard({ post, myUid, myProfile, onOpenProfile }) {
 // 1 張圖跟原本一樣整寬顯示；多張圖排成 Twitter 風格的方格，超過 4 張時
 // 第 4 格疊一個「+N」提示還有更多——動態消息本身沒有 lightbox，跟原本
 // 單圖時期的互動程度一致（點圖不會另外開大圖），維持既有範圍不擴大。
+// 動態消息圖片放大檢視（置中顯示，支援點擊背景／✕／Esc 關閉，多圖支援左右切換與手機滑動）。
+export function FeedImageLightbox({ images, index, onClose, onIndexChange }) {
+  const touchStartX = useRef(null);
+  const total = images?.length || 0;
+  const safeIndex = total > 0 ? Math.max(0, Math.min(index, total - 1)) : 0;
+
+  useEffect(() => {
+    if (index == null || !total) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        onClose();
+      } else if (total > 1 && e.key === "ArrowLeft") {
+        e.preventDefault();
+        onIndexChange((safeIndex - 1 + total) % total);
+      } else if (total > 1 && e.key === "ArrowRight") {
+        e.preventDefault();
+        onIndexChange((safeIndex + 1) % total);
+      }
+    };
+    document.addEventListener("keydown", onKeyDown, true);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      document.removeEventListener("keydown", onKeyDown, true);
+    };
+  }, [index, safeIndex, total, onClose, onIndexChange]);
+
+  if (index == null || !total || typeof document === "undefined") return null;
+
+  const goPrev = (e) => {
+    e?.stopPropagation();
+    onIndexChange((safeIndex - 1 + total) % total);
+  };
+  const goNext = (e) => {
+    e?.stopPropagation();
+    onIndexChange((safeIndex + 1) % total);
+  };
+
+  return createPortal(
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="圖片放大預覽"
+      data-disable-drawer-swipe="true"
+      className={styles.lightboxOverlay}
+      onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
+      onTouchStart={(e) => { touchStartX.current = e.touches?.[0]?.clientX ?? null; }}
+      onTouchEnd={(e) => {
+        if (total <= 1 || touchStartX.current == null) return;
+        const endX = e.changedTouches?.[0]?.clientX;
+        if (typeof endX !== "number") return;
+        const dx = endX - touchStartX.current;
+        touchStartX.current = null;
+        if (dx > 40) goPrev();
+        else if (dx < -40) goNext();
+      }}
+    >
+      <button
+        type="button"
+        onClick={onClose}
+        aria-label="關閉圖片預覽"
+        className={styles.lightboxClose}
+      >
+        <Icon name="close" size={22} />
+      </button>
+
+      {total > 1 && (
+        <button
+          type="button"
+          onClick={goPrev}
+          aria-label="上一張圖片"
+          className={`${styles.lightboxNav} ${styles.lightboxPrev}`}
+        >
+          ‹
+        </button>
+      )}
+
+      <div className={styles.lightboxStage} onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+        <img
+          src={images[safeIndex]}
+          alt={`貼文圖片 ${safeIndex + 1}`}
+          className={styles.lightboxImage}
+          onClick={(e) => e.stopPropagation()}
+        />
+      </div>
+
+      {total > 1 && (
+        <button
+          type="button"
+          onClick={goNext}
+          aria-label="下一張圖片"
+          className={`${styles.lightboxNav} ${styles.lightboxNext}`}
+        >
+          ›
+        </button>
+      )}
+
+      {total > 1 && (
+        <div className={styles.lightboxCounter} aria-live="polite">
+          {safeIndex + 1} / {total}
+        </div>
+      )}
+    </div>,
+    document.body,
+  );
+}
+
+// 1 張圖跟原本一樣整寬顯示；多張圖排成方格，超過 4 張時第 4 格疊「+N」。
+// 點擊任意圖片可置中放大檢視，多圖支援左右切換。
 function PostImageGrid({ images }) {
+  const [lightboxIndex, setLightboxIndex] = useState(null);
   const n = images.length;
+  const openAt = (i) => setLightboxIndex(i);
+  const onKeyOpen = (e, i) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      openAt(i);
+    }
+  };
+
   if (n === 1) {
-    return <img src={images[0]} alt="貼文圖片" style={{ width: "100%", maxHeight: 480, objectFit: "contain", display: "block" }} />;
+    return (
+      <>
+        <img
+          src={images[0]}
+          alt="貼文圖片"
+          role="button"
+          tabIndex={0}
+          onClick={() => openAt(0)}
+          onKeyDown={(e) => onKeyOpen(e, 0)}
+          style={{ width: "100%", maxHeight: 480, objectFit: "contain", display: "block", cursor: "zoom-in" }}
+        />
+        <FeedImageLightbox
+          images={images}
+          index={lightboxIndex}
+          onClose={() => setLightboxIndex(null)}
+          onIndexChange={setLightboxIndex}
+        />
+      </>
+    );
   }
   const shown = images.slice(0, 4);
   const extra = n - shown.length;
   const cols = n === 3 ? 3 : 2;
   return (
-    <div style={{ display: "grid", gridTemplateColumns: `repeat(${cols}, 1fr)`, gap: 2 }}>
-      {shown.map((src, i) => (
-        <div key={i} style={{ position: "relative", aspectRatio: "1 / 1", overflow: "hidden", background: "#000" }}>
-          <img src={src} alt={`貼文圖片 ${i + 1}`} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
-          {extra > 0 && i === shown.length - 1 && (
-            <div style={{ position: "absolute", inset: 0, background: "rgba(0,0,0,0.55)", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 20, fontWeight: 700 }}>
-              +{extra}
-            </div>
-          )}
-        </div>
-      ))}
-    </div>
+    <>
+      <div style={{ display: "grid", gridTemplateColumns: `repeat(${cols}, 1fr)`, gap: 2 }}>
+        {shown.map((src, i) => (
+          <div
+            key={i}
+            role="button"
+            tabIndex={0}
+            aria-label={`放大檢視第 ${i + 1} 張圖片`}
+            onClick={() => openAt(i)}
+            onKeyDown={(e) => onKeyOpen(e, i)}
+            style={{ position: "relative", aspectRatio: "1 / 1", overflow: "hidden", background: "#000", cursor: "zoom-in" }}
+          >
+            <img src={src} alt={`貼文圖片 ${i + 1}`} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
+            {extra > 0 && i === shown.length - 1 && (
+              <div style={{ position: "absolute", inset: 0, background: "rgba(0,0,0,0.55)", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 20, fontWeight: 700 }}>
+                +{extra}
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+      <FeedImageLightbox
+        images={images}
+        index={lightboxIndex}
+        onClose={() => setLightboxIndex(null)}
+        onIndexChange={setLightboxIndex}
+      />
+    </>
   );
 }
 
