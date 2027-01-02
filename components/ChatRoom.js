@@ -3518,6 +3518,34 @@ function ChatSession({ user }) {
               <div style={{ fontSize: 11, color: "var(--text-faint)" }}>大家都可以看到這裡的訊息</div>
             </div>
           </CollapsibleThreadHeader>}
+          <div
+            className="cr-hall-fluffy-box"
+            style={{
+              background: "#ffffff",
+              borderRadius: 16,
+              border: "1px solid rgba(0, 0, 0, 0.08)",
+              boxShadow: "0 4px 16px rgba(0, 0, 0, 0.06)",
+              margin: isMobile ? "10px 12px 4px" : "14px 20px 4px",
+              height: isMobile ? "46vh" : 390,
+              minHeight: isMobile ? 300 : 320,
+              maxHeight: isMobile ? 430 : 440,
+              flexShrink: 0,
+              overflow: "hidden",
+            }}
+          >
+            <iframe
+              src="/fluffy-room.html"
+              title="毛茸茸的房間"
+              allow="autoplay"
+              style={{
+                width: "100%",
+                height: "100%",
+                border: "none",
+                display: "block",
+                background: "#ffffff",
+              }}
+            />
+          </div>
           <ChatMessageList conversationKey="hall" messages={hallMessages} currentUserId={uid} style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: "20px 24px", display: "flex", flexDirection: "column", gap: 2, background: "transparent" }}>
             <div className="cr-chat-date" style={{ textAlign: "center", color: "var(--text-dim)", fontSize: 12, padding: "8px 0 16px" }}>
               今天 · {new Date().toLocaleDateString("zh-TW", { month: "long", day: "numeric" })}
