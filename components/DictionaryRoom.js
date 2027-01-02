@@ -11,33 +11,26 @@ import useSpanishDictionaryVerb from "../lib/useSpanishDictionaryVerb";
 import useSpanishConjugationPreferences from "../lib/useSpanishConjugationPreferences";
 import SpanishConjugationSettings from "./SpanishConjugationSettings";
 import SpanishDictionaryConjugation, { SpanishVerbCandidates, SpanishConjugationStatus } from "./SpanishDictionaryConjugation";
+import {
+  SL_LETTERS,
+  SL_SHARD_FILES,
+  SL_PLAIN_TO_CARON,
+  stripSloveneStress,
+  stripSloveneAllDiacritics,
+  getSloveneShardKey,
+  isValidSloveneQueryStart,
+  filterAndSortSloveneEntries,
+} from "../lib/sloveneDictionary";
 import dictionaryStyles from "./DictionaryRoom.module.css";
 
 const EN_LETTERS = "abcdefghijklmnopqrstuvwxyz".split("");
 const ES_LETTERS = [...EN_LETTERS, "ñ"];
-const SL_LETTERS = ["a", "b", "c", "č", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o", "p", "r", "s", "š", "t", "u", "v", "z", "ž"];
-const SL_SHARD_FILES = { č: "c-caron", š: "s-caron", ž: "z-caron" };
-const SL_PLAIN_TO_CARON = { c: "č", s: "š", z: "ž" };
 const DICTIONARY_META = {
   en: { label: "🇬🇧 GB 英語", subtitle: "英語 400,000+ 字 · 中文翻譯", placeholder: "直接輸入英文單字搜尋...", locale: "en" },
   es: { label: "🇪🇸 ES 西語", subtitle: "西語 93,000+ 字 · 中文翻譯", placeholder: "直接輸入西語單字搜尋...", locale: "es" },
   fr: { label: "🇫🇷 FR 法語", subtitle: "法語 78,000+ 字 · 中文翻譯", placeholder: "直接輸入法語單字搜尋...", locale: "fr" },
-  sl: { label: "🇸🇮 SL 斯語", subtitle: "斯語 100,000+ 字 · 重音 · IPA · 雙語釋義", placeholder: "輸入斯語（有無重音皆可）或中文搜尋...", locale: "sl" },
+  sl: { label: "🇸🇮 SL 斯語", subtitle: "斯語 102,000+ 字 · Sloleks 重音 · IPA · 雙語釋義", placeholder: "輸入斯語（有無重音皆可，如 màma / mama）或中文搜尋...", locale: "sl" },
 };
-
-function stripSloveneStress(value = "") {
-  return String(value || "")
-    .normalize("NFD")
-    .replace(/[\u0300\u0301\u0302\u0304\u0306\u030F\u0311\u0323]/g, "")
-    .normalize("NFC");
-}
-
-function getSloveneShardKey(ch) {
-  const lower = String(ch || "").normalize("NFC").toLowerCase();
-  if (lower === "č" || lower === "š" || lower === "ž") return lower;
-  const base = lower.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-  return SL_LETTERS.includes(base) ? base : "other";
-}
 const PAGE_SIZE = 50;
 const TAG_LABELS = { zk: "中考", gk: "高考", ky: "考研", cet4: "CET4", cet6: "CET6", ielts: "IELTS", toefl: "TOEFL", gre: "GRE" };
 
@@ -385,12 +378,9 @@ export default function DictionaryRoom({ initialLang, initialQuery = "" } = {}) 
       return;
     }
 
-    const normalized = trimmed.normalize("NFC").toLocaleLowerCase(lang === "sl" ? "sl" : lang === "es" ? "es" : "en");
-    const rawFirst = normalized[0];
-    if (!normalized || !/[a-zàâæçéèêëîïôœùûüÿáíóúñčšžćđ]/i.test(rawFirst)) { setLoading(false); return; }
-
     if (lang === "sl") {
-      const first = getSloveneShardKey(stripSloveneStress(rawFirst));
+      if (!isValidSloveneQueryStart(trimmed)) { setLoading(false); return; }
+      const first = getSloveneShardKey(trimmed);
       setLoading(true);
       setActiveLetter(first);
       try {
@@ -409,6 +399,10 @@ export default function DictionaryRoom({ initialLang, initialQuery = "" } = {}) 
       finally { if (request === searchRequest.current) setLoading(false); }
       return;
     }
+
+    const normalized = trimmed.normalize("NFC").toLocaleLowerCase(lang === "es" ? "es" : "en");
+    const rawFirst = normalized[0];
+    if (!normalized || !/[a-zàâæçéèêëîïôœùûüÿáíóúñ]/i.test(rawFirst)) { setLoading(false); return; }
 
     const first = lang === "es" ? rawFirst
       : lang === "fr" ? normalizeFrench(rawFirst).charAt(0)
@@ -533,27 +527,28 @@ export default function DictionaryRoom({ initialLang, initialQuery = "" } = {}) 
 
   const stripAccents = s => lang === "fr"
     ? normalizeFrench(s)
-    : lang === "sl" ? stripSloveneStress(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    : lang === "sl" ? stripSloveneAllDiacritics(s)
     : lang === "es" ? s.normalize("NFC").toLocaleLowerCase("es") : s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
   const filtered = (() => {
+    if (lang === "sl") return filterAndSortSloveneEntries(shardData, search);
     const entries = Object.entries(shardData);
     if (!entries.length) return [];
     const q = search.trim().normalize("NFC").toLowerCase();
-    const qIsCjk = lang === "sl" && /[\u4e00-\u9fff]/.test(q);
     const qStripped = stripAccents(q);
-    const matched = q ? entries.filter(([w, d]) => {
-      if (qIsCjk) return String(d?.t || "").includes(q);
-      return w.toLowerCase().includes(q) || stripAccents(w).includes(qStripped) || (lang === "sl" && d?.w && d.w.toLowerCase().includes(q));
-    }) : entries;
-    return matched.sort(([a, da], [b, db]) => {
-      if (qIsCjk) return Number(db?.t === q) - Number(da?.t === q) || String(da?.t || "").length - String(db?.t || "").length;
-      return Number(stripAccents(b) === qStripped) - Number(stripAccents(a) === qStripped) || a.localeCompare(b, DICTIONARY_META[lang].locale);
-    });
+    const matched = q ? entries.filter(([w]) => w.toLowerCase().includes(q) || stripAccents(w).includes(qStripped)) : entries;
+    return matched.sort(([a], [b]) =>
+      Number(stripAccents(b) === qStripped) - Number(stripAccents(a) === qStripped) || a.localeCompare(b, DICTIONARY_META[lang].locale)
+    );
   })();
 
   const visible = filtered.slice(0, page * PAGE_SIZE);
   const hasMore = visible.length < filtered.length;
-  const exact = visible.find(([word]) => word.normalize("NFC").toLowerCase() === search.trim().normalize("NFC").toLowerCase());
+  const exact = visible.find(([word]) => {
+    const wNorm = word.normalize("NFC").toLowerCase();
+    const qNorm = search.trim().normalize("NFC").toLowerCase();
+    if (wNorm === qNorm) return true;
+    return lang === "sl" && stripSloveneStress(wNorm) === stripSloveneStress(qNorm);
+  });
   const lemma = verbResult.lemma;
   const verbData = lemma ? resolveConfirmedSpanishVerbEntry(lemma, shardData[lemma] || (lemmaEntry.lemma === lemma ? lemmaEntry.data : null)) : null;
   const table = lemma ? <SpanishDictionaryConjugation result={verbResult} selectedIds={preferences.selectedIds} onSettings={() => setSettingsOpen(true)} /> : null;
