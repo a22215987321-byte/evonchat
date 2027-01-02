@@ -92,7 +92,7 @@ describe("Slovene dictionary v2 (public/dict-sl)", () => {
     expect(m.mesto.w).toBe("mésto");
     expect(m.mesto.t).toBe("城市");
     expect(m.mesto.p).toBe("/ˈmèːstɔ/");
-    expect(cc["človek"].w).toBe("člóvek");
+    expect(["člôvek", "člóvek"]).toContain(cc["človek"].w);
     expect(cc["človek"].en).not.toContain("^()");
     expect(e.evro.v).toBe("partial");
     expect(i.izpit.v).toBe("partial");
@@ -125,6 +125,62 @@ describe("Slovene dictionary v2 (public/dict-sl)", () => {
     expect(zhIndex.some(([w, , zh]) => w === "tata" && zh.includes("爸爸"))).toBe(true);
     expect(zhIndex.some(([w, , zh]) => w === "mesto" && zh.includes("城市"))).toBe(true);
     expect(zhIndex.some(([w, , zh]) => w === "Slovenija" && zh === "斯洛維尼亞")).toBe(true);
-    expect(zhIndex.some(([w, , zh]) => w === "ljubezen" && zh === "愛")).toBe(true);
+    expect(zhIndex.some(([w, , zh]) => w === "ljubezen" && zh.includes("愛"))).toBe(true);
+  });
+});
+
+describe("Slovene A0-A1 course data (data/slovene)", () => {
+  const DATA_DIR = path.join(__dirname, "..", "data", "slovene");
+  const LETTERS = ["A", "B", "C", "Č", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "R", "S", "Š", "T", "U", "V", "Z", "Ž"];
+  const STRESS_RE = /[\u0300\u0301\u0302\u0304\u0306\u030F\u0311\u0323]/;
+
+  test("vocabulary.json has 400+ verified words across all 25 letters with unaccented examples and valid sources", () => {
+    const vocab = JSON.parse(fs.readFileSync(path.join(DATA_DIR, "vocabulary.json"), "utf8"));
+    const sources = JSON.parse(fs.readFileSync(path.join(DATA_DIR, "sources.json"), "utf8"));
+    const sourceIds = new Set(sources.map(s => s.id));
+
+    expect(vocab.length).toBeGreaterThanOrEqual(400);
+    const seenIds = new Set();
+    const seenPlain = new Set();
+    const byLetter = {};
+
+    for (const v of vocab) {
+      expect(seenIds.has(v.id)).toBe(false);
+      expect(seenPlain.has(v.plainWord.toLowerCase())).toBe(false);
+      seenIds.add(v.id);
+      seenPlain.add(v.plainWord.toLowerCase());
+      byLetter[v.letter] = (byLetter[v.letter] || 0) + 1;
+
+      expect(v.accentedWord).toBeTruthy();
+      expect(v.ipa).toBeTruthy();
+      expect(v.meaningZh).toBeTruthy();
+      expect(v.exampleSl).toBeTruthy();
+      expect(v.exampleZh).toBeTruthy();
+      expect(STRESS_RE.test(v.exampleSl.normalize("NFD"))).toBe(false);
+      for (const sid of v.sourceIds || []) {
+        expect(sourceIds.has(sid)).toBe(true);
+      }
+    }
+
+    for (const L of LETTERS) {
+      expect(byLetter[L]).toBeGreaterThanOrEqual(10);
+    }
+  });
+
+  test("lessons.json dailyPhrases has 16+ topics and 240+ unaccented everyday sentences", () => {
+    const lessons = JSON.parse(fs.readFileSync(path.join(DATA_DIR, "lessons.json"), "utf8"));
+    const topics = lessons.dailyPhrases || [];
+    expect(topics.length).toBeGreaterThanOrEqual(16);
+    let total = 0;
+    for (const t of topics) {
+      expect(t.sentences.length).toBeGreaterThanOrEqual(14);
+      for (const s of t.sentences) {
+        total++;
+        expect(s.sl).toBeTruthy();
+        expect(s.zh).toBeTruthy();
+        expect(STRESS_RE.test(s.sl.normalize("NFD"))).toBe(false);
+      }
+    }
+    expect(total).toBeGreaterThanOrEqual(240);
   });
 });

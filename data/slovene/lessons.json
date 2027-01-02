@@ -527,6 +527,46 @@
         {
           "sl": "Nasvidenje!",
           "zh": "再見！"
+        },
+        {
+          "sl": "Lahko noč!",
+          "zh": "晚安！（睡前道別）"
+        },
+        {
+          "sl": "Kako si?",
+          "zh": "你好嗎？（對熟人／平輩）"
+        },
+        {
+          "sl": "Kako ste?",
+          "zh": "您好嗎？（對長輩／陌生人敬稱）"
+        },
+        {
+          "sl": "Dobro sem, hvala. Pa ti?",
+          "zh": "我很好，謝謝。你呢？"
+        },
+        {
+          "sl": "Odlično, hvala za vprašanje.",
+          "zh": "非常好，謝謝關心。"
+        },
+        {
+          "sl": "Ni za kaj.",
+          "zh": "不客氣；別客氣。"
+        },
+        {
+          "sl": "Oprosti za zamudo.",
+          "zh": "抱歉我遲到了。（對熟人）"
+        },
+        {
+          "sl": "Oprostite za zamudo.",
+          "zh": "非常抱歉我遲到了。（敬稱）"
+        },
+        {
+          "sl": "Lep dan želim!",
+          "zh": "祝您有美好的一天！"
+        },
+        {
+          "sl": "Se vidimo kmalu!",
+          "zh": "很快再見！"
         }
       ]
     },
@@ -557,6 +597,46 @@
         {
           "sl": "Lahko govorite malo počasneje, prosim?",
           "zh": "請問您可以說慢一點嗎？"
+        },
+        {
+          "sl": "Kako je tebi ime?",
+          "zh": "你叫什麼名字？（對熟人）"
+        },
+        {
+          "sl": "Kako vam je ime?",
+          "zh": "請問您怎麼稱呼？（敬稱）"
+        },
+        {
+          "sl": "Od kod prihajaš?",
+          "zh": "你來自哪裡？"
+        },
+        {
+          "sl": "Živim v Ljubljani.",
+          "zh": "我住在盧比安納。"
+        },
+        {
+          "sl": "Učim se slovensko.",
+          "zh": "我正在學斯洛維尼亞語。"
+        },
+        {
+          "sl": "Govorim kitajsko in angleško.",
+          "zh": "我會說中文和英語。"
+        },
+        {
+          "sl": "Kako se reče to po slovensko?",
+          "zh": "這個用斯洛維尼亞語怎麼說？"
+        },
+        {
+          "sl": "Kaj pomeni ta beseda?",
+          "zh": "這個字是什麼意思？"
+        },
+        {
+          "sl": "Lahko ponovite, prosim?",
+          "zh": "請問可以再重複一次嗎？"
+        },
+        {
+          "sl": "Lahko to napišete, prosim?",
+          "zh": "請問可以幫我寫下來嗎？"
         }
       ]
     },
@@ -587,6 +667,46 @@
         {
           "sl": "Račun, prosim.",
           "zh": "請給我收據（或帳單）。"
+        },
+        {
+          "sl": "Samo gledam, hvala.",
+          "zh": "我只是先看看，謝謝。"
+        },
+        {
+          "sl": "Iščem darilo za prijatelja.",
+          "zh": "我在找送給朋友的禮物。"
+        },
+        {
+          "sl": "Ali imate to v drugi barvi?",
+          "zh": "請問這個有其他顏色嗎？"
+        },
+        {
+          "sl": "Ali imate večjo številko?",
+          "zh": "請問有大一號的尺寸嗎？"
+        },
+        {
+          "sl": "Ali lahko to pomerim?",
+          "zh": "請問我可以試穿這件嗎？"
+        },
+        {
+          "sl": "Kje je kabina za pomerjanje?",
+          "zh": "請問試衣間在哪裡？"
+        },
+        {
+          "sl": "To je malo predrago.",
+          "zh": "這個稍微貴了一點。"
+        },
+        {
+          "sl": "Vzel bom tole.",
+          "zh": "我要買這個。（男性自稱；女性用 Vzela bom tole.）"
+        },
+        {
+          "sl": "Ali sprejemate gotovino?",
+          "zh": "請問收現金嗎？"
+        },
+        {
+          "sl": "Ali je to na akciji?",
+          "zh": "請問這個正在特價嗎？"
         }
       ]
     },
@@ -617,6 +737,46 @@
         {
           "sl": "Lahko plačam, prosim?",
           "zh": "請問可以結帳嗎？"
+        },
+        {
+          "sl": "Ali imate prosto mizo za štiri?",
+          "zh": "請問有四位用的空桌嗎？"
+        },
+        {
+          "sl": "Imam rezervacijo na ime Lin.",
+          "zh": "我有訂位，姓林。"
+        },
+        {
+          "sl": "Kaj priporočate danes?",
+          "zh": "請問今天有什麼推薦餐點？"
+        },
+        {
+          "sl": "Rad bi naročil dnevno kosilo.",
+          "zh": "我想點今日特餐。"
+        },
+        {
+          "sl": "Prosim kozarec vode iz pipe.",
+          "zh": "請給我一杯自來飲用水（斯洛維尼亞生飲水很常見）。"
+        },
+        {
+          "sl": "Brez ledu, prosim.",
+          "zh": "請去冰，謝謝。"
+        },
+        {
+          "sl": "Imam alergijo na oreščke in mleko.",
+          "zh": "我對堅果和牛奶過敏。"
+        },
+        {
+          "sl": "Dober tek!",
+          "zh": "祝您用餐愉快！"
+        },
+        {
+          "sl": "Ali lahko plačamo ločeno?",
+          "zh": "請問我們可以分開結帳嗎？"
+        },
+        {
+          "sl": "Oprostite, manjka še ena žlica.",
+          "zh": "不好意思，還少了一支湯匙。"
         }
       ]
     },
@@ -647,6 +807,46 @@
         {
           "sl": "Tukaj je, čisto blizu.",
           "zh": "就在這裡，非常近。"
+        },
+        {
+          "sl": "Ali sem na pravi poti do centra?",
+          "zh": "請問我去市中心走這條路對嗎？"
+        },
+        {
+          "sl": "Pojdite do konca ulice.",
+          "zh": "請一直走到這條街的盡頭。"
+        },
+        {
+          "sl": "Prečkajte most in nato levo.",
+          "zh": "過橋之後向左轉。"
+        },
+        {
+          "sl": "Lekarna je nasproti banke.",
+          "zh": "藥局就在銀行對面。"
+        },
+        {
+          "sl": "Pošta je poleg trgovine.",
+          "zh": "郵局在商店旁邊。"
+        },
+        {
+          "sl": "Muzej je med parkom in reko.",
+          "zh": "博物館在公園和河流之間。"
+        },
+        {
+          "sl": "Ali mi lahko pokažete na zemljevidu?",
+          "zh": "請問可以在地圖上指給我看嗎？"
+        },
+        {
+          "sl": "Koliko minut je do tja peš?",
+          "zh": "走路到那裡大概要幾分鐘？"
+        },
+        {
+          "sl": "Izgubil sem se, mi lahko pomagate?",
+          "zh": "我迷路了，請問能幫幫我嗎？"
+        },
+        {
+          "sl": "Hvala, zdaj bom našel.",
+          "zh": "謝謝，我現在找得到了。"
         }
       ]
     },
@@ -673,6 +873,46 @@
         {
           "sl": "Na katerem tiru stoji vlak?",
           "zh": "火車停在第幾月台（軌道）？"
+        },
+        {
+          "sl": "Enosmerno ali povratno vozovnico?",
+          "zh": "要單程票還是來回票？"
+        },
+        {
+          "sl": "Povratno vozovnico za Bled, prosim.",
+          "zh": "請給我一張去布萊德的來回票。"
+        },
+        {
+          "sl": "Koliko časa traja vožnja?",
+          "zh": "這趟車程要多久？"
+        },
+        {
+          "sl": "Ali moram kje prestopiti?",
+          "zh": "請問中途需要轉車嗎？"
+        },
+        {
+          "sl": "Katera je naslednja postaja?",
+          "zh": "請問下一站是哪裡？"
+        },
+        {
+          "sl": "Tukaj izstopim, oprostite.",
+          "zh": "不好意思，我這一站要下車。"
+        },
+        {
+          "sl": "Vlak ima petnajst minut zamude.",
+          "zh": "火車誤點十五分鐘。"
+        },
+        {
+          "sl": "Kje lahko kupim kartico Urbana?",
+          "zh": "請問哪裡可以買盧比安納市區交通卡 Urbana？"
+        },
+        {
+          "sl": "Ali lahko pokličete taksi do letališča?",
+          "zh": "請問可以幫我叫計程車去機場嗎？"
+        },
+        {
+          "sl": "Kje je parkirišče za kolesa?",
+          "zh": "請問腳踏車停放區在哪裡？"
         }
       ]
     },
@@ -699,6 +939,46 @@
         {
           "sl": "Vzemite eno tableto zjutraj in eno zvečer.",
           "zh": "請早晚各服一顆藥錠。"
+        },
+        {
+          "sl": "Pokličite reševalce, prosim! (112)",
+          "zh": "請幫我叫救護車！（歐盟緊急電話 112）"
+        },
+        {
+          "sl": "Boli me trebuh in mi je slabo.",
+          "zh": "我肚子痛而且覺得噁心想吐。"
+        },
+        {
+          "sl": "Imam močan kašelj in nahod.",
+          "zh": "我咳嗽得很厲害而且流鼻水。"
+        },
+        {
+          "sl": "Zvil sem si gleženj.",
+          "zh": "我扭到腳踝了。"
+        },
+        {
+          "sl": "Imam zdravstveno zavarovanje.",
+          "zh": "我有醫療保險。"
+        },
+        {
+          "sl": "Ali imate kaj proti bolečinam?",
+          "zh": "請問有止痛藥嗎？"
+        },
+        {
+          "sl": "Ali potrebujem recept za to zdravilo?",
+          "zh": "請問買這種藥需要處方箋嗎？"
+        },
+        {
+          "sl": "Kako pogosto moram jemati te tablete?",
+          "zh": "請問這種藥錠多久要吃一次？"
+        },
+        {
+          "sl": "Pred jedjo ali po jedi?",
+          "zh": "請問是飯前吃還是飯後吃？"
+        },
+        {
+          "sl": "Želim ti hitro okrevanje!",
+          "zh": "祝你早日康復！"
         }
       ]
     },
@@ -725,6 +1005,46 @@
         {
           "sl": "Kdaj je trgovina odprta?",
           "zh": "商店什麼時候營業？"
+        },
+        {
+          "sl": "Kateri dan je danes?",
+          "zh": "今天星期幾？"
+        },
+        {
+          "sl": "Katerega datuma smo danes?",
+          "zh": "今天是幾月幾號？"
+        },
+        {
+          "sl": "Danes je prvi maj.",
+          "zh": "今天是五月一日。"
+        },
+        {
+          "sl": "Ura je četrt čez tri.",
+          "zh": "現在三點十五分。"
+        },
+        {
+          "sl": "Ura je petnajst do šestih.",
+          "zh": "現在差十五分六點（五點四十五分）。"
+        },
+        {
+          "sl": "Kdaj se zapre muzej?",
+          "zh": "博物館幾點關門？"
+        },
+        {
+          "sl": "Včeraj sem bil v Mariboru.",
+          "zh": "我昨天去了馬里博爾。"
+        },
+        {
+          "sl": "Jutri zjutraj imam prost čas.",
+          "zh": "我明天早上有空。"
+        },
+        {
+          "sl": "Naslednji teden grem na dopust.",
+          "zh": "我下星期要去度假。"
+        },
+        {
+          "sl": "Pridem čez pol ure.",
+          "zh": "我半小時後到。"
         }
       ]
     },
@@ -751,6 +1071,512 @@
         {
           "sl": "Moja telefonska številka je nič štiri ena ...",
           "zh": "我的電話號碼是 041..."
+        },
+        {
+          "sl": "trinajst, štirinajst, petnajst, šestnajst",
+          "zh": "13、14、15、16"
+        },
+        {
+          "sl": "sedemnajst, osemnajst, devetnajst",
+          "zh": "17、18、19"
+        },
+        {
+          "sl": "trideset, štirideset, petdeset, šestdeset",
+          "zh": "30、40、50、60"
+        },
+        {
+          "sl": "sedemdeset, osemdeset, devetdeset, tisoč",
+          "zh": "70、80、90、1000"
+        },
+        {
+          "sl": "prvi, drugi, tretji, četrti, peti",
+          "zh": "第一、第二、第三、第四、第五"
+        },
+        {
+          "sl": "To stane petnajst evrov in petdeset centov.",
+          "zh": "這個價格是十五歐元五十分。"
+        },
+        {
+          "sl": "Prosim pol kilograma jagod.",
+          "zh": "請給我半公斤草莓。"
+        },
+        {
+          "sl": "Prosim dvesto gramov sira.",
+          "zh": "請給我兩百公克起司。"
+        },
+        {
+          "sl": "Imam še deset evrov gotovine.",
+          "zh": "我身上還有十歐元現金。"
+        },
+        {
+          "sl": "V sobi smo trije ljudje.",
+          "zh": "房間裡有我們三個人。"
+        }
+      ]
+    },
+    {
+      "id": "phr_hotel",
+      "topicZh": "飯店與住宿",
+      "sentences": [
+        {
+          "sl": "Dober dan, imam rezervacijo za dve noči.",
+          "zh": "您好，我有預訂兩晚住宿。"
+        },
+        {
+          "sl": "Ali imate prosto enoposteljno sobo?",
+          "zh": "請問還有空的單人房嗎？"
+        },
+        {
+          "sl": "Koliko stane soba na noč z zajtrkom?",
+          "zh": "請問含早餐一晚多少錢？"
+        },
+        {
+          "sl": "Kdaj je prijava in kdaj odjava?",
+          "zh": "請問入住和退房時間是幾點？"
+        },
+        {
+          "sl": "Ob kateri uri strežete zajtrk?",
+          "zh": "請問早餐幾點供應？"
+        },
+        {
+          "sl": "Tukaj je moj potni list.",
+          "zh": "這是我的護照。"
+        },
+        {
+          "sl": "V katerem nadstropju je moja soba?",
+          "zh": "請問我的房間在幾樓？"
+        },
+        {
+          "sl": "Kje je dvigalo?",
+          "zh": "請問電梯在哪裡？"
+        },
+        {
+          "sl": "Kakšno je geslo za brezžični internet?",
+          "zh": "請問 Wi-Fi 密碼是什麼？"
+        },
+        {
+          "sl": "Ali lahko pustim prtljago tukaj do večera?",
+          "zh": "請問可以把行李寄放在這裡到晚上嗎？"
+        },
+        {
+          "sl": "V sobi ne deluje klima.",
+          "zh": "房間裡的冷氣壞了。"
+        },
+        {
+          "sl": "Ali lahko dobim dodatno brisačo?",
+          "zh": "請問可以再給我一條毛巾嗎？"
+        },
+        {
+          "sl": "Rad bi podaljšal bivanje za eno noč.",
+          "zh": "我想延長住宿一晚。"
+        },
+        {
+          "sl": "Rad bi se odjavil, tukaj je ključ.",
+          "zh": "我要辦理退房，這是鑰匙。"
+        },
+        {
+          "sl": "Hvala za prijetno bivanje!",
+          "zh": "感謝提供舒適的住宿體驗！"
+        }
+      ]
+    },
+    {
+      "id": "phr_weather",
+      "topicZh": "天氣與季節",
+      "sentences": [
+        {
+          "sl": "Kakšno je danes vreme?",
+          "zh": "今天天氣怎麼樣？"
+        },
+        {
+          "sl": "Danes je sončno in toplo.",
+          "zh": "今天晴朗又溫暖。"
+        },
+        {
+          "sl": "Zunaj je zelo vroče, preko trideset stopinj.",
+          "zh": "外面非常熱，超過三十度。"
+        },
+        {
+          "sl": "Danes je oblačno in vetrovno.",
+          "zh": "今天多雲而且風很大。"
+        },
+        {
+          "sl": "Začenja deževati, vzemi dežnik.",
+          "zh": "開始下雨了，記得帶雨傘。"
+        },
+        {
+          "sl": "V gorah je zapadel svež sneg.",
+          "zh": "山上下了新鮮的白雪。"
+        },
+        {
+          "sl": "Zjutraj je bila gosta megla.",
+          "zh": "今天早上有濃霧。"
+        },
+        {
+          "sl": "Popoldne pričakujemo nevihto.",
+          "zh": "預計下午會有雷雨。"
+        },
+        {
+          "sl": "Zelo me zebe, obleči moram jakno.",
+          "zh": "我覺得好冷，得穿上外套。"
+        },
+        {
+          "sl": "Koliko stopinj je zunaj?",
+          "zh": "請問外面現在幾度？"
+        },
+        {
+          "sl": "Spomladi v Sloveniji vse ozeleni.",
+          "zh": "春天時斯洛維尼亞到處一片翠綠。"
+        },
+        {
+          "sl": "Poleti rad plavam v morju in jezeru.",
+          "zh": "夏天我喜歡在海裡和湖裡游泳。"
+        },
+        {
+          "sl": "Jeseni so gozdovi čudovito pisani.",
+          "zh": "秋天的森林色彩繽紛非常迷人。"
+        },
+        {
+          "sl": "Pozimi so dnevi kratki in hladni.",
+          "zh": "冬天白天很短又寒冷。"
+        },
+        {
+          "sl": "Upam, da bo za vikend lepo vreme.",
+          "zh": "希望週末會有好天氣。"
+        }
+      ]
+    },
+    {
+      "id": "phr_home",
+      "topicZh": "居家與日常生活",
+      "sentences": [
+        {
+          "sl": "Običajno vstajam ob sedmih zjutraj.",
+          "zh": "我平常早上七點起床。"
+        },
+        {
+          "sl": "Najprej si umijem zobe in pripravim kavo.",
+          "zh": "我會先刷牙，然後泡杯咖啡。"
+        },
+        {
+          "sl": "V službo odidem ob osmih.",
+          "zh": "我八點出門上班。"
+        },
+        {
+          "sl": "Domov se vrnem okoli petih popoldne.",
+          "zh": "我大約下午五點回到家。"
+        },
+        {
+          "sl": "Danes zvečer bom kuhal testenine.",
+          "zh": "我今天晚上要煮義大利麵。"
+        },
+        {
+          "sl": "Ali lahko odprem okno za malo svežega zraka?",
+          "zh": "請問可以開窗透透氣嗎？"
+        },
+        {
+          "sl": "Prosim ugasni luč, ko greš ven.",
+          "zh": "你出去時請順手關燈。"
+        },
+        {
+          "sl": "Moram pospraviti sobo in oprati perilo.",
+          "zh": "我得整理房間和洗衣服。"
+        },
+        {
+          "sl": "V soboto zjutraj grem v trgovino po hrano.",
+          "zh": "我星期六早上要去超市採買食材。"
+        },
+        {
+          "sl": "Moje stanovanje ima kuhinjo, kopalnico in balkon.",
+          "zh": "我的公寓有廚房、浴室和陽台。"
+        },
+        {
+          "sl": "Kje so ključi od vhodnih vrat?",
+          "zh": "大門鑰匙放在哪裡？"
+        },
+        {
+          "sl": "Po večerji rad berem ali poslušam glasbo.",
+          "zh": "晚餐後我喜歡看書或聽音樂。"
+        },
+        {
+          "sl": "Danes sem zelo utrujen, grem zgodaj spat.",
+          "zh": "我今天很累，要早點去睡覺。"
+        },
+        {
+          "sl": "V nedeljo rad dolgo spim.",
+          "zh": "星期天我喜歡睡到自然醒。"
+        },
+        {
+          "sl": "Pri nas doma pijemo veliko čaja.",
+          "zh": "我們家裡平常會喝很多茶。"
+        }
+      ]
+    },
+    {
+      "id": "phr_family",
+      "topicZh": "家庭、朋友與休閒愛好",
+      "sentences": [
+        {
+          "sl": "Ali imaš brate ali sestre?",
+          "zh": "你有兄弟姊妹嗎？"
+        },
+        {
+          "sl": "Imam starejšega brata in mlajšo sestro.",
+          "zh": "我有一個哥哥和一個妹妹。"
+        },
+        {
+          "sl": "Moji starši živijo na Tajvanu.",
+          "zh": "我的父母住在臺灣。"
+        },
+        {
+          "sl": "To je moj dober prijatelj Marko.",
+          "zh": "這位是我的好朋友馬可。"
+        },
+        {
+          "sl": "Kaj rad počneš v prostem času?",
+          "zh": "你空閒時間喜歡做什麼？"
+        },
+        {
+          "sl": "Zelo rad hodim v hribe in fotografiram.",
+          "zh": "我非常喜歡爬山和攝影。"
+        },
+        {
+          "sl": "Ob vikendih se pogosto dobim s prijatelji na kavi.",
+          "zh": "週末我常跟朋友約喝咖啡。"
+        },
+        {
+          "sl": "Ali greva v soboto na izlet?",
+          "zh": "我們倆星期六去郊遊好嗎？"
+        },
+        {
+          "sl": "Ali igraš kakšen instrument?",
+          "zh": "你有彈奏什麼樂器嗎？"
+        },
+        {
+          "sl": "Rad poslušam glasbo in gledam filme.",
+          "zh": "我喜歡聽音樂和看電影。"
+        },
+        {
+          "sl": "Doma imamo prijaznega psa in mačko.",
+          "zh": "我們家裡養了一隻親切的狗和一隻貓。"
+        },
+        {
+          "sl": "Kdaj imaš rojstni dan?",
+          "zh": "你的生日是什麼時候？"
+        },
+        {
+          "sl": "Vse najboljše za rojstni dan!",
+          "zh": "祝你生日快樂！"
+        },
+        {
+          "sl": "Čestitam!",
+          "zh": "恭喜你！"
+        },
+        {
+          "sl": "Zelo lepo sva se imela danes.",
+          "zh": "我們倆今天玩得很開心。"
+        }
+      ]
+    },
+    {
+      "id": "phr_work_study",
+      "topicZh": "工作與學習",
+      "sentences": [
+        {
+          "sl": "Kaj delaš po poklicu?",
+          "zh": "請問你的職業是什麼？"
+        },
+        {
+          "sl": "Študiram na univerzi v Ljubljani.",
+          "zh": "我在盧比安納大學念書。"
+        },
+        {
+          "sl": "Delam v mednarodnem podjetju.",
+          "zh": "我在一家國際公司上班。"
+        },
+        {
+          "sl": "Danes delam od doma.",
+          "zh": "我今天居家辦公。"
+        },
+        {
+          "sl": "Ob desetih imam pomemben sestanek.",
+          "zh": "我十點有一場重要會議。"
+        },
+        {
+          "sl": "Kdaj imaš izpit iz slovenščine?",
+          "zh": "你的斯洛維尼亞語考試在什麼時候？"
+        },
+        {
+          "sl": "Vsak dan vadim izgovorjavo in nove besede.",
+          "zh": "我每天都練習發音和新單字。"
+        },
+        {
+          "sl": "Ta slovnica je na začetku malo zapletena.",
+          "zh": "這個文法剛開始有點複雜。"
+        },
+        {
+          "sl": "Ali mi lahko pomagaš s to nalogo?",
+          "zh": "可以幫我看看這道練習題嗎？"
+        },
+        {
+          "sl": "Prosim pošljite mi dokument po elektronski pošti.",
+          "zh": "請把文件寄到我的電子郵件。"
+        },
+        {
+          "sl": "Danes imam prost dan.",
+          "zh": "我今天休假。"
+        },
+        {
+          "sl": "V petek imam dopust.",
+          "zh": "我星期五請假。"
+        },
+        {
+          "sl": "Hvala za vaše sodelovanje.",
+          "zh": "感謝您的合作。"
+        },
+        {
+          "sl": "Se slišimo in vidimo v ponedeljek.",
+          "zh": "我們星期一見面再聯絡。"
+        },
+        {
+          "sl": "Veliko uspeha na izpitu!",
+          "zh": "祝你考試順利成功！"
+        }
+      ]
+    },
+    {
+      "id": "phr_phone_net",
+      "topicZh": "電話、網路與銀行郵局",
+      "sentences": [
+        {
+          "sl": "Halo, pri telefonu je Lin.",
+          "zh": "喂您好，這裡是林。"
+        },
+        {
+          "sl": "Oprostite, slabo vas slišim.",
+          "zh": "不好意思，我這邊聽不太清楚您的聲音。"
+        },
+        {
+          "sl": "Poklical vas bom nazaj čez pet minut.",
+          "zh": "我五分鐘後再回電給您。"
+        },
+        {
+          "sl": "Pošlji mi sporočilo, ko boš prispel.",
+          "zh": "你到了的時候傳個訊息給我。"
+        },
+        {
+          "sl": "Moj telefon se je skoraj izpraznil.",
+          "zh": "我的手機快沒電了。"
+        },
+        {
+          "sl": "Ali lahko tukaj napolnim telefon?",
+          "zh": "請問我可以在這裡幫手機充電嗎？"
+        },
+        {
+          "sl": "Kje lahko kupim predplačniško SIM kartico?",
+          "zh": "請問哪裡可以買預付卡 SIM 卡？"
+        },
+        {
+          "sl": "Kje je najbližji bankomat?",
+          "zh": "請問最近的提款機在哪裡？"
+        },
+        {
+          "sl": "Rad bi zamenjal denar v evre.",
+          "zh": "我想把錢換成歐元。"
+        },
+        {
+          "sl": "Rad bi poslal razglednico na Tajvan.",
+          "zh": "我想寄一張明信片回臺灣。"
+        },
+        {
+          "sl": "Koliko stane znamka za tujino?",
+          "zh": "請問寄到國外的郵票多少錢？"
+        },
+        {
+          "sl": "Rad bi poslal ta paket priporočeno.",
+          "zh": "我想用掛號寄這個包裹。"
+        },
+        {
+          "sl": "Kdaj bo paket prispel na cilj?",
+          "zh": "請問包裹什麼時候會送達？"
+        },
+        {
+          "sl": "Tukaj je moj elektronski naslov.",
+          "zh": "這是我的電子郵件地址。"
+        },
+        {
+          "sl": "Hvala, potrdilo sem prejel.",
+          "zh": "謝謝，我已經收到確認信了。"
+        }
+      ]
+    },
+    {
+      "id": "phr_feelings",
+      "topicZh": "情緒、意見與常用回應",
+      "sentences": [
+        {
+          "sl": "Seveda, ni problema!",
+          "zh": "當然，沒問題！"
+        },
+        {
+          "sl": "Z veseljem!",
+          "zh": "非常樂意！"
+        },
+        {
+          "sl": "Super, zmenjeno!",
+          "zh": "太棒了，就這麼說定！"
+        },
+        {
+          "sl": "Strinjam se s tabo.",
+          "zh": "我同意你的看法。"
+        },
+        {
+          "sl": "Nisem čisto prepričan.",
+          "zh": "我不太確定。"
+        },
+        {
+          "sl": "Vseeno mi je, izberi ti.",
+          "zh": "我都可以，你決定吧。"
+        },
+        {
+          "sl": "To je odlična ideja!",
+          "zh": "這真是個好主意！"
+        },
+        {
+          "sl": "Zelo mi je všeč.",
+          "zh": "我非常喜歡。"
+        },
+        {
+          "sl": "To mi ni preveč všeč.",
+          "zh": "我不太喜歡這個。"
+        },
+        {
+          "sl": "Škoda, mogoče drugič.",
+          "zh": "真可惜，也許下次吧。"
+        },
+        {
+          "sl": "Brez skrbi, vse bo v redu.",
+          "zh": "別擔心，一切都會順利的。"
+        },
+        {
+          "sl": "Pazi, cesta je spolzka!",
+          "zh": "小心，路面很滑！"
+        },
+        {
+          "sl": "Počakaj trenutek, prosim.",
+          "zh": "請稍微等一下。"
+        },
+        {
+          "sl": "Kar naprej, izvoli!",
+          "zh": "請進／請繼續！"
+        },
+        {
+          "sl": "Res? Kako zanimivo!",
+          "zh": "真的嗎？真有趣！"
+        },
+        {
+          "sl": "Hvala iz srca!",
+          "zh": "由衷地感謝你！"
         }
       ]
     }

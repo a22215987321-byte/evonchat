@@ -496,20 +496,32 @@ export default function SloveneCourseRoom({ user, db, onNav }) {
     );
   };
 
-  const renderPhrases = () => (lessons.dailyPhrases || []).map((topic) => (
-    <Acc key={topic.id} id={topic.id} title={topic.topicZh} tag={`${topic.sentences.length} 句`} {...accProps}>
-      {topic.sentences.map((s, idx) => {
-        const id = `${topic.id}_${idx}`;
-        return (
-          <div className="slv-card" key={id}>
-            <span className="slv-sent" {...copyProps(s.sl)}>{s.sl}</span>
-            <div className="slv-note">{s.zh}</div>
-            <ActionPills id={id} kind="日常句" sl={s.sl} zh={s.zh} speakText={s.sl} />
-          </div>
-        );
-      })}
-    </Acc>
-  ));
+  const renderPhrases = () => {
+    const groups = (lessons.dailyPhrases || []).map((topic) => {
+      const items = topic.sentences
+        .map((s, idx) => ({ ...s, idx }))
+        .filter((s) => !searching
+          || normalizeForSearch(s.sl).includes(qNorm)
+          || s.zh.includes(qRaw)
+          || topic.topicZh.includes(qRaw));
+      if (searching && items.length === 0) return null;
+      return (
+        <Acc key={topic.id} id={topic.id} title={topic.topicZh} tag={`${items.length} 句`} forceOpen={searching} {...accProps}>
+          {items.map((s) => {
+            const id = `${topic.id}_${s.idx}`;
+            return (
+              <div className="slv-card" key={id}>
+                <span className="slv-sent" {...copyProps(s.sl)}>{s.sl}</span>
+                <div className="slv-note">{s.zh}</div>
+                <ActionPills id={id} kind="日常句" sl={s.sl} zh={s.zh} speakText={s.sl} />
+              </div>
+            );
+          })}
+        </Acc>
+      );
+    }).filter(Boolean);
+    return groups.length ? groups : <div className="slv-empty">找不到符合的日常句</div>;
+  };
 
   const renderGrammar = () => (lessons.grammar || []).map((g) => (
     <Acc key={g.id} id={g.id} title={g.titleZh} {...accProps}>
@@ -789,7 +801,7 @@ export default function SloveneCourseRoom({ user, db, onNav }) {
     );
   };
 
-  const activeTab = searching ? "vocab" : tab;
+  const activeTab = searching ? (tab === "phr" ? "phr" : "vocab") : tab;
   let content = null;
   if (activeTab === "pron") content = renderPron();
   else if (activeTab === "vocab") content = renderVocab();
@@ -806,8 +818,10 @@ export default function SloveneCourseRoom({ user, db, onNav }) {
         {onNav && (
           <button type="button" className="slv-btn" aria-label="返回" onClick={() => onNav()} style={{ minWidth: 34, padding: 0 }}>←</button>
         )}
-        <input type="search" className="slv-search" placeholder="搜尋詞彙（A–Ž／中文）" value={query}
-          onChange={(e) => setQuery(e.target.value)} aria-label="搜尋詞彙" autoComplete="off" />
+        <input type="search" className="slv-search"
+          placeholder={tab === "phr" ? "搜尋日常句（斯語／中文）" : "搜尋詞彙（A–Ž／中文）"}
+          value={query}
+          onChange={(e) => setQuery(e.target.value)} aria-label={tab === "phr" ? "搜尋日常句" : "搜尋詞彙"} autoComplete="off" />
         {searching && (
           <button type="button" className="slv-btn" aria-label="清除搜尋" onClick={() => setQuery("")} style={{ minWidth: 34, padding: 0 }}>✕</button>
         )}

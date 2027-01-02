@@ -1342,5 +1342,32 @@
       "/bèːʋ/"
     ],
     "rawExcerpt": "Etymologyedit\nInherited from Proto-Slavic *bělъ, from Proto-Indo-European *bʰēlHs (“white surface or stain”). First attested in the 16th century.\nPronunciationedit\nIPA(key): /bèːʋ/\nAdjectiveedit\nbẹ́ł (comparative bȍlj bẹ́ł or belȇjši, superlative nȁjbolj bẹ́ł or nȁjbelȇjši)\nwhite\nDeclensionedit\nThe diacritics used in this section of the entry are non-tonal. If you are a native tonal speaker, please help by adding the tonal marks.\nmore ▼\nHard\n\nmasculine\n\nfeminine\n\nneuter\n\nnom. sing.\n\nbél\n\nbéla\n\nbélo\nThis adjective needs an inflection-table template.\nSee alsoedit\nColors in Slovene · barve\n(layout · text)\n\n     bela\n\n     siva\n\n     črna\n\n             rdeča; škrlatna\n\n             oranžna; rjav"
+  },
+  {
+    "id": "sloleks2_clarin",
+    "title": "Morphological lexicon Sloleks 2.0 (CLARIN.SI / CJVT, University of Ljubljana)",
+    "url": "http://hdl.handle.net/11356/1230",
+    "fetchedAt": "2027-01-02",
+    "tool": "CLARIN.SI official public repository bitstream (Sloleks2.0.LMF.zip, CC BY-NC-SA 4.0)",
+    "status": "ok",
+    "rawExcerpt": "100,805 manually corrected Slovene lexical entries with authoritative dynamic stress notation (naglašena_beseda_1), IPA transcriptions (IPA_1), POS, gender, and verb aspect."
+  },
+  {
+    "id": "kaikki_sl_wiktionary",
+    "title": "English Wiktionary Slovene Extract (Kaikki.org / Wiktextract)",
+    "url": "https://kaikki.org/dictionary/Slovene/kaikki.org-dictionary-Slovene.jsonl.gz",
+    "fetchedAt": "2027-01-02",
+    "tool": "Kaikki.org public CC BY-SA 4.0 Wiktextract Slovene dump",
+    "status": "ok",
+    "rawExcerpt": "Slovene lemmas with SSKJ²/Slovenski pravopis tonemic accents, IPA, POS, and definitions."
+  },
+  {
+    "id": "fran_sskj2_checked",
+    "title": "Fran.si SSKJ² / Slovenski pravopis — Family terms verification (ata, tata, mama, dedek)",
+    "url": "https://www.fran.si/",
+    "fetchedAt": "2027-01-02",
+    "tool": "Public Fran.si SSKJ²/Pravopis index cross-check",
+    "status": "ok",
+    "rawExcerpt": "SSKJ² headwords: máma, táta, áta, dédek."
   }
 ]
