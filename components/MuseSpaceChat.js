@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { addDoc, collection, limitToLast, onSnapshot, orderBy, query, serverTimestamp } from "firebase/firestore";
+import { addDoc, collection, doc, limitToLast, onSnapshot, orderBy, query, serverTimestamp } from "firebase/firestore";
 import { db } from "../lib/firebase";
 import { toast } from "../lib/toast";
+import MuseConnectorModal from "./MuseConnectorModal";
 
 function formatShortTime(ts) {
   if (!ts) return "";
@@ -18,11 +19,32 @@ export default function MuseSpaceChat({ uid, myProfile, isMobile }) {
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
+  const [apiConnected, setApiConnected] = useState(() => Number(myProfile?.mcpTokenVersion || 0) > 0);
+  const [apiModalOpen, setApiModalOpen] = useState(false);
 
   const iframeRef = useRef(null);
   const museEndRef = useRef(null);
   const userEndRef = useRef(null);
+  const connectBtnRef = useRef(null);
   const lastActivityMsgIdRef = useRef(null);
+
+  useEffect(() => {
+    if (!uid) {
+      setApiConnected(false);
+      return;
+    }
+    const unsub = onSnapshot(
+      doc(db, "users", uid),
+      (snap) => {
+        const ver = snap.exists() ? Number(snap.data()?.mcpTokenVersion || 0) : 0;
+        setApiConnected(ver > 0);
+      },
+      (err) => {
+        console.error("[MuseSpaceChat] user api status error", err);
+      },
+    );
+    return () => unsub();
+  }, [uid]);
 
   useEffect(() => {
     if (!uid) return;
@@ -185,11 +207,13 @@ export default function MuseSpaceChat({ uid, myProfile, isMobile }) {
             boxSizing: "border-box",
           }}
         >
-          {/* 左側：muse（直角、淺灰邊框、白底深藍漸變淺藍標題） */}
+          {/* 左側：muse（直角、淺灰邊框、白底深藍漸變淺藍標題；未接入 API 時模糊並置中顯示 + 按鈕） */}
           <section
             aria-label="muse 對話框"
             data-muse-pane="api"
+            data-muse-api-connected={apiConnected ? "true" : "false"}
             style={{
+              position: "relative",
               display: "flex",
               flexDirection: "column",
               minWidth: 0,
@@ -202,81 +226,141 @@ export default function MuseSpaceChat({ uid, myProfile, isMobile }) {
             }}
           >
             <div
-              data-muse-pane-header="muse"
-              style={{
-                background: "#ffffff",
-                padding: "6px 10px",
-                fontSize: 12,
-                fontWeight: 700,
-                letterSpacing: "0.04em",
-                borderBottom: headerDivider,
-                flexShrink: 0,
-                whiteSpace: "nowrap",
-                overflow: "hidden",
-                textOverflow: "ellipsis",
-              }}
-            >
-              <span
-                style={{
-                  ...gradientTextBase,
-                  backgroundImage: "linear-gradient(90deg, #1d4ed8 0%, #3b82f6 52%, #7dd3fc 100%)",
-                }}
-              >
-                muse
-              </span>
-            </div>
-            <div
+              data-muse-pane-inner
+              aria-hidden={!apiConnected}
               style={{
                 flex: 1,
                 minHeight: 0,
-                overflowY: "auto",
-                padding: "8px 7px",
                 display: "flex",
                 flexDirection: "column",
-                gap: 6,
-                WebkitOverflowScrolling: "touch",
+                filter: apiConnected ? "none" : "blur(4px)",
+                transition: "filter 0.2s ease",
+                pointerEvents: apiConnected ? "auto" : "none",
+                userSelect: apiConnected ? "auto" : "none",
               }}
             >
-              {museMessages.length === 0 ? (
-                <div
+              <div
+                data-muse-pane-header="muse"
+                style={{
+                  background: "#ffffff",
+                  padding: "6px 10px",
+                  fontSize: 12,
+                  fontWeight: 700,
+                  letterSpacing: "0.04em",
+                  borderBottom: headerDivider,
+                  flexShrink: 0,
+                  whiteSpace: "nowrap",
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
+                }}
+              >
+                <span
                   style={{
-                    margin: "auto",
-                    textAlign: "center",
-                    fontSize: 11.5,
-                    color: "var(--text-dim)",
-                    padding: "12px 6px",
-                    lineHeight: 1.5,
+                    ...gradientTextBase,
+                    backgroundImage: "linear-gradient(90deg, #1d4ed8 0%, #3b82f6 52%, #7dd3fc 100%)",
                   }}
                 >
-                  等待 muse API 訊息
-                </div>
-              ) : (
-                museMessages.map((m) => (
+                  muse
+                </span>
+              </div>
+              <div
+                style={{
+                  flex: 1,
+                  minHeight: 0,
+                  overflowY: "auto",
+                  padding: "8px 7px",
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: 6,
+                  WebkitOverflowScrolling: "touch",
+                }}
+              >
+                {museMessages.length === 0 ? (
                   <div
-                    key={m.id}
                     style={{
-                      background: "color-mix(in srgb, #061b6e 12%, var(--panel-alt))",
-                      border: "1px solid color-mix(in srgb, #061b6e 28%, transparent)",
-                      borderRadius: 8,
-                      padding: "6px 8px",
-                      fontSize: 13,
-                      lineHeight: 1.45,
-                      color: "var(--text)",
-                      whiteSpace: "pre-wrap",
-                      wordBreak: "break-word",
+                      margin: "auto",
+                      textAlign: "center",
+                      fontSize: 11.5,
+                      color: "var(--text-dim)",
+                      padding: "12px 6px",
+                      lineHeight: 1.5,
                     }}
                   >
-                    <div>{m.text}</div>
-                    {formatShortTime(m.createdAt) && (
-                      <div style={{ fontSize: 10, color: "var(--text-dim)", marginTop: 3, textAlign: "right" }}>
-                        {formatShortTime(m.createdAt)}
-                      </div>
-                    )}
+                    等待 muse API 訊息
                   </div>
-                ))
-              )}
-              <div ref={museEndRef} />
+                ) : (
+                  museMessages.map((m) => (
+                    <div
+                      key={m.id}
+                      style={{
+                        background: "color-mix(in srgb, #061b6e 12%, var(--panel-alt))",
+                        border: "1px solid color-mix(in srgb, #061b6e 28%, transparent)",
+                        borderRadius: 8,
+                        padding: "6px 8px",
+                        fontSize: 13,
+                        lineHeight: 1.45,
+                        color: "var(--text)",
+                        whiteSpace: "pre-wrap",
+                        wordBreak: "break-word",
+                      }}
+                    >
+                      <div>{m.text}</div>
+                      {formatShortTime(m.createdAt) && (
+                        <div style={{ fontSize: 10, color: "var(--text-dim)", marginTop: 3, textAlign: "right" }}>
+                          {formatShortTime(m.createdAt)}
+                        </div>
+                      )}
+                    </div>
+                  ))
+                )}
+                <div ref={museEndRef} />
+              </div>
             </div>
+
+            {!apiConnected && (
+              <div
+                data-muse-api-overlay
+                style={{
+                  position: "absolute",
+                  inset: 0,
+                  zIndex: 2,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  background: "rgba(255, 255, 255, 0.36)",
+                  backdropFilter: "blur(3px)",
+                  WebkitBackdropFilter: "blur(3px)",
+                }}
+              >
+                <button
+                  ref={connectBtnRef}
+                  type="button"
+                  data-muse-api-connect-btn
+                  aria-label="接入 Muse API"
+                  title="接入 Muse API"
+                  onClick={() => setApiModalOpen(true)}
+                  style={{
+                    width: 48,
+                    height: 48,
+                    borderRadius: 12,
+                    border: paneBorder,
+                    background: "rgba(255, 255, 255, 0.94)",
+                    boxShadow: "0 6px 18px rgba(15, 23, 42, 0.14)",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    cursor: "pointer",
+                    padding: 0,
+                    color: "#2563eb",
+                  }}
+                >
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
+                    <line x1="12" y1="5" x2="12" y2="19" />
+                    <line x1="5" y1="12" x2="19" y2="12" />
+                  </svg>
+                </button>
+              </div>
+            )}
           </section>
 
           {/* 右側：用戶使用（直角、淺灰邊框、白底深綠漸變淺藍標題） */}
@@ -428,6 +512,12 @@ export default function MuseSpaceChat({ uid, myProfile, isMobile }) {
           </section>
         </div>
       </div>
+
+      <MuseConnectorModal
+        open={apiModalOpen}
+        onClose={() => setApiModalOpen(false)}
+        returnFocusRef={connectBtnRef}
+      />
     </div>
   );
 }
