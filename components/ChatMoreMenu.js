@@ -513,7 +513,7 @@ export default function ChatMoreMenu({ state, setters, onOpen }) {
     {
       key: "dict", label: "字典", section: "other", padding: "0 10px 6px",
       render: () => (
-        <NavItem icon="📖" iconBg="linear-gradient(135deg,#0f2e1c,#166534)" label="字典" sublabel="英・西・法 A-Z" mobileTouch
+        <NavItem icon="📖" iconBg="linear-gradient(135deg,#0f2e1c,#166534)" label="字典" sublabel="英・西・法・斯 A–Ž" mobileTouch
           active={state.showDict} onClick={() => onOpen(setters.setShowDict)} />
       ),
     },

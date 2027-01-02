@@ -1,7 +1,7 @@
 .root { min-width: 0; }
 .titleRow { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 12px; }
-.languages { display: flex; gap: 4px; background: var(--panel); border-radius: 10px; padding: 3px; max-width: 100%; }
-.languages button { min-height: 40px; }
+.languages { display: flex; flex-wrap: wrap; gap: 4px; background: var(--panel); border-radius: 10px; padding: 3px; max-width: 100%; }
+.languages button { min-height: 38px; white-space: nowrap; }
 .results { flex: 1; min-height: 0; min-width: 0; overflow-y: auto; overflow-x: hidden; padding: 16px; overflow-wrap: anywhere; }
 .sense { margin-top: 10px; min-width: 0; }
 .sense p { margin: 4px 0; font-size: 14px; line-height: 1.7; }
@@ -14,6 +14,6 @@
 @media (max-width: 600px) {
   .root input { font-size: 16px !important; }
   .results { padding: 12px; }
-  .languages { width: 100%; }
-  .languages button { flex: 1; padding-inline: 6px !important; }
+  .languages { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .languages button { padding-inline: 6px !important; }
 }

@@ -3299,7 +3299,7 @@ function ChatSession({ user }) {
         active={isTabActive("customVocab")} onClick={() => openTab("customVocab")} />
     ),
     dict: (
-      <NavItem icon="📖" iconImg="/icons/dict.png" iconBg="linear-gradient(135deg,#0f2e1c,#166534)" label="字典" sublabel="英・西・法 A-Z"
+      <NavItem icon="📖" iconImg="/icons/dict.png" iconBg="linear-gradient(135deg,#0f2e1c,#166534)" label="字典" sublabel="英・西・法・斯 A–Ž"
         active={isTabActive("dict")} onClick={() => openTab("dict")} />
     ),
     githubTrending: (

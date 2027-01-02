@@ -15,11 +15,29 @@ import dictionaryStyles from "./DictionaryRoom.module.css";
 
 const EN_LETTERS = "abcdefghijklmnopqrstuvwxyz".split("");
 const ES_LETTERS = [...EN_LETTERS, "ñ"];
+const SL_LETTERS = ["a", "b", "c", "č", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o", "p", "r", "s", "š", "t", "u", "v", "z", "ž"];
+const SL_SHARD_FILES = { č: "c-caron", š: "s-caron", ž: "z-caron" };
+const SL_PLAIN_TO_CARON = { c: "č", s: "š", z: "ž" };
 const DICTIONARY_META = {
   en: { label: "🇬🇧 GB 英語", subtitle: "英語 400,000+ 字 · 中文翻譯", placeholder: "直接輸入英文單字搜尋...", locale: "en" },
   es: { label: "🇪🇸 ES 西語", subtitle: "西語 93,000+ 字 · 中文翻譯", placeholder: "直接輸入西語單字搜尋...", locale: "es" },
   fr: { label: "🇫🇷 FR 法語", subtitle: "法語 78,000+ 字 · 中文翻譯", placeholder: "直接輸入法語單字搜尋...", locale: "fr" },
+  sl: { label: "🇸🇮 SL 斯語", subtitle: "斯語 100,000+ 字 · 重音 · IPA · 雙語釋義", placeholder: "輸入斯語（有無重音皆可）或中文搜尋...", locale: "sl" },
 };
+
+function stripSloveneStress(value = "") {
+  return String(value || "")
+    .normalize("NFD")
+    .replace(/[\u0300\u0301\u0302\u0304\u0306\u030F\u0311\u0323]/g, "")
+    .normalize("NFC");
+}
+
+function getSloveneShardKey(ch) {
+  const lower = String(ch || "").normalize("NFC").toLowerCase();
+  if (lower === "č" || lower === "š" || lower === "ž") return lower;
+  const base = lower.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  return SL_LETTERS.includes(base) ? base : "other";
+}
 const PAGE_SIZE = 50;
 const TAG_LABELS = { zk: "中考", gk: "高考", ky: "考研", cet4: "CET4", cet6: "CET6", ielts: "IELTS", toefl: "TOEFL", gre: "GRE" };
 
@@ -43,7 +61,7 @@ function ExpandedCard({ word, data, lang, onClose, onSpeak, onAddToVocab }) {
     }}>
       {/* Header */}
       <div style={{ display: "flex", alignItems: "center", gap: 6, flexShrink: 0 }}>
-        <span style={{ fontWeight: 700, fontSize: 15, color: "#a78bfa", flex: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{word}</span>
+        <span style={{ fontWeight: 700, fontSize: 15, color: "#a78bfa", flex: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{lang === "sl" ? (data?.w || word) : word}</span>
         <button onClick={onSpeak} title="發音"
           style={{ background: "none", border: "none", cursor: "pointer", color: "#60a5fa", fontSize: 15, padding: 8, minWidth: 32, minHeight: 32, flexShrink: 0, lineHeight: 1 }}>🔊</button>
         <button onClick={onClose} title="關閉"
@@ -51,18 +69,18 @@ function ExpandedCard({ word, data, lang, onClose, onSpeak, onAddToVocab }) {
       </div>
       {/* Badges */}
       <div style={{ display: "flex", alignItems: "center", gap: 5, flexWrap: "wrap", flexShrink: 0 }}>
-        {lang === "en" && data?.p && <span style={{ fontSize: 11, color: "var(--text-faint)" }}>{data.p}</span>}
+        {(lang === "en" || lang === "sl") && data?.p && <span style={{ fontSize: 11, color: "var(--text-faint)" }}>{data.p}</span>}
         {data?.s && (
           <span style={{ fontSize: 11, padding: "1px 5px", background: "var(--panel-alt)", border: "1px solid var(--border)", color: "var(--text-muted)", borderRadius: 4 }}>{data.s}.</span>
         )}
         {lang === "en" && data?.g && (
           <span style={{ fontSize: 10, padding: "1px 6px", background: "var(--accent-hover)", color: "#93c5fd", borderRadius: 10 }}>{TAG_LABELS[data.g] || data.g.toUpperCase()}</span>
         )}
-        {lang === "es" && data?.g && (
+        {(lang === "es" || lang === "sl") && data?.g && (
           <span style={{ fontSize: 11, padding: "1px 6px", fontWeight: 700, borderRadius: 4,
             background: data.g === "f" ? "#4c1d1d" : "var(--accent-hover)",
             color: data.g === "f" ? "#f87171" : "#60a5fa" }}>
-            {data.g === "f" ? "f." : data.g === "m" ? "m." : data.g}
+            {["f", "m", "n"].includes(data.g) ? `${data.g}.` : data.g}
           </span>
         )}
       </div>
@@ -127,23 +145,34 @@ function ExpandedDictionaryPanel({ cards, lang, onClose, onSpeak, onAddToVocab }
 }
 
 
+function speakWithTts(word, lang) {
+  if (typeof window === "undefined" || !window.speechSynthesis) return;
+  const text = lang === "sl" ? stripSloveneStress(word) : word;
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.lang = lang === "sl" ? "sl-SI" : lang === "fr" ? "fr-FR" : lang === "es" ? "es-ES" : "en-US";
+  utter.rate = lang === "sl" ? 0.72 : 0.85;
+  if (lang === "sl") {
+    const voices = window.speechSynthesis.getVoices() || [];
+    const slVoice = voices.find(v => (v.lang || "").toLowerCase() === "sl-si") || voices.find(v => (v.lang || "").toLowerCase().startsWith("sl"));
+    if (slVoice) utter.voice = slVoice;
+  }
+  window.speechSynthesis.speak(utter);
+}
+
 function speak(word, lang, audioUrl = "") {
   if (typeof window === "undefined") return;
   if (window.speechSynthesis) window.speechSynthesis.cancel();
   if (audioUrl) {
     const audio = new Audio(audioUrl);
-    audio.play().catch(() => {});
+    audio.play().catch(() => speakWithTts(word, lang));
     return;
   }
-  if (!window.speechSynthesis) return;
-  const utter = new SpeechSynthesisUtterance(word);
-  utter.lang = lang === "fr" ? "fr-FR" : lang === "es" ? "es-ES" : "en-US";
-  utter.rate = 0.85;
-  window.speechSynthesis.speak(utter);
+  speakWithTts(word, lang);
 }
 
 function WordCard({ word, data, lang, onWordClick, onEdit, onAddToVocab, children }) {
   const translation = data.t || data.en;
+  const displayWord = lang === "sl" ? (data.w || word) : word;
   return (
     <div data-dictionary-word={word} style={{ background: "var(--panel)", border: "1px solid var(--border)", borderRadius: 14,
       padding: "12px 14px", marginBottom: 8, display: "flex", flexDirection: "column" }}>
@@ -152,8 +181,8 @@ function WordCard({ word, data, lang, onWordClick, onEdit, onAddToVocab, childre
         <div style={{ display: "flex", alignItems: "center", gap: 7, flexWrap: "wrap", marginBottom: 4 }}>
           <span onClick={(e) => onWordClick(word, data, e)} title="點擊查看定義"
             style={{ fontWeight: 700, fontSize: 16, color: "#a78bfa", cursor: "pointer",
-              textDecoration: "underline", textDecorationStyle: "dotted", textUnderlineOffset: 3 }}>{word}</span>
-          {lang === "en" && data.p && (
+              textDecoration: "underline", textDecorationStyle: "dotted", textUnderlineOffset: 3 }}>{displayWord}</span>
+          {(lang === "en" || lang === "sl") && data.p && (
             <span style={{ fontSize: 12, color: "var(--text-faint)" }}>{data.p}</span>
           )}
           {data.s && (
@@ -166,11 +195,17 @@ function WordCard({ word, data, lang, onWordClick, onEdit, onAddToVocab, childre
               {TAG_LABELS[data.g] || data.g.toUpperCase()}
             </span>
           )}
-          {lang === "es" && data.g && (
+          {(lang === "es" || lang === "sl") && data.g && (
             <span style={{ fontSize: 11, padding: "1px 6px", fontWeight: 700, borderRadius: 4,
               background: data.g === "f" ? "#4c1d1d" : "var(--accent-hover)",
               color: data.g === "f" ? "#f87171" : "#60a5fa" }}>
-              {data.g === "f" ? "f." : data.g === "m" ? "m." : data.g}
+              {["f", "m", "n"].includes(data.g) ? `${data.g}.` : data.g}
+            </span>
+          )}
+          {lang === "sl" && data.v === "partial" && (
+            <span style={{ fontSize: 10, padding: "1px 6px", fontWeight: 700, borderRadius: 10,
+              background: "rgba(217,119,6,0.14)", color: "#b45309", border: "1px solid rgba(217,119,6,0.3)" }}>
+              待核實
             </span>
           )}
         </div>
@@ -179,6 +214,9 @@ function WordCard({ word, data, lang, onWordClick, onEdit, onAddToVocab, childre
         )}
         {!data.senses?.length && lang !== "en" && data.t && data.en && (
           <div style={{ fontSize: 12, color: "var(--text-faint)", marginTop: 2 }}>{data.en}</div>
+        )}
+        {lang === "sl" && data.sl && !data.t && (
+          <div style={{ fontSize: 12, color: "var(--text-faint)", marginTop: 2 }}>{data.sl}</div>
         )}
       </div>
       <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 5, flexShrink: 0, marginLeft: 10 }}>
@@ -221,6 +259,7 @@ export default function DictionaryRoom({ initialLang, initialQuery = "" } = {}) 
   const [searchError, setSearchError] = useState(false);
   const [page, setPage] = useState(1);
   const shardCache = useRef({});
+  const slZhIndexRef = useRef(null);
   const searchRequest = useRef(0);
   const initialSearchDone = useRef(false);
   const [lemmaEntry, setLemmaEntry] = useState({ lemma: "", data: null });
@@ -262,6 +301,14 @@ export default function DictionaryRoom({ initialLang, initialQuery = "" } = {}) 
   const loadShard = useCallback(async (langKey, letter) => {
     const key = `${langKey}:${letter}`;
     if (shardCache.current[key]) return shardCache.current[key];
+    if (langKey === "sl") {
+      const file = SL_SHARD_FILES[letter] || letter;
+      const res = await fetch(`/dict-sl/${file}.json`);
+      if (!res.ok) throw new Error("Dictionary shard unavailable");
+      const data = await res.json();
+      shardCache.current[key] = data;
+      return data;
+    }
     if (langKey === "fr") {
       const res = await fetch(`/dict-fr/${letter}.json`);
       const raw = res.ok ? await res.json() : {};
@@ -307,9 +354,62 @@ export default function DictionaryRoom({ initialLang, initialQuery = "" } = {}) 
     setShardData({});
     setSearchError(false);
     setActiveLetter(null);
-    const normalized = val.trim().normalize("NFC").toLocaleLowerCase(lang === "es" ? "es" : "en");
+    const trimmed = val.trim();
+    if (!trimmed) { setLoading(false); return; }
+
+    // Slovene Chinese reverse search using lazy-loaded zh-index.json
+    if (lang === "sl" && /[\u4e00-\u9fff]/.test(trimmed)) {
+      setLoading(true);
+      try {
+        if (!slZhIndexRef.current) {
+          const r = await fetch("/dict-sl/zh-index.json");
+          if (!r.ok) throw new Error("zh-index unavailable");
+          slZhIndexRef.current = await r.json();
+        }
+        const hits = slZhIndexRef.current
+          .filter(([, , zh]) => zh && zh.includes(trimmed))
+          .sort((a, b) => Number(b[2] === trimmed) - Number(a[2] === trimmed) || a[2].length - b[2].length)
+          .slice(0, 60);
+        const needed = [...new Set(hits.map(([w]) => getSloveneShardKey(w[0])))];
+        const loaded = await Promise.all(needed.map(sk => loadShard("sl", sk).then(d => [sk, d])));
+        const byShard = Object.fromEntries(loaded);
+        const merged = {};
+        for (const [w] of hits) {
+          const sk = getSloveneShardKey(w[0]);
+          const entry = byShard[sk]?.[w];
+          if (entry) merged[w] = entry;
+        }
+        if (request === searchRequest.current) setShardData(merged);
+      } catch { if (request === searchRequest.current) setSearchError(true); }
+      finally { if (request === searchRequest.current) setLoading(false); }
+      return;
+    }
+
+    const normalized = trimmed.normalize("NFC").toLocaleLowerCase(lang === "sl" ? "sl" : lang === "es" ? "es" : "en");
     const rawFirst = normalized[0];
-    if (!normalized || !/[a-zàâæçéèêëîïôœùûüÿáíóúñ]/i.test(rawFirst)) { setLoading(false); return; }
+    if (!normalized || !/[a-zàâæçéèêëîïôœùûüÿáíóúñčšžćđ]/i.test(rawFirst)) { setLoading(false); return; }
+
+    if (lang === "sl") {
+      const first = getSloveneShardKey(stripSloveneStress(rawFirst));
+      setLoading(true);
+      setActiveLetter(first);
+      try {
+        const caronSibling = SL_PLAIN_TO_CARON[first];
+        if (caronSibling) {
+          const [baseData, caronData] = await Promise.all([
+            loadShard("sl", first),
+            loadShard("sl", caronSibling).catch(() => ({})),
+          ]);
+          if (request === searchRequest.current) setShardData({ ...baseData, ...caronData });
+        } else {
+          const data = await loadShard("sl", first);
+          if (request === searchRequest.current) setShardData(data);
+        }
+      } catch { if (request === searchRequest.current) setSearchError(true); }
+      finally { if (request === searchRequest.current) setLoading(false); }
+      return;
+    }
+
     const first = lang === "es" ? rawFirst
       : lang === "fr" ? normalizeFrench(rawFirst).charAt(0)
       : rawFirst.normalize("NFD").replace(/[̀-ͯ]/g, "");
@@ -429,20 +529,26 @@ export default function DictionaryRoom({ initialLang, initialQuery = "" } = {}) 
     setAddingList(null);
   };
 
-  const letters = lang === "es" ? ES_LETTERS : EN_LETTERS;
+  const letters = lang === "sl" ? SL_LETTERS : lang === "es" ? ES_LETTERS : EN_LETTERS;
 
   const stripAccents = s => lang === "fr"
     ? normalizeFrench(s)
+    : lang === "sl" ? stripSloveneStress(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
     : lang === "es" ? s.normalize("NFC").toLocaleLowerCase("es") : s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
   const filtered = (() => {
     const entries = Object.entries(shardData);
     if (!entries.length) return [];
     const q = search.trim().normalize("NFC").toLowerCase();
+    const qIsCjk = lang === "sl" && /[\u4e00-\u9fff]/.test(q);
     const qStripped = stripAccents(q);
-    const matched = q ? entries.filter(([w]) => {
-      return w.toLowerCase().includes(q) || stripAccents(w).includes(qStripped);
+    const matched = q ? entries.filter(([w, d]) => {
+      if (qIsCjk) return String(d?.t || "").includes(q);
+      return w.toLowerCase().includes(q) || stripAccents(w).includes(qStripped) || (lang === "sl" && d?.w && d.w.toLowerCase().includes(q));
     }) : entries;
-    return matched.sort(([a], [b]) => Number(stripAccents(b) === qStripped) - Number(stripAccents(a) === qStripped) || a.localeCompare(b, DICTIONARY_META[lang].locale));
+    return matched.sort(([a, da], [b, db]) => {
+      if (qIsCjk) return Number(db?.t === q) - Number(da?.t === q) || String(da?.t || "").length - String(db?.t || "").length;
+      return Number(stripAccents(b) === qStripped) - Number(stripAccents(a) === qStripped) || a.localeCompare(b, DICTIONARY_META[lang].locale);
+    });
   })();
 
   const visible = filtered.slice(0, page * PAGE_SIZE);
@@ -534,7 +640,7 @@ export default function DictionaryRoom({ initialLang, initialQuery = "" } = {}) 
           <div style={{ textAlign: "center", color: "var(--text-faint)", padding: 60 }}>
             <div style={{ fontSize: 48, marginBottom: 14 }}>📖</div>
             <div style={{ fontSize: 15, marginBottom: 6 }}>選擇字母或輸入單字開始搜尋</div>
-            <div style={{ fontSize: 13 }}>英語 40 萬字 · 西語 9.3 萬字 · 法語 7.8 萬字 · 全部免費內建</div>
+            <div style={{ fontSize: 13 }}>英語 40 萬字 · 西語 9.3 萬字 · 法語 7.8 萬字 · 斯語 10 萬字 · 全部免費內建</div>
           </div>
         )}
 
@@ -578,6 +684,7 @@ export default function DictionaryRoom({ initialLang, initialQuery = "" } = {}) 
         )}
 
         {lang === "es" && search.trim() && <a href="/dict-es/SOURCE.md" target="_blank" rel="noreferrer" className={dictionaryStyles.source}>詞義來源與授權</a>}
+        {lang === "sl" && (activeLetter || search.trim()) && <a href="/dict-sl/SOURCE.md" target="_blank" rel="noreferrer" className={dictionaryStyles.source}>斯洛維尼亞語字典來源與授權（OSWN 1.0 / Wiktionary CC BY-SA 4.0）</a>}
 
       </div>
       <SpanishConjugationSettings open={settingsOpen} onClose={() => setSettingsOpen(false)} />
@@ -594,7 +701,7 @@ export default function DictionaryRoom({ initialLang, initialQuery = "" } = {}) 
               boxShadow: "0 12px 32px rgba(0,0,0,0.55)" }}>
             {/* Header row */}
             <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
-              <span style={{ fontWeight: 700, fontSize: 16, color: "#a78bfa", flex: 1 }}>{popup.word}</span>
+              <span style={{ fontWeight: 700, fontSize: 16, color: "#a78bfa", flex: 1 }}>{lang === "sl" ? (popup.data?.w || popup.word) : popup.word}</span>
               <button
                 onClick={() => addExpandedCard(popup.word, popup.data)}
                 title="展開到比較面板"
@@ -642,7 +749,7 @@ export default function DictionaryRoom({ initialLang, initialQuery = "" } = {}) 
               /* === Standard popup (English or Spanish without deep data) === */
               <>
                 <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap", marginBottom: 6 }}>
-                  {lang === "en" && popup.data?.p && <span style={{ fontSize: 12, color: "var(--text-faint)" }}>{popup.data.p}</span>}
+                  {(lang === "en" || lang === "sl") && popup.data?.p && <span style={{ fontSize: 12, color: "var(--text-faint)" }}>{popup.data.p}</span>}
                   <button onClick={() => speak(popup.word, lang, popup.data?.audioUrl)} title="發音"
                     style={{ background: "none", border: "none", cursor: "pointer", color: "#60a5fa", fontSize: 13, lineHeight: 1, padding: 0 }}>🔊</button>
                   {popup.data?.s && (
@@ -668,6 +775,11 @@ export default function DictionaryRoom({ initialLang, initialQuery = "" } = {}) 
                     <div style={{ fontSize: 13, color: "var(--text)", lineHeight: 1.5 }}>{popup.data.t || popup.data.en}</div>
                     {lang !== "en" && popup.data.t && popup.data.en && (
                       <div style={{ fontSize: 11, color: "var(--text-faint)", marginTop: 2 }}>{popup.data.en}</div>
+                    )}
+                    {lang === "sl" && popup.data.sl && (
+                      <div style={{ fontSize: 11.5, color: "var(--text-muted)", marginTop: 5, paddingTop: 5, borderTop: "1px dashed var(--border)" }}>
+                        <strong>SL：</strong>{popup.data.sl}
+                      </div>
                     )}
                     {popup.data.ex && (
                       <div style={{ marginTop: 10, paddingTop: 8, borderTop: "1px solid var(--panel)" }}>
@@ -830,9 +942,11 @@ export default function DictionaryRoom({ initialLang, initialQuery = "" } = {}) 
             {[
               { key: "t", label: "中文翻譯", placeholder: "輸入中文翻譯..." },
               { key: "s", label: "詞性 (n. / v. / adj. 等)", placeholder: "n. / v. / adj." },
-              ...(editModal.lang !== "en"
-                ? [{ key: "g", label: "陰陽性 (m / f / m-f)", placeholder: "m / f / m-f" }]
-                : [{ key: "p", label: "音標", placeholder: "/fəˈnɛtɪk/" }]
+              ...(editModal.lang === "en"
+                ? [{ key: "p", label: "音標", placeholder: "/fəˈnɛtɪk/" }]
+                : editModal.lang === "sl"
+                ? [{ key: "p", label: "IPA 音標", placeholder: "/ˈmèːstɔ/" }, { key: "g", label: "陰陽中／動詞體 (m / f / n / impf / pf)", placeholder: "m / f / n / impf / pf" }]
+                : [{ key: "g", label: "陰陽性 (m / f / m-f)", placeholder: "m / f / m-f" }]
               ),
             ].map(({ key, label, placeholder }) => (
               <div key={key} style={{ marginBottom: 12 }}>
