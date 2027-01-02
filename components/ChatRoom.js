@@ -1663,7 +1663,7 @@ function PrivateChatThread({ uid, activeFriendId, activeFriendProfile, myProfile
               {selfNotes ? <SelfNotesComposer value={privateInput} onChange={setPrivateInput} onSend={sendPrivate} actions={composerActions} /> : <>
               {composerActions}
               <input type="text" value={privateInput} onChange={e => setPrivateInput(e.target.value)} onKeyDown={e => { if (e.key === "Enter" && (!lesson || (!e.nativeEvent.isComposing && e.keyCode !== 229))) sendPrivate(); }} placeholder={`傳送訊息給 ${activeFriendProfile.nickname}...`}
-                style={{ flex: 1, minWidth: 0, height: "var(--inputbar-field-h, auto)", boxSizing: "border-box", background: "var(--inputfield-bg, var(--panel))", border: "1px solid var(--border)", borderRadius: "var(--search-radius, var(--radius-md))", padding: "9px 14px", color: "var(--text)", fontSize: 16, outline: "none" }} />
+                style={{ flex: 1, minWidth: 0, height: "var(--inputbar-field-h, auto)", boxSizing: "border-box", background: "var(--inputfield-bg, var(--panel))", border: "1px solid var(--border)", borderRadius: 0, padding: "9px 14px", color: "var(--text)", fontSize: 16, outline: "none" }} />
               <button className="sb" onClick={sendPrivate} disabled={!privateInput.trim()}
                 style={{ background: privateInput.trim() ? "var(--sendbtn-bg, var(--accent))" : "var(--panel)", border: "none", borderRadius: "var(--toolbar-btn-radius, var(--radius-md))", width: "var(--sendbtn-width, auto)", height: "var(--sendbtn-height, auto)", boxSizing: "border-box", padding: "9px 16px", color: privateInput.trim() ? "var(--accent-text)" : "var(--text-dim)", cursor: privateInput.trim() ? "pointer" : "default", fontSize: 14, fontWeight: 600, transition: "all 0.15s", flexShrink: 0, whiteSpace: "nowrap" }}>
                 傳送              </button>
@@ -3492,7 +3492,7 @@ function ChatSession({ user }) {
                 onUpload={() => groupFileRef.current?.click()}
                 onEmoji={() => setEmojiPickerOpen('group')} />
               <input type="text" value={groupInput} onChange={e => setGroupInput(e.target.value)} onKeyDown={e => e.key === "Enter" && sendGroup()} placeholder={`傳送訊息給 ${activeGroup.name}...`}
-                style={{ flex: 1, minWidth: 0, height: "var(--inputbar-field-h, auto)", boxSizing: "border-box", background: "var(--inputfield-bg, var(--panel))", border: "1px solid var(--border)", borderRadius: "var(--search-radius, var(--radius-md))", padding: "9px 14px", color: "var(--text)", fontSize: 16, outline: "none" }} />
+                style={{ flex: 1, minWidth: 0, height: "var(--inputbar-field-h, auto)", boxSizing: "border-box", background: "var(--inputfield-bg, var(--panel))", border: "1px solid var(--border)", borderRadius: 0, padding: "9px 14px", color: "var(--text)", fontSize: 16, outline: "none" }} />
               <button className="sb" onClick={sendGroup} style={{ background: "var(--sendbtn-bg, var(--accent))", border: "none", borderRadius: "var(--toolbar-btn-radius, var(--radius-md))", width: "var(--sendbtn-width, auto)", height: "var(--sendbtn-height, auto)", boxSizing: "border-box", padding: "9px 16px", color: "var(--accent-text)", cursor: "pointer", fontSize: 14, fontWeight: 600, flexShrink: 0, whiteSpace: "nowrap" }}>傳送</button>
             </div>
             {emojiPickerOpen === 'group' && (
@@ -3521,14 +3521,17 @@ function ChatSession({ user }) {
           <div
             className="cr-hall-fluffy-box"
             style={{
+              position: "relative",
+              zIndex: 25,
               background: "#ffffff",
               borderRadius: 16,
               border: "1px solid rgba(0, 0, 0, 0.08)",
-              boxShadow: "0 4px 16px rgba(0, 0, 0, 0.06)",
-              margin: isMobile ? "10px 12px 4px" : "14px 20px 4px",
-              height: isMobile ? "46vh" : 390,
-              minHeight: isMobile ? 300 : 320,
-              maxHeight: isMobile ? 430 : 440,
+              boxShadow: "0 4px 16px rgba(0, 0, 0, 0.08)",
+              marginTop: isMobile ? "calc(var(--thread-header-height, 42px) + 6px)" : "calc(var(--thread-header-height, 56px) + 12px)",
+              marginLeft: isMobile ? 10 : 20,
+              marginRight: isMobile ? 10 : 20,
+              marginBottom: 0,
+              height: isMobile ? 310 : 380,
               flexShrink: 0,
               overflow: "hidden",
             }}
@@ -3575,7 +3578,7 @@ function ChatSession({ user }) {
                 onUpload={() => hallFileRef.current?.click()}
                 onEmoji={() => setEmojiPickerOpen('hall')} />
               <input type="text" value={hallInput} onChange={e => setHallInput(e.target.value)} onKeyDown={e => e.key === "Enter" && sendHall()} placeholder="輸入訊息..."
-                style={{ flex: 1, minWidth: 0, height: "var(--inputbar-field-h, auto)", boxSizing: "border-box", background: "var(--inputfield-bg, var(--panel))", border: "1px solid var(--border)", borderRadius: "var(--search-radius, var(--radius-md))", padding: "9px 14px", color: "var(--text)", fontSize: 16, outline: "none" }} />
+                style={{ flex: 1, minWidth: 0, height: "var(--inputbar-field-h, auto)", boxSizing: "border-box", background: "var(--inputfield-bg, var(--panel))", border: "1px solid var(--border)", borderRadius: 0, padding: "9px 14px", color: "var(--text)", fontSize: 16, outline: "none" }} />
               <button className="sb" onClick={sendHall} style={{ background: "var(--sendbtn-bg, var(--accent))", border: "none", borderRadius: "var(--toolbar-btn-radius, var(--radius-md))", width: "var(--sendbtn-width, auto)", height: "var(--sendbtn-height, auto)", boxSizing: "border-box", padding: "9px 16px", color: "var(--accent-text)", cursor: "pointer", fontSize: 14, fontWeight: 600, flexShrink: 0, whiteSpace: "nowrap" }}>傳送</button>
             </div>
             {emojiPickerOpen === 'hall' && (
@@ -4127,14 +4130,14 @@ function ChatSession({ user }) {
             touch-action: pan-y;
           }
 
-          /* Mobile topbar shown */
+          /* Mobile topbar shown (compact height) */
           .cr-mobile-topbar {
             display: flex !important;
             align-items: center;
-            gap: 8px;
-            min-height: calc(60px + env(safe-area-inset-top));
+            gap: 6px;
+            min-height: calc(40px + env(safe-area-inset-top));
             box-sizing: border-box;
-            padding: calc(env(safe-area-inset-top) + 8px) 12px 8px;
+            padding: calc(env(safe-area-inset-top) + 4px) 10px 4px;
             background: var(--panel);
             border-bottom: 1px solid var(--border);
             flex-shrink: 0;
@@ -4318,8 +4321,8 @@ function ChatSession({ user }) {
               else if (inThread || mobileHomeSubview === 'hall') { setActiveFriendId(null); setActiveGroupId(null); setMobileHomeSubview('list'); }
               else { settleDrawer(true); }
             }} aria-label={(inThread || mobileHomeSubview === 'hall') ? "返回列表" : "開啟功能選單"}
-              style={{ background: "none", border: "none", color: "var(--text)", cursor: "pointer", padding: 6, margin: "-6px 0", lineHeight: 1, flexShrink: 0, display: "flex" }}>
-              <ChevronLeft size={24} />
+              style={{ background: "transparent", border: "none", boxShadow: "none", color: "var(--text)", cursor: "pointer", padding: 4, margin: 0, lineHeight: 1, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
+              <ChevronLeft size={18} />
             </button>
           ) : (
             <div style={{ width: 24, flexShrink: 0 }} />
@@ -4333,24 +4336,10 @@ function ChatSession({ user }) {
               <span style={{ fontSize: 17, fontWeight: 700, whiteSpace: "nowrap" }}>公共大廳</span>
             </CollapsibleThreadHeader>
           ) : (
-            <div style={{ flex: 1, minWidth: 0, fontWeight: 700, fontSize: 17, color: "var(--text)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+            <div style={{ flex: 1, minWidth: 0, fontWeight: 700, fontSize: 15, color: "var(--text)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
               {mobileView === 'more' ? "更多" : activeGroup ? activeGroup.name : activeFriendProfile ? activeFriendProfile.nickname : mobileActiveKey === 'feed' && !viewProfileUid ? "動態消息" : mobileHomeSubview === 'hall' ? "公共大廳" : "Evonchat"}
             </div>
           )}
-          <div style={{ display: "flex", alignItems: "center", gap: 4, flexShrink: 0, marginLeft: "auto" }}>
-            <button onClick={() => setCalendarOpen(true)} aria-label="開啟日曆"
-              style={{ background: "none", border: "none", color: "var(--text)", cursor: "pointer", padding: 6, lineHeight: 1, display: "flex" }}>
-              <CalendarDays size={21} />
-            </button>
-            {/* 桌面版的設定選單（佈景主題／聊天背景／字體大小／登出）本來只掛在
-                !isMobile 分支（見下方 <ThemeToggle mode="inline">），手機版這裡
-                之前是另一顆按鈕、只會開個人資料編輯，選單本身在手機上完全打不開。
-                改成直接掛同一個 ThemeToggle，跟桌面版共用同一份選單內容。 */}
-            <ThemeToggle {...workspaceSettings} mode="inline" onOpenProfile={() => setShowProfile(true)}
-              profile={myProfile} friends={myFriends} onSelectFriend={openFriendTab}
-              msgFontSize={msgFontSize} onChangeMsgFontSize={setMsgFontSize}
-              onResetMsgFontSize={() => { setMsgFontSize(DEFAULT_MSG_FONT_SIZE); resetPanelWidths(); }} />
-          </div>
         </header>}
 
         {/* 資料夾 rail 外面再包一層直向欄——資料夾方塊本身縮小成「剛好容納

@@ -1,5 +1,15 @@
 .root { position: relative; display: flex; flex: 1; flex-direction: column; min-width: 0; min-height: 0; isolation: isolate; container-type: inline-size; container-name: chat-thread; --thread-header-height: 56px; --thread-footer-height: 90px; }
 .root:not(.details) > :global(.cr-chat-panel) { position: absolute; inset: 0; margin: 0; padding: calc(var(--thread-header-height) + 20px) 24px calc(var(--thread-footer-height) + 20px) !important; border: 0; border-radius: 0; box-shadow: none; scroll-padding-block: calc(var(--thread-header-height) + 20px) calc(var(--thread-footer-height) + 20px); }
+.root:not(.details):has(> :global(.cr-hall-fluffy-box)) > :global(.cr-chat-panel) {
+  top: calc(var(--thread-header-height, 42px) + 324px) !important;
+  padding-top: 10px !important;
+  scroll-padding-top: 10px;
+}
+@media (min-width: 768px) {
+  .root:not(.details):has(> :global(.cr-hall-fluffy-box)) > :global(.cr-chat-panel) {
+    top: calc(var(--thread-header-height, 56px) + 402px) !important;
+  }
+}
 .root:not(.details) > :is(:global(.cr-chat-header), :global(.cr-input-bar)) { position: absolute !important; left: 0; right: 0; z-index: 3; margin: 0; background: color-mix(in srgb, var(--panel-alt) 65%, transparent); background-image: none; backdrop-filter: blur(18px) saturate(135%); -webkit-backdrop-filter: blur(18px) saturate(135%); border-radius: 0; box-shadow: none; }
 .root:not(.details) > :global(.cr-chat-header) { top: 10px; left: 12px; right: auto; width: fit-content; max-width: calc(100% - 24px); box-sizing: border-box; padding-inline: 12px !important; gap: 10px !important; border: 1px solid color-mix(in srgb, var(--border) 60%, transparent) !important; border-radius: 14px; }
 .root:not(.details) > :global(.cr-chat-header[data-collapsible-header]) { padding-inline: 6px !important; gap: 0 !important; }
@@ -83,7 +93,7 @@
 .coastal:not(.details) > :global(.cr-input-bar) > :first-child > input:not([type='file']) {
   min-height: 44px;
   border: 1px solid #ffffff12 !important;
-  border-radius: 999px !important;
+  border-radius: 0 !important;
   background: #ffffff24 !important;
   color: #f5fbfa !important;
   caret-color: #63e1d2;
@@ -145,12 +155,13 @@
 :global(.cr-shell):has(.coastal:not(.details)) > :global(.cr-mobile-topbar) > button[aria-label='返回列表'] {
   align-items: center;
   justify-content: center;
-  width: 44px;
-  height: 44px;
+  width: 28px;
+  height: 28px;
   padding: 0 !important;
-  border: 1px solid #a7c3d052 !important;
-  border-radius: 50%;
-  background: #6d8b9c59 !important;
+  border: none !important;
+  border-radius: 0;
+  background: transparent !important;
+  box-shadow: none !important;
 }
 :global(.cr-shell):has(.coastal:not(.details)) > :global(.cr-tabbar) {
   --text-dim: #e5f2f0;
