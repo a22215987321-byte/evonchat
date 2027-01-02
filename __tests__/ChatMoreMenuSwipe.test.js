@@ -88,3 +88,70 @@ test("clicking delete opens confirmation dialog before removing the feature tile
   expect(host.querySelector('[data-more-item="cinema"]')).toBeNull();
   expect(JSON.parse(localStorage.getItem("cr-mobile-more-deleted-v1"))).toEqual(["cinema"]);
 });
+
+test("clicking a section header collapses its items and clicking again expands them", async () => {
+  await act(async () => root.render(<ChatMoreMenu state={{}} setters={{}} onOpen={jest.fn()} />));
+
+  const spanishHeader = host.querySelector('[data-more-section-header="spanish"]');
+  expect(spanishHeader).not.toBeNull();
+  expect(spanishHeader.getAttribute("aria-expanded")).toBe("true");
+  expect(host.querySelector('[data-more-item="spanish"]')).not.toBeNull();
+  expect(host.querySelector('[data-more-item="spanishMcq"]')).not.toBeNull();
+
+  await act(async () => spanishHeader.click());
+  expect(spanishHeader.getAttribute("aria-expanded")).toBe("false");
+  expect(host.querySelector('[data-more-item="spanish"]')).toBeNull();
+  expect(host.querySelector('[data-more-item="spanishMcq"]')).toBeNull();
+  expect(JSON.parse(localStorage.getItem("cr-mobile-more-collapsed-v1"))).toEqual(["spanish"]);
+
+  await act(async () => spanishHeader.click());
+  expect(spanishHeader.getAttribute("aria-expanded")).toBe("true");
+  expect(host.querySelector('[data-more-item="spanish"]')).not.toBeNull();
+  expect(JSON.parse(localStorage.getItem("cr-mobile-more-collapsed-v1"))).toEqual([]);
+});
+
+test("long-pressing a section header for 2 seconds enables dragging to reorder sections", async () => {
+  jest.useFakeTimers();
+  try {
+    await act(async () => root.render(<ChatMoreMenu state={{}} setters={{}} onOpen={jest.fn()} />));
+
+    const getOrder = () => [...host.querySelectorAll("[data-more-section]")].map(el => el.getAttribute("data-more-section"));
+    expect(getOrder()).toEqual(["english", "spanish", "slovene"]);
+
+    const mockRects = () => {
+      const sections = [...host.querySelectorAll("[data-more-section]")];
+      sections.forEach((el, idx) => {
+        el.getBoundingClientRect = () => ({ top: idx * 100, bottom: (idx + 1) * 100, height: 100, left: 0, right: 300, width: 300 });
+      });
+    };
+    mockRects();
+
+    const spanishHeader = host.querySelector('[data-more-section-header="spanish"]');
+
+    // Holding less than 2 seconds does NOT reorder
+    act(() => {
+      Simulate.mouseDown(spanishHeader, { button: 0, clientX: 80, clientY: 120 });
+      jest.advanceTimersByTime(1500);
+      window.dispatchEvent(new dom.window.MouseEvent("mousemove", { clientX: 80, clientY: 20 }));
+      window.dispatchEvent(new dom.window.MouseEvent("mouseup"));
+    });
+    expect(getOrder()).toEqual(["english", "spanish", "slovene"]);
+
+    // Holding full 2000ms enters drag mode and dragging up swaps Spanish above English
+    act(() => {
+      Simulate.mouseDown(spanishHeader, { button: 0, clientX: 80, clientY: 120 });
+      jest.advanceTimersByTime(2000);
+    });
+    act(() => {
+      window.dispatchEvent(new dom.window.MouseEvent("mousemove", { clientX: 80, clientY: 20 }));
+    });
+    expect(getOrder()).toEqual(["spanish", "english", "slovene"]);
+
+    act(() => {
+      window.dispatchEvent(new dom.window.MouseEvent("mouseup"));
+    });
+    expect(JSON.parse(localStorage.getItem("cr-mobile-more-section-order-v1"))).toEqual(["spanish", "english", "slovene"]);
+  } finally {
+    jest.useRealTimers();
+  }
+});

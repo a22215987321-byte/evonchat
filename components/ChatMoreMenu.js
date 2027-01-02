@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Eye, EyeOff, Trash2 } from "lucide-react";
+import { ChevronDown, ChevronRight, Eye, EyeOff, GripVertical, Trash2 } from "lucide-react";
 import NavItem from "./nav/NavItem";
 import ScheduleNavItem from "./nav/ScheduleNavItem";
 import FavoritesNavItem from "./nav/FavoritesNavItem";
@@ -12,9 +12,25 @@ import GuestModeNavItem from "./nav/GuestModeNavItem";
 
 const LS_HIDDEN_KEYS = "cr-mobile-more-hidden-v1";
 const LS_DELETED_KEYS = "cr-mobile-more-deleted-v1";
+const LS_COLLAPSED_SECTIONS = "cr-mobile-more-collapsed-v1";
+const LS_SECTION_ORDER = "cr-mobile-more-section-order-v1";
 const PREFS_EVENT = "evon:mobile-more-prefs";
 const ACTION_WIDTH = 116; // 隱藏 (56px) + gap (4px) + 刪除 (56px)
 const SNAP_THRESHOLD = 44;
+const LONG_PRESS_MS = 2000;
+const DEFAULT_SECTION_ORDER = ["english", "spanish", "slovene"];
+const SECTION_META = {
+  english: { label: "🇬🇧 英語學習" },
+  spanish: { label: "🇪🇸 西班牙語" },
+  slovene: { label: "🇸🇮 斯洛維尼亞語" },
+};
+
+function normalizeSectionOrder(rawList) {
+  const valid = rawList.filter(k => DEFAULT_SECTION_ORDER.includes(k));
+  const seen = new Set(valid);
+  const missing = DEFAULT_SECTION_ORDER.filter(k => !seen.has(k));
+  return [...valid, ...missing];
+}
 
 function readKeyList(storageKey) {
   if (typeof window === "undefined") return [];
@@ -225,13 +241,38 @@ function SwipeableFeatureRow({
 export default function ChatMoreMenu({ state, setters, onOpen }) {
   const [hiddenKeys, setHiddenKeys] = useState(() => readKeyList(LS_HIDDEN_KEYS));
   const [deletedKeys, setDeletedKeys] = useState(() => readKeyList(LS_DELETED_KEYS));
+  const [collapsedSections, setCollapsedSections] = useState(() => readKeyList(LS_COLLAPSED_SECTIONS));
+  const [sectionOrder, setSectionOrder] = useState(() => normalizeSectionOrder(readKeyList(LS_SECTION_ORDER)));
+  const [holdingSection, setHoldingSection] = useState(null);
+  const [draggingSection, setDraggingSection] = useState(null);
+  const [hiddenCollapsed, setHiddenCollapsed] = useState(false);
   const [openKey, setOpenKey] = useState(null);
   const [pendingDelete, setPendingDelete] = useState(null); // { key, label } | null
+
+  const sectionRefs = useRef({});
+  const holdTimerRef = useRef(null);
+  const pressOriginRef = useRef(null);
+  const dragAnchorYRef = useRef(null);
+  const draggingSectionRef = useRef(null);
+  const sectionOrderRef = useRef(sectionOrder);
+  const suppressSectionClickRef = useRef(false);
+  const suppressResetTimerRef = useRef(null);
+  const lastTouchTimeRef = useRef(0);
+
+  useEffect(() => {
+    sectionOrderRef.current = sectionOrder;
+  }, [sectionOrder]);
+
+  useEffect(() => {
+    draggingSectionRef.current = draggingSection;
+  }, [draggingSection]);
 
   useEffect(() => {
     const sync = () => {
       setHiddenKeys(readKeyList(LS_HIDDEN_KEYS));
       setDeletedKeys(readKeyList(LS_DELETED_KEYS));
+      setCollapsedSections(readKeyList(LS_COLLAPSED_SECTIONS));
+      setSectionOrder(normalizeSectionOrder(readKeyList(LS_SECTION_ORDER)));
     };
     window.addEventListener(PREFS_EVENT, sync);
     window.addEventListener("storage", sync);
@@ -287,6 +328,150 @@ export default function ChatMoreMenu({ state, setters, onOpen }) {
     writeKeyList(LS_DELETED_KEYS, []);
     notifyPrefsChanged();
   }, [notifyPrefsChanged]);
+
+  const toggleSectionCollapse = useCallback((sectionKey) => {
+    const cur = readKeyList(LS_COLLAPSED_SECTIONS);
+    const next = cur.includes(sectionKey) ? cur.filter(k => k !== sectionKey) : [...cur, sectionKey];
+    writeKeyList(LS_COLLAPSED_SECTIONS, next);
+    setCollapsedSections(next);
+    notifyPrefsChanged();
+  }, [notifyPrefsChanged]);
+
+  const clearHoldTimer = useCallback(() => {
+    if (holdTimerRef.current) {
+      clearTimeout(holdTimerRef.current);
+      holdTimerRef.current = null;
+    }
+    setHoldingSection(null);
+  }, []);
+
+  const handleDragMoveY = useCallback((clientY) => {
+    const activeKey = draggingSectionRef.current;
+    if (!activeKey) return;
+    const order = sectionOrderRef.current;
+    const renderedKeys = order.filter(k => sectionRefs.current[k]);
+    const curIdx = renderedKeys.indexOf(activeKey);
+    if (curIdx === -1) return;
+
+    const anchorY = dragAnchorYRef.current ?? clientY;
+    const dy = clientY - anchorY;
+    const STEP_PX = 56;
+
+    let swapTargetKey = null;
+    if (dy < -12 && curIdx > 0) {
+      const prevKey = renderedKeys[curIdx - 1];
+      const prevRect = sectionRefs.current[prevKey]?.getBoundingClientRect();
+      if ((prevRect && clientY < prevRect.top + prevRect.height * 0.5) || dy <= -STEP_PX) {
+        swapTargetKey = prevKey;
+      }
+    }
+    if (!swapTargetKey && dy > 12 && curIdx < renderedKeys.length - 1) {
+      const nextKey = renderedKeys[curIdx + 1];
+      const nextRect = sectionRefs.current[nextKey]?.getBoundingClientRect();
+      if ((nextRect && clientY > nextRect.top + nextRect.height * 0.5) || dy >= STEP_PX) {
+        swapTargetKey = nextKey;
+      }
+    }
+
+    if (swapTargetKey) {
+      const nextOrder = [...order];
+      const a = nextOrder.indexOf(activeKey);
+      const b = nextOrder.indexOf(swapTargetKey);
+      if (a !== -1 && b !== -1) {
+        [nextOrder[a], nextOrder[b]] = [nextOrder[b], nextOrder[a]];
+        sectionOrderRef.current = nextOrder;
+        dragAnchorYRef.current = clientY;
+        setSectionOrder(nextOrder);
+      }
+    }
+  }, []);
+
+  const finishSectionDrag = useCallback(() => {
+    clearHoldTimer();
+    pressOriginRef.current = null;
+    dragAnchorYRef.current = null;
+    if (draggingSectionRef.current) {
+      const finalOrder = normalizeSectionOrder(sectionOrderRef.current);
+      writeKeyList(LS_SECTION_ORDER, finalOrder);
+      setSectionOrder(finalOrder);
+      draggingSectionRef.current = null;
+      setDraggingSection(null);
+      notifyPrefsChanged();
+      if (suppressResetTimerRef.current) clearTimeout(suppressResetTimerRef.current);
+      suppressResetTimerRef.current = setTimeout(() => {
+        suppressSectionClickRef.current = false;
+        suppressResetTimerRef.current = null;
+      }, 400);
+    }
+  }, [clearHoldTimer, notifyPrefsChanged]);
+
+  useEffect(() => {
+    const onTouchMoveWin = (e) => {
+      if (e.touches.length !== 1) return;
+      const t = e.touches[0];
+      if (draggingSectionRef.current) {
+        if (e.cancelable) e.preventDefault();
+        handleDragMoveY(t.clientY);
+        return;
+      }
+      const origin = pressOriginRef.current;
+      if (origin && holdTimerRef.current) {
+        if (Math.hypot(t.clientX - origin.x, t.clientY - origin.y) > 10) {
+          clearHoldTimer();
+          pressOriginRef.current = null;
+        }
+      }
+    };
+    const onMouseMoveWin = (e) => {
+      if (draggingSectionRef.current) {
+        e.preventDefault();
+        handleDragMoveY(e.clientY);
+        return;
+      }
+      const origin = pressOriginRef.current;
+      if (origin && holdTimerRef.current) {
+        if (Math.hypot(e.clientX - origin.x, e.clientY - origin.y) > 10) {
+          clearHoldTimer();
+          pressOriginRef.current = null;
+        }
+      }
+    };
+    const onEndWin = () => {
+      finishSectionDrag();
+    };
+
+    window.addEventListener("touchmove", onTouchMoveWin, { passive: false });
+    window.addEventListener("touchend", onEndWin);
+    window.addEventListener("touchcancel", onEndWin);
+    window.addEventListener("mousemove", onMouseMoveWin);
+    window.addEventListener("mouseup", onEndWin);
+    return () => {
+      window.removeEventListener("touchmove", onTouchMoveWin);
+      window.removeEventListener("touchend", onEndWin);
+      window.removeEventListener("touchcancel", onEndWin);
+      window.removeEventListener("mousemove", onMouseMoveWin);
+      window.removeEventListener("mouseup", onEndWin);
+      if (holdTimerRef.current) clearTimeout(holdTimerRef.current);
+      if (suppressResetTimerRef.current) clearTimeout(suppressResetTimerRef.current);
+    };
+  }, [clearHoldTimer, finishSectionDrag, handleDragMoveY]);
+
+  const startSectionHold = useCallback((sectionKey, clientX, clientY) => {
+    clearHoldTimer();
+    pressOriginRef.current = { x: clientX, y: clientY };
+    setHoldingSection(sectionKey);
+    holdTimerRef.current = setTimeout(() => {
+      holdTimerRef.current = null;
+      suppressSectionClickRef.current = true;
+      setHoldingSection(null);
+      dragAnchorYRef.current = pressOriginRef.current ? pressOriginRef.current.y : clientY;
+      draggingSectionRef.current = sectionKey;
+      setDraggingSection(sectionKey);
+      if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
+        try { navigator.vibrate(25); } catch {}
+      }
+    }, LONG_PRESS_MS);
+  }, [clearHoldTimer]);
 
   const items = useMemo(() => [
     {
@@ -557,48 +742,146 @@ export default function ChatMoreMenu({ state, setters, onOpen }) {
     </SwipeableFeatureRow>
   );
 
+  const collapsedSet = useMemo(() => new Set(collapsedSections), [collapsedSections]);
+
+  const sectionItemsMap = useMemo(() => ({
+    english: visibleEnglish,
+    spanish: visibleSpanish,
+    slovene: visibleSlovene,
+  }), [visibleEnglish, visibleSpanish, visibleSlovene]);
+
   return (
-    <div style={{ flex: 1, display: "flex", flexDirection: "column", background: "var(--panel-alt)", overflowY: "auto", minHeight: 0 }}>
+    <div style={{ flex: 1, display: "flex", flexDirection: "column", background: "var(--panel-alt)", overflowY: draggingSection ? "hidden" : "auto", minHeight: 0, touchAction: draggingSection ? "none" : "pan-y" }}>
       {visibleMain.map(it => renderRow(it, false))}
 
-      {visibleEnglish.length > 0 && (
-        <>
-          <div style={{ padding: "4px 14px 4px" }}>
-            <span style={{ fontSize: 11, fontWeight: 600, color: "var(--text-dim)", letterSpacing: "0.06em", textTransform: "uppercase" }}>🇬🇧 英語學習</span>
-          </div>
-          {visibleEnglish.map(it => renderRow(it, false))}
-        </>
-      )}
+      {sectionOrder.map((secKey) => {
+        const secItems = sectionItemsMap[secKey] || [];
+        if (secItems.length === 0) return null;
+        const meta = SECTION_META[secKey];
+        const isCollapsed = collapsedSet.has(secKey);
+        const isDragging = draggingSection === secKey;
+        const isHolding = holdingSection === secKey;
 
-      {visibleSpanish.length > 0 && (
-        <>
-          <div style={{ padding: "4px 14px 4px" }}>
-            <span style={{ fontSize: 11, fontWeight: 600, color: "var(--text-dim)", letterSpacing: "0.06em", textTransform: "uppercase" }}>🇪🇸 西班牙語</span>
+        return (
+          <div
+            key={secKey}
+            ref={(el) => {
+              if (el) sectionRefs.current[secKey] = el;
+              else delete sectionRefs.current[secKey];
+            }}
+            data-more-section={secKey}
+            style={{
+              position: "relative",
+              zIndex: isDragging ? 20 : 1,
+              borderRadius: isDragging ? 12 : 0,
+              background: isDragging ? "var(--panel)" : "transparent",
+              boxShadow: isDragging ? "0 8px 24px rgba(0, 0, 0, 0.16)" : "none",
+              outline: isDragging ? "1.5px solid var(--accent)" : "none",
+              transform: isDragging ? "scale(1.015)" : "none",
+              transition: "transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease",
+              margin: isDragging ? "2px 6px" : 0,
+            }}
+          >
+            <div
+              role="button"
+              tabIndex={0}
+              aria-expanded={!isCollapsed}
+              data-more-section-header={secKey}
+              data-disable-drawer-swipe="true"
+              onTouchStart={(e) => {
+                if (e.touches.length !== 1) return;
+                lastTouchTimeRef.current = Date.now();
+                const t = e.touches[0];
+                startSectionHold(secKey, t.clientX, t.clientY);
+              }}
+              onMouseDown={(e) => {
+                if (Date.now() - lastTouchTimeRef.current < 800 || e.button !== 0) return;
+                startSectionHold(secKey, e.clientX, e.clientY);
+              }}
+              onContextMenu={(e) => {
+                e.preventDefault();
+              }}
+              onClick={() => {
+                if (suppressSectionClickRef.current) {
+                  suppressSectionClickRef.current = false;
+                  return;
+                }
+                toggleSectionCollapse(secKey);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  toggleSectionCollapse(secKey);
+                }
+              }}
+              style={{
+                position: "relative",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                padding: "8px 14px 6px",
+                cursor: isDragging ? "grabbing" : "pointer",
+                userSelect: "none",
+                WebkitUserSelect: "none",
+                WebkitTouchCallout: "none",
+                touchAction: isDragging ? "none" : "pan-y",
+              }}
+            >
+              <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 11, fontWeight: 600, color: isDragging ? "var(--accent)" : "var(--text-dim)", letterSpacing: "0.06em", textTransform: "uppercase" }}>
+                <span>{meta.label}</span>
+                {isCollapsed && (
+                  <span style={{ fontSize: 10, fontWeight: 500, opacity: 0.72 }}>({secItems.length})</span>
+                )}
+              </span>
+              <span style={{ display: "inline-flex", alignItems: "center", gap: 4, color: isDragging ? "var(--accent)" : "var(--text-dim)" }}>
+                {isDragging && <span style={{ fontSize: 10, fontWeight: 600 }}>上下拖曳</span>}
+                {isDragging && <GripVertical size={13} aria-hidden="true" />}
+                {isCollapsed ? <ChevronRight size={14} aria-hidden="true" /> : <ChevronDown size={14} aria-hidden="true" />}
+              </span>
+              {isHolding && (
+                <span
+                  aria-hidden="true"
+                  style={{
+                    position: "absolute",
+                    left: 14,
+                    right: 14,
+                    bottom: 0,
+                    height: 2,
+                    borderRadius: 2,
+                    background: "var(--accent)",
+                    opacity: 0.55,
+                  }}
+                />
+              )}
+            </div>
+            {!isCollapsed && secItems.map(it => renderRow(it, false))}
           </div>
-          {visibleSpanish.map(it => renderRow(it, false))}
-        </>
-      )}
-
-      {visibleSlovene.length > 0 && (
-        <>
-          <div style={{ padding: "4px 14px 4px" }}>
-            <span style={{ fontSize: 11, fontWeight: 600, color: "var(--text-dim)", letterSpacing: "0.06em", textTransform: "uppercase" }}>🇸🇮 斯洛維尼亞語</span>
-          </div>
-          {visibleSlovene.map(it => renderRow(it, false))}
-        </>
-      )}
+        );
+      })}
 
       {visibleOther.map(it => renderRow(it, false))}
 
       {hiddenItems.length > 0 && (
         <div data-more-hidden-section style={{ marginTop: 8, paddingTop: 8, paddingBottom: 12, borderTop: "1px dashed var(--border)" }}>
-          <div style={{ padding: "0 14px 6px", display: "flex", alignItems: "center", gap: 6 }}>
-            <EyeOff size={12} style={{ color: "var(--text-dim)" }} aria-hidden="true" />
-            <span style={{ fontSize: 11, fontWeight: 600, color: "var(--text-dim)", letterSpacing: "0.04em" }}>
-              已隱藏（{hiddenItems.length}）
+          <div
+            role="button"
+            tabIndex={0}
+            aria-expanded={!hiddenCollapsed}
+            onClick={() => setHiddenCollapsed(v => !v)}
+            onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setHiddenCollapsed(v => !v); } }}
+            style={{ padding: "0 14px 6px", display: "flex", alignItems: "center", justifyContent: "space-between", cursor: "pointer", userSelect: "none" }}
+          >
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+              <EyeOff size={12} style={{ color: "var(--text-dim)" }} aria-hidden="true" />
+              <span style={{ fontSize: 11, fontWeight: 600, color: "var(--text-dim)", letterSpacing: "0.04em" }}>
+                已隱藏（{hiddenItems.length}）
+              </span>
+            </span>
+            <span style={{ color: "var(--text-dim)", display: "inline-flex" }}>
+              {hiddenCollapsed ? <ChevronRight size={14} aria-hidden="true" /> : <ChevronDown size={14} aria-hidden="true" />}
             </span>
           </div>
-          {hiddenItems.map(it => renderRow(it, true))}
+          {!hiddenCollapsed && hiddenItems.map(it => renderRow(it, true))}
         </div>
       )}
 
