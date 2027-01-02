@@ -1,0 +1,412 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { addDoc, collection, limitToLast, onSnapshot, orderBy, query, serverTimestamp } from "firebase/firestore";
+import { db } from "../lib/firebase";
+import { toast } from "../lib/toast";
+
+function formatShortTime(ts) {
+  if (!ts) return "";
+  try {
+    const d = typeof ts?.toDate === "function" ? ts.toDate() : new Date(ts);
+    if (Number.isNaN(d.getTime())) return "";
+    return d.toLocaleTimeString("zh-TW", { hour: "2-digit", minute: "2-digit", hour12: false });
+  } catch {
+    return "";
+  }
+}
+
+export default function MuseSpaceChat({ uid, myProfile, isMobile }) {
+  const [messages, setMessages] = useState([]);
+  const [input, setInput] = useState("");
+  const [sending, setSending] = useState(false);
+
+  const iframeRef = useRef(null);
+  const museEndRef = useRef(null);
+  const userEndRef = useRef(null);
+  const lastActivityMsgIdRef = useRef(null);
+
+  useEffect(() => {
+    if (!uid) return;
+    const q = query(
+      collection(db, "private_chats", `${uid}_muse`, "messages"),
+      orderBy("createdAt"),
+      limitToLast(80),
+    );
+    const unsub = onSnapshot(
+      q,
+      (snap) => {
+        const list = snap.docs
+          .map(d => ({ id: d.id, ...d.data() }))
+          .filter(m => !m.recalled);
+        setMessages(list);
+      },
+      (err) => {
+        console.error("[MuseSpaceChat] snapshot error", err);
+      },
+    );
+    return () => unsub();
+  }, [uid]);
+
+  const museMessages = useMemo(
+    () => messages.filter(m => m.channel === "muse" || m.sender === "muse"),
+    [messages],
+  );
+
+  const userMessages = useMemo(
+    () => messages.filter(m => m.channel !== "muse" && m.sender !== "muse"),
+    [messages],
+  );
+
+  useEffect(() => {
+    museEndRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+    const latest = museMessages[museMessages.length - 1];
+    if (
+      latest?.id &&
+      latest.id !== lastActivityMsgIdRef.current &&
+      ["working", "walking", "resting"].includes(latest.activity)
+    ) {
+      lastActivityMsgIdRef.current = latest.id;
+      try {
+        iframeRef.current?.contentWindow?.setActivity?.(latest.activity);
+      } catch {}
+    }
+  }, [museMessages]);
+
+  useEffect(() => {
+    userEndRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+  }, [userMessages]);
+
+  const sendUserMessage = useCallback(async () => {
+    const text = input.trim();
+    if (!text || sending || !uid) return;
+    setSending(true);
+    setInput("");
+    try {
+      await addDoc(collection(db, "private_chats", `${uid}_muse`, "messages"), {
+        channel: "user",
+        senderId: uid,
+        sender: myProfile?.nickname || "用戶",
+        avatar: myProfile?.avatar || "😊",
+        senderAvatarImage: myProfile?.avatarImage || "",
+        text,
+        createdAt: serverTimestamp(),
+      });
+    } catch (err) {
+      console.error("[MuseSpaceChat] send failed", err);
+      setInput(text);
+      toast("傳送失敗，請重試");
+    } finally {
+      setSending(false);
+    }
+  }, [input, sending, uid, myProfile]);
+
+  const thinBorder = "1px solid color-mix(in srgb, var(--text) 24%, transparent)";
+
+  return (
+    <div
+      data-muse-space-chat
+      style={{
+        flex: 1,
+        minWidth: 0,
+        minHeight: 0,
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        padding: isMobile
+          ? "8px 10px calc(10px + env(safe-area-inset-bottom))"
+          : "12px 18px 16px",
+        boxSizing: "border-box",
+        overflow: "hidden",
+        background: "var(--bg)",
+        color: "var(--text)",
+      }}
+    >
+      <div
+        style={{
+          width: "100%",
+          maxWidth: 820,
+          flex: 1,
+          minHeight: 0,
+          display: "flex",
+          flexDirection: "column",
+          gap: 8,
+          boxSizing: "border-box",
+        }}
+      >
+        {/* Muse 空間方塊（頂部唯一視覺，無頂部欄、無返回鍵） */}
+        <div
+          className="cr-muse-space-box"
+          data-disable-drawer-swipe="true"
+          style={{
+            width: "100%",
+            height: isMobile ? "clamp(240px, 42vh, 330px)" : "clamp(300px, 46vh, 410px)",
+            flexShrink: 0,
+            background: "#ffffff",
+            borderRadius: 14,
+            border: thinBorder,
+            boxShadow: "0 4px 16px rgba(0, 0, 0, 0.08)",
+            overflow: "hidden",
+            boxSizing: "border-box",
+          }}
+        >
+          <iframe
+            ref={iframeRef}
+            src="/fluffy-room.html?v=2"
+            title="Muse 空間方塊"
+            allow="autoplay"
+            style={{
+              width: "100%",
+              height: "100%",
+              border: "none",
+              display: "block",
+              background: "#ffffff",
+            }}
+          />
+        </div>
+
+        {/* 下方兩個幼線方塊：左右合併總寬度與上方 Muse 空間方塊完全一致 */}
+        <div
+          data-muse-dual-panes
+          style={{
+            width: "100%",
+            flex: 1,
+            minHeight: 0,
+            display: "grid",
+            gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)",
+            gap: 4,
+            boxSizing: "border-box",
+          }}
+        >
+          {/* 左側：muse（專門給 Muse API 使用，深藍高飽和低明度標題） */}
+          <section
+            aria-label="muse 對話框"
+            data-muse-pane="api"
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              minWidth: 0,
+              minHeight: 0,
+              overflow: "hidden",
+              borderRadius: 8,
+              border: thinBorder,
+              background: "var(--panel)",
+              boxSizing: "border-box",
+            }}
+          >
+            <div
+              data-muse-pane-header="muse"
+              style={{
+                background: "#061b6e",
+                color: "#f0f5ff",
+                padding: "6px 10px",
+                fontSize: 12,
+                fontWeight: 700,
+                letterSpacing: "0.04em",
+                borderBottom: "1px solid #04124d",
+                flexShrink: 0,
+                whiteSpace: "nowrap",
+                overflow: "hidden",
+                textOverflow: "ellipsis",
+              }}
+            >
+              muse
+            </div>
+            <div
+              style={{
+                flex: 1,
+                minHeight: 0,
+                overflowY: "auto",
+                padding: "8px 7px",
+                display: "flex",
+                flexDirection: "column",
+                gap: 6,
+                WebkitOverflowScrolling: "touch",
+              }}
+            >
+              {museMessages.length === 0 ? (
+                <div
+                  style={{
+                    margin: "auto",
+                    textAlign: "center",
+                    fontSize: 11.5,
+                    color: "var(--text-dim)",
+                    padding: "12px 6px",
+                    lineHeight: 1.5,
+                  }}
+                >
+                  等待 muse API 訊息
+                </div>
+              ) : (
+                museMessages.map((m) => (
+                  <div
+                    key={m.id}
+                    style={{
+                      background: "color-mix(in srgb, #061b6e 12%, var(--panel-alt))",
+                      border: "1px solid color-mix(in srgb, #061b6e 28%, transparent)",
+                      borderRadius: 8,
+                      padding: "6px 8px",
+                      fontSize: 13,
+                      lineHeight: 1.45,
+                      color: "var(--text)",
+                      whiteSpace: "pre-wrap",
+                      wordBreak: "break-word",
+                    }}
+                  >
+                    <div>{m.text}</div>
+                    {formatShortTime(m.createdAt) && (
+                      <div style={{ fontSize: 10, color: "var(--text-dim)", marginTop: 3, textAlign: "right" }}>
+                        {formatShortTime(m.createdAt)}
+                      </div>
+                    )}
+                  </div>
+                ))
+              )}
+              <div ref={museEndRef} />
+            </div>
+          </section>
+
+          {/* 右側：用戶使用 */}
+          <section
+            aria-label="用戶對話框"
+            data-muse-pane="user"
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              minWidth: 0,
+              minHeight: 0,
+              overflow: "hidden",
+              borderRadius: 8,
+              border: thinBorder,
+              background: "var(--panel)",
+              boxSizing: "border-box",
+            }}
+          >
+            <div
+              data-muse-pane-header="user"
+              style={{
+                background: "#164e54",
+                color: "#eef8f8",
+                padding: "6px 10px",
+                fontSize: 12,
+                fontWeight: 700,
+                letterSpacing: "0.04em",
+                borderBottom: "1px solid rgba(0, 0, 0, 0.16)",
+                flexShrink: 0,
+                whiteSpace: "nowrap",
+                overflow: "hidden",
+                textOverflow: "ellipsis",
+              }}
+            >
+              用戶
+            </div>
+            <div
+              style={{
+                flex: 1,
+                minHeight: 0,
+                overflowY: "auto",
+                padding: "8px 7px",
+                display: "flex",
+                flexDirection: "column",
+                gap: 6,
+                WebkitOverflowScrolling: "touch",
+              }}
+            >
+              {userMessages.length === 0 ? (
+                <div
+                  style={{
+                    margin: "auto",
+                    textAlign: "center",
+                    fontSize: 11.5,
+                    color: "var(--text-dim)",
+                    padding: "12px 6px",
+                    lineHeight: 1.5,
+                  }}
+                >
+                  輸入訊息開始對話
+                </div>
+              ) : (
+                userMessages.map((m) => (
+                  <div
+                    key={m.id}
+                    style={{
+                      background: "var(--panel-alt)",
+                      border: thinBorder,
+                      borderRadius: 8,
+                      padding: "6px 8px",
+                      fontSize: 13,
+                      lineHeight: 1.45,
+                      color: "var(--text)",
+                      whiteSpace: "pre-wrap",
+                      wordBreak: "break-word",
+                    }}
+                  >
+                    <div>{m.text}</div>
+                    {formatShortTime(m.createdAt) && (
+                      <div style={{ fontSize: 10, color: "var(--text-dim)", marginTop: 3, textAlign: "right" }}>
+                        {formatShortTime(m.createdAt)}
+                      </div>
+                    )}
+                  </div>
+                ))
+              )}
+              <div ref={userEndRef} />
+            </div>
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 4,
+                padding: 5,
+                borderTop: thinBorder,
+                background: "var(--panel-alt)",
+                flexShrink: 0,
+              }}
+            >
+              <input
+                type="text"
+                value={input}
+                onChange={e => setInput(e.target.value)}
+                onKeyDown={e => { if (e.key === "Enter" && !e.nativeEvent?.isComposing) sendUserMessage(); }}
+                placeholder="輸入..."
+                aria-label="輸入用戶訊息"
+                style={{
+                  flex: 1,
+                  minWidth: 0,
+                  height: 32,
+                  boxSizing: "border-box",
+                  padding: "4px 7px",
+                  fontSize: 16,
+                  borderRadius: 0,
+                  border: thinBorder,
+                  background: "var(--panel)",
+                  color: "var(--text)",
+                  outline: "none",
+                }}
+              />
+              <button
+                type="button"
+                onClick={sendUserMessage}
+                disabled={sending || !input.trim()}
+                style={{
+                  height: 32,
+                  padding: "0 9px",
+                  borderRadius: 0,
+                  border: "none",
+                  background: "#164e54",
+                  color: "#ffffff",
+                  fontSize: 12,
+                  fontWeight: 600,
+                  cursor: sending || !input.trim() ? "default" : "pointer",
+                  opacity: sending || !input.trim() ? 0.5 : 1,
+                  flexShrink: 0,
+                  whiteSpace: "nowrap",
+                }}
+              >
+                傳送
+              </button>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  );
+}

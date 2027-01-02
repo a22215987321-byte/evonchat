@@ -104,12 +104,12 @@ const TOOLS = [
   },
   {
     name: "evonchat_read_messages",
-    description: "讀取好友私訊、群組或公共大廳的最新訊息。呼叫前可先用 evonchat_get_profile 取得 friend uid 或 groupId。",
+    description: "讀取好友私訊、群組、公共大廳或 Muse 空間（muse_space）的最新訊息。呼叫前可先用 evonchat_get_profile 取得 friend uid 或 groupId。",
     inputSchema: {
       type: "object",
       properties: {
-        targetType: { type: "string", enum: ["friend", "group", "hall"], description: "聊天室類型" },
-        targetId: { type: "string", description: "當 targetType 為 friend 時填入好友 uid；為 group 時填入群組 ID；hall 不需填" },
+        targetType: { type: "string", enum: ["friend", "group", "hall", "muse_space"], description: "聊天室類型（muse_space 為 Muse 空間雙欄對話，含左側 muse 與右側用戶訊息）" },
+        targetId: { type: "string", description: "當 targetType 為 friend 時填入好友 uid；為 group 時填入群組 ID；hall 與 muse_space 不需填" },
         limit: { type: "integer", minimum: 1, maximum: 40, description: "最多回傳幾則訊息，預設 20" },
       },
       required: ["targetType"],
@@ -118,13 +118,14 @@ const TOOLS = [
   },
   {
     name: "evonchat_send_message",
-    description: "以本人名義發送文字訊息到指定好友私訊、群組或公共大廳。敏感對外發言請先向使用者確認後再呼叫。",
+    description: "以本人名義發送文字訊息到指定好友私訊、群組、公共大廳，或發送 Muse 回覆至 Muse 空間左側 muse 對話框（targetType: muse_space）。敏感對外發言請先向使用者確認後再呼叫。",
     inputSchema: {
       type: "object",
       properties: {
-        targetType: { type: "string", enum: ["friend", "group", "hall"], description: "聊天室類型" },
-        targetId: { type: "string", description: "好友 uid 或群組 ID（hall 免填）" },
+        targetType: { type: "string", enum: ["friend", "group", "hall", "muse_space"], description: "聊天室類型（muse_space 會顯示在 Muse 空間左側 muse 對話框）" },
+        targetId: { type: "string", description: "好友 uid 或群組 ID（hall 與 muse_space 免填）" },
         text: { type: "string", minLength: 1, maxLength: 2000, description: "訊息文字" },
+        activity: { type: "string", enum: ["working", "walking", "resting"], description: "選填（僅 muse_space 有效）：同步切換 Muse 空間方塊內人物活動狀態" },
       },
       required: ["targetType", "text"],
       additionalProperties: false,
@@ -166,6 +167,8 @@ function formatMessageList(docs) {
       id: m.id,
       senderId: m.senderId || "",
       sender: m.sender || "",
+      ...(m.channel ? { channel: m.channel } : {}),
+      ...(m.activity ? { activity: m.activity } : {}),
       text: m.text || (m.imageUrl ? "[圖片]" : m.videoUrl ? "[影片]" : m.audioUrl ? "[語音]" : ""),
       createdAt: m.createdAt || null,
     }));
@@ -362,6 +365,8 @@ async function runTool(toolName, args, ctx) {
     if (targetType === "hall") {
       parentPath = "";
       collectionId = "hall_messages";
+    } else if (targetType === "muse_space") {
+      parentPath = `private_chats/${uid}_muse`;
     } else if (targetType === "friend") {
       if (!targetId) throw new Error("請提供好友的 targetId (uid)");
       const cid = [uid, targetId].sort().join("_");
@@ -378,7 +383,7 @@ async function runTool(toolName, args, ctx) {
       orderBy: [{ field: { fieldPath: "createdAt" }, direction: "DESCENDING" }],
       limit: lim,
     });
-    return { targetType, targetId: targetId || "hall", count: docs.length, messages: formatMessageList(docs) };
+    return { targetType, targetId: targetId || targetType, count: docs.length, messages: formatMessageList(docs) };
   }
 
   if (toolName === "evonchat_send_message") {
@@ -400,6 +405,21 @@ async function runTool(toolName, args, ctx) {
       createdAt: { __timestampIso: nowIso },
     };
 
+    if (targetType === "muse_space") {
+      const activity = ["working", "walking", "resting"].includes(a.activity) ? a.activity : undefined;
+      const musePayload = {
+        channel: "muse",
+        senderId: uid,
+        sender: "muse",
+        avatar: "✨",
+        senderAvatarImage: "",
+        text,
+        ...(activity ? { activity } : {}),
+        createdAt: { __timestampIso: nowIso },
+      };
+      const created = await fsCreateDoc(idToken, `private_chats/${uid}_muse/messages`, musePayload);
+      return { ok: true, targetType: "muse_space", channel: "muse", messageId: created.id, text, ...(activity ? { activity } : {}) };
+    }
     if (targetType === "hall") {
       const created = await fsCreateDoc(idToken, "hall_messages", msgPayload);
       return { ok: true, targetType: "hall", messageId: created.id, text };

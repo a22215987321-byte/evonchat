@@ -61,6 +61,7 @@ const PhotoCraftRoom = dynamic(() => import("./PhotoCraftRoom"), { ssr: false })
 const ZettlrRoom = dynamic(() => import("./ZettlrRoom"), { ssr: false });
 const TypeWordsRoom = dynamic(() => import("./TypeWordsRoom"), { ssr: false });
 const WorkerMode = dynamic(() => import("./worker/WorkerMode"), { ssr: false });
+const MuseSpaceChat = dynamic(() => import("./MuseSpaceChat"), { ssr: false });
 import ImageEditorRoom from "./ImageEditorRoom";
 // react-markdown/remark-gfm (used to render AI 回覆的 markdown 格式) 加了
 // ~40KB 到打包後的 JS——大部分使用者一次 session 不一定會點開「AI 助手」，
@@ -2431,13 +2432,21 @@ function ChatSession({ user }) {
     applyDrawerTransform(sidebarOpen ? w : 0, w, true);
   }, [sidebarOpen, isMobile]);
 
-  // 手機返回鍵：抽屜開著時，先關閉抽屜，不要直接離開頁面（見 settleDrawer 裡的 pushState）。
+  // 手機返回鍵：抽屜開著時，先關閉抽屜；若正在無頂部欄的 Muse 空間則返回首頁清單。
   useEffect(() => {
     function onPopState() {
       setSidebarOpen((open) => {
         if (open) {
           const w = measuredDrawerWidth();
           applyDrawerTransform(0, w, true);
+        } else {
+          setMobileActiveKey((key) => {
+            if (key === "museSpace") {
+              setMobileHomeSubview("list");
+              return null;
+            }
+            return key;
+          });
         }
         return false;
       });
@@ -2963,6 +2972,7 @@ function ChatSession({ user }) {
   const mobileSpanishB2Active = isMobile && mobileView === null && !inThread && mobileActiveKey === "spanishB2Core";
   const mobileSloveneCourseActive = isMobile && mobileView === null && !inThread && mobileActiveKey === "sloveneCourse";
   const mobileTypeWordsActive = isMobile && mobileView === null && !inThread && mobileActiveKey === "typeWords";
+  const mobileMuseSpaceActive = isMobile && mobileView === null && !inThread && mobileActiveKey === "museSpace";
   const mobileProfileActive = isMobile && mobileView === null && !inThread && mobileActiveKey === "feed" && !!viewProfileUid;
   const mobileFeedActive = isMobile && mobileView === null && !inThread && mobileActiveKey === "feed" && !viewProfileUid;
   const mobileHomeListActive = isMobile && mobileView === null && !inThread && !mobileActiveKey && mobileHomeSubview === "list";
@@ -3112,6 +3122,7 @@ function ChatSession({ user }) {
       { icon: "💬", label: friendId === uid ? SELF_NOTES_LABEL : friendProfiles[friendId]?.nickname || "好友對話" }])),
     feed: { icon: "📰", label: "動態消息" },
     conversations: { icon: "💬", label: "對話" },
+    museSpace: { icon: "✨", label: "Muse 空間" },
     leaderboard: { icon: "🏆", label: "排行榜" },
     calendar: { icon: "📅", label: "排程" },
     videoHub: { icon: "▶", label: "影片" },
@@ -3319,11 +3330,20 @@ function ChatSession({ user }) {
   const conversationsListPane = (
     <div style={{ flex: 1, minHeight: 0, overflowY: "auto" }}>
       <div style={{ padding: "8px 8px 4px" }}>
-        <button onClick={() => { setActiveFriendId(null); setActiveGroupId(null); openTab("conversations"); }} className={`fb ${!activeFriendId && !activeGroupId ? "act" : ""}`}>
+        <button onClick={() => { setActiveFriendId(null); setActiveGroupId(null); openTab("conversations"); }} className={`fb ${!activeFriendId && !activeGroupId && !isTabActive("museSpace") ? "act" : ""}`}>
           <div className="cr-fb-icon" style={{ width: 44, height: 44, fontSize: 20, background: "linear-gradient(135deg,var(--accent-2),#a855f7)" }}>💬</div>
           <div style={{ flex: 1, minWidth: 0 }}>
             <div className="cr-fb-name" style={{ fontSize: 14 }}># 公共大廳</div>
             <div className="cr-fb-sub">和大家聊天吧</div>
+          </div>
+        </button>
+      </div>
+      <div style={{ padding: "0 8px 4px" }}>
+        <button type="button" data-muse-space-entry onClick={() => { setActiveFriendId(null); setActiveGroupId(null); openTab("museSpace"); }} className={`fb ${isTabActive("museSpace") ? "act" : ""}`}>
+          <div className="cr-fb-icon" style={{ width: 44, height: 44, fontSize: 20, background: "linear-gradient(135deg,#061b6e,#1034a6)", color: "#eef4ff" }}>✨</div>
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <div className="cr-fb-name" style={{ fontSize: 14 }}>Muse 空間</div>
+            <div className="cr-fb-sub">Muse 空間方塊・雙欄對話</div>
           </div>
         </button>
       </div>
@@ -3518,37 +3538,6 @@ function ChatSession({ user }) {
               <div style={{ fontSize: 11, color: "var(--text-faint)" }}>大家都可以看到這裡的訊息</div>
             </div>
           </CollapsibleThreadHeader>}
-          <div
-            className="cr-hall-fluffy-box"
-            style={{
-              position: "relative",
-              zIndex: 25,
-              background: "#ffffff",
-              borderRadius: 16,
-              border: "1px solid rgba(0, 0, 0, 0.08)",
-              boxShadow: "0 4px 16px rgba(0, 0, 0, 0.08)",
-              marginTop: isMobile ? "calc(var(--thread-header-height, 42px) + 6px)" : "calc(var(--thread-header-height, 56px) + 12px)",
-              marginLeft: isMobile ? 10 : 20,
-              marginRight: isMobile ? 10 : 20,
-              marginBottom: 0,
-              height: isMobile ? 310 : 380,
-              flexShrink: 0,
-              overflow: "hidden",
-            }}
-          >
-            <iframe
-              src="/fluffy-room.html?v=2"
-              title="毛茸茸的房間"
-              allow="autoplay"
-              style={{
-                width: "100%",
-                height: "100%",
-                border: "none",
-                display: "block",
-                background: "#ffffff",
-              }}
-            />
-          </div>
           <ChatMessageList conversationKey="hall" messages={hallMessages} currentUserId={uid} style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: "20px 24px", display: "flex", flexDirection: "column", gap: 2, background: "transparent" }}>
             <div className="cr-chat-date" style={{ textAlign: "center", color: "var(--text-dim)", fontSize: 12, padding: "8px 0 16px" }}>
               今天 · {new Date().toLocaleDateString("zh-TW", { month: "long", day: "numeric" })}
@@ -3599,6 +3588,7 @@ function ChatSession({ user }) {
   // isMobile 分支），只有「對話」是例外——手機版的清單/對話串不是從這裡
   // 讀，是它自己原本就有、沒動過的那份 JSX。 */
   const CONTENT_REGISTRY = {
+    museSpace: <MuseSpaceChat uid={uid} myProfile={myProfile} isMobile={isMobile} />,
     guestMode: <GuestChatRoom user={user} embedded memberProfile={myProfile}
       active={!showOffice && !showEnglishMode && (isMobile ? mobileView === null && mobileActiveKey === "guestMode" && !activeFriendId && !activeGroupId
         : isTabActive("guestMode") && (!effectiveMaximizedBlock || effectiveMaximizedBlock === keyBlock.guestMode))}
@@ -4314,7 +4304,7 @@ function ChatSession({ user }) {
         {/* One mobile identity row with calendar/settings only on the right.
             Logout remains available inside the shared settings menu. */}
         {/* AI and profile views provide their own controls; avoid a duplicate global bar. */}
-        {!mobileAiActive && !mobileGuestActive && !mobileProfileActive && !mobileTownActive && !mobileTypeWordsActive && !mobileFeedActive && !mobileHomeListActive && !mobileFriendInfoActive && !mobileZettlrActive && !mobilePhotoCraftActive && !mobileStockTableActive && !mobileSpanishLibraryActive && !mobileSpanishB2Active && !mobileSloveneCourseActive && <header className="cr-mobile-topbar">
+        {!mobileAiActive && !mobileGuestActive && !mobileProfileActive && !mobileTownActive && !mobileTypeWordsActive && !mobileMuseSpaceActive && !mobileFeedActive && !mobileHomeListActive && !mobileFriendInfoActive && !mobileZettlrActive && !mobilePhotoCraftActive && !mobileStockTableActive && !mobileSpanishLibraryActive && !mobileSpanishB2Active && !mobileSloveneCourseActive && <header className="cr-mobile-topbar">
           {mobileView === null ? (
             <button onClick={() => {
               if (inTool) { setMobileView('more'); }
@@ -4696,6 +4686,10 @@ function ChatSession({ user }) {
                 setActiveFriendId={setActiveFriendId}
                 setContextMenu={setContextMenu}
                 setMobileHomeSubview={setMobileHomeSubview}
+                onOpenMuseSpace={() => {
+                  setMobileActiveKey("museSpace");
+                  try { window.history.pushState({ evonMuseSpace: true }, ""); } catch (_) {}
+                }}
                 resetAllViews={resetAllViews}
                 longPressFiredRef={longPressFiredRef}
                 longPressTimerRef={longPressTimerRef}
@@ -4794,7 +4788,7 @@ function ChatSession({ user }) {
           {activeSpanishNotes && <PageNotes noteKey={activeSpanishNotes.key} pageTitle={activeSpanishNotes.title} />}
         </CalendarMobileOverlay>}
 
-        {isMobile && !mobileConversationVisible && !mobileTypeWordsActive && !mobileZettlrActive && !mobilePhotoCraftActive && !mobileStockTableActive && !mobileSloveneCourseActive && (
+        {isMobile && !mobileConversationVisible && !mobileTypeWordsActive && !mobileMuseSpaceActive && !mobileZettlrActive && !mobilePhotoCraftActive && !mobileStockTableActive && !mobileSloveneCourseActive && (
           <ChatMobileTabBar
             glass={mobileAiActive && aiChatAllowed}
             overlayRootRef={shellElRef}

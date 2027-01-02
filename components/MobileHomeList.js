@@ -1,4 +1,4 @@
-import { Search, MessageCircle, Plus, Bell, PanelLeft, BookOpen } from "lucide-react";
+import { Search, MessageCircle, Plus, Bell, PanelLeft, BookOpen, Sparkles } from "lucide-react";
 import { getStatus, AvatarImg, UnreadBadge, isGroupAvatarImage } from "./ChatRoom";
 import styles from "./MobileHomeList.module.css";
 
@@ -42,6 +42,7 @@ export default function MobileHomeList({
   setActiveFriendId,
   setContextMenu,
   setMobileHomeSubview,
+  onOpenMuseSpace,
   resetAllViews,
   longPressFiredRef,
   longPressTimerRef,
@@ -81,6 +82,19 @@ export default function MobileHomeList({
           <div style={{ minWidth: 0 }}>
             <div style={{ fontWeight: 700, fontSize: 16, color: "var(--text)" }}># 公共大廳</div>
             <div style={{ fontSize: 13, color: "var(--text-muted)" }}>和大家聊天吧</div>
+          </div>
+        </button>
+      </div>
+
+      <div style={{ padding: "0 16px 2px" }}>
+        <button type="button" data-muse-space-entry onClick={() => { resetAllViews(); onOpenMuseSpace?.(); }}
+          style={{ width: "100%", minHeight: 64, boxSizing: "border-box", display: "flex", alignItems: "center", gap: 12, padding: "8px 0", borderRadius: 14, border: "none", background: "transparent", color: "var(--text)", cursor: "pointer", textAlign: "left" }}>
+          <div style={{ width: 48, height: 48, borderRadius: 14, background: "linear-gradient(135deg,#061b6e,#1034a6)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+            <Sparkles size={22} color="#eef4ff" />
+          </div>
+          <div style={{ minWidth: 0 }}>
+            <div style={{ fontWeight: 700, fontSize: 16, color: "var(--text)" }}>Muse 空間</div>
+            <div style={{ fontSize: 13, color: "var(--text-muted)" }}>Muse 空間方塊・雙欄對話</div>
           </div>
         </button>
       </div>
