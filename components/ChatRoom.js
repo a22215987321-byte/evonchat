@@ -1217,29 +1217,56 @@ function ProfilePage({ myProfile, friendProfiles, onSave, onClose }) {
             <label style={{ color: "var(--text-muted)", fontSize: 12, marginBottom: 6, display: "block" }}>上線狀態</label>
             <div style={{ display: "flex", gap: 8 }}>
               {[
-                { key: "online",  label: "線上", bg: "#eef7f1", activeBg: "#d7eee0", text: "#4b765c", activeText: "#2c5a3f", border: "#cfe6d6", activeBorder: "#8ec5a2" },
-                { key: "away",    label: "離開", bg: "#fbf7ea", activeBg: "#f5ebc8", text: "#85703b", activeText: "#645020", border: "#eae0bd", activeBorder: "#d7bf78" },
-                { key: "dnd",     label: "勿擾", bg: "#fbf0f0", activeBg: "#f4dada", text: "#8e5151", activeText: "#6f3535", border: "#ebd3d3", activeBorder: "#d89c9c" },
-                { key: "offline", label: "離線", bg: "#f3f4f6", activeBg: "#e5e8ec", text: "#6b7280", activeText: "#454c56", border: "#dfe3e8", activeBorder: "#b6bec8" },
-              ].map(({ key: s, label: l, bg, activeBg, text, activeText, border, activeBorder }) => {
+                {
+                  key: "online", label: "線上",
+                  bg: "#eef7f1", activeBg: "#d7eee0", text: "#4b765c", activeText: "#2c5a3f",
+                  border: "#cfe6d6", activeBorder: "#8ec5a2",
+                  liftBorder: "linear-gradient(135deg, #ffffff 0%, #a7dfc0 55%, #4d9a70 100%)",
+                  liftShadow: "0 8px 18px -6px rgba(77, 154, 112, 0.28), 0 2px 6px -1px rgba(15, 23, 42, 0.06)",
+                },
+                {
+                  key: "away", label: "離開",
+                  bg: "#fbf7ea", activeBg: "#f5ebc8", text: "#85703b", activeText: "#645020",
+                  border: "#eae0bd", activeBorder: "#d7bf78",
+                  liftBorder: "linear-gradient(135deg, #ffffff 0%, #ebd896 55%, #b8983b 100%)",
+                  liftShadow: "0 8px 18px -6px rgba(184, 152, 59, 0.26), 0 2px 6px -1px rgba(15, 23, 42, 0.06)",
+                },
+                {
+                  key: "dnd", label: "勿擾",
+                  bg: "#fbf0f0", activeBg: "#f4dada", text: "#8e5151", activeText: "#6f3535",
+                  border: "#ebd3d3", activeBorder: "#d89c9c",
+                  liftBorder: "linear-gradient(135deg, #ffffff 0%, #ebb4b4 55%, #b86666 100%)",
+                  liftShadow: "0 8px 18px -6px rgba(184, 102, 102, 0.26), 0 2px 6px -1px rgba(15, 23, 42, 0.06)",
+                },
+                {
+                  key: "offline", label: "離線",
+                  bg: "#f3f4f6", activeBg: "#e5e8ec", text: "#6b7280", activeText: "#454c56",
+                  border: "#dfe3e8", activeBorder: "#b6bec8",
+                  liftBorder: "linear-gradient(135deg, #ffffff 0%, #cbd2db 55%, #6b7280 100%)",
+                  liftShadow: "0 8px 18px -6px rgba(100, 116, 139, 0.24), 0 2px 6px -1px rgba(15, 23, 42, 0.06)",
+                },
+              ].map(({ key: s, label: l, bg, activeBg, text, activeText, border, activeBorder, liftBorder, liftShadow }) => {
                 const selected = status === s;
                 return (
                   <button
                     key={s}
                     type="button"
+                    className="status-lift-card"
                     onClick={() => setStatus(s)}
                     style={{
+                      "--status-lift-border": liftBorder,
+                      "--status-lift-shadow": liftShadow,
+                      position: "relative",
                       flex: 1,
                       padding: "9px 0",
                       border: selected ? `1.5px solid ${activeBorder}` : `1px solid ${border}`,
                       borderRadius: "var(--radius-sm)",
                       background: selected ? activeBg : bg,
                       color: selected ? activeText : text,
-                      boxShadow: selected ? "0 2px 8px rgba(15,23,42,0.08)" : "none",
+                      boxShadow: selected ? "0 3px 10px -2px rgba(15,23,42,0.10)" : "none",
                       fontSize: 12,
                       fontWeight: selected ? 700 : 600,
                       cursor: "pointer",
-                      transition: "all 0.15s ease",
                     }}
                   >
                     {l}

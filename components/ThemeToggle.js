@@ -11,6 +11,7 @@ import { restoreAccountSession, beginAccountLogin, logoutCurrentAccount } from "
 import { toast } from "../lib/toast";
 import { getLoginLabel } from "../lib/usernameAuth";
 import SpanishConjugationSettings from "./SpanishConjugationSettings";
+import MuseConnectorModal from "./MuseConnectorModal";
 
 // hidden:true 的主題暫時不在選單裡顯示（先隱藏、不是刪除）——如果使用者
 // 之前剛好選到這個主題存在 localStorage 裡，套用邏輯還是正常運作，只是
@@ -373,6 +374,7 @@ export default function ThemeToggle({
   const [themesOpen, setThemesOpen] = useState(false);
   const [worldsOpen, setWorldsOpen] = useState(false);
   const [spanishSettingsOpen, setSpanishSettingsOpen] = useState(false);
+  const [museConnectorOpen, setMuseConnectorOpen] = useState(false);
   const [loggedIn, setLoggedIn] = useState(false);
   const [savedAccounts, setSavedAccounts] = useState([]);
   const [switching, setSwitching] = useState(false);
@@ -819,6 +821,15 @@ export default function ThemeToggle({
           <span>動詞變位顯示</span><span aria-hidden="true">›</span>
         </button>
       </div>
+      {loggedIn && !isPill && (
+        <div style={{ padding: "8px 14px", borderBottom: "1px solid var(--border-soft)" }}>
+          <div style={{ fontSize: 12, color: "var(--text-muted)", padding: "2px 0 4px" }}>AI 連接器</div>
+          <button type="button" onClick={() => { setOpen(false); setMuseConnectorOpen(true); }}
+            style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%", minHeight: 40, padding: "4px 0", border: 0, background: "transparent", color: "var(--text)", fontSize: 13, textAlign: "left", cursor: "pointer" }}>
+            <span>Muse MCP 連接器</span><span aria-hidden="true">›</span>
+          </button>
+        </div>
+      )}
 
       {isPill ? (
         <>
@@ -1000,6 +1011,7 @@ export default function ThemeToggle({
         {sharedSettingsItems}
       </SettingsSurface>
       <SpanishConjugationSettings open={spanishSettingsOpen} onClose={() => setSpanishSettingsOpen(false)} returnFocusRef={buttonRef} />
+      <MuseConnectorModal open={museConnectorOpen} onClose={() => setMuseConnectorOpen(false)} returnFocusRef={buttonRef} />
     </div>
   );
 }
